@@ -38,8 +38,8 @@
         return { records, achievements: conquistasLocais(), lastRead: comicId && chapterId ? { comicId, chapterId } : null };
     }
 
-    async function carregarConta() {
-        const eu = await pedir('/api/auth/me');
+    async function carregarConta(euPedido) {
+        const eu = await (euPedido || pedir('/api/auth/me'));
         if (!eu.dados?.loggedIn) { estado.usuario = null; estado.admin = false; estado.dados = null; return; }
         estado.usuario = eu.dados.user;
         estado.admin = eu.dados.admin === true;
@@ -49,12 +49,14 @@
 
     const pronto = (async () => {
         try {
+            const euPedido = pedir('/api/auth/me'); // em paralelo com a config: tira 1 ida e volta do caminho
+            const euSeguro = euPedido.catch(() => ({ ok: false, dados: null })); // rede caiu: segue como convidado e ainda convida
             const config = await pedir('/api/auth/config');
             if (!config.ok) return api;
             estado.disponivel = true;
             estado.loginAtivo = Boolean(config.dados?.enabled && config.dados.clientId);
             estado.clientId = config.dados?.clientId || null;
-            if (estado.loginAtivo) await carregarConta();
+            if (estado.loginAtivo) await carregarConta(euSeguro);
             if (estado.loginAtivo && !estado.usuario) convidarNaChegada();
         } catch { /* sem API (site estático): segue como convidado */ }
         return api;
