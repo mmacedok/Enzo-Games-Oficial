@@ -17,7 +17,8 @@
   "devDependencies": {
     "concurrently": "^8.2.2",
     "esbuild": "^0.28.2",
-    "jose": "^6.2.12"
+    "jose": "^6.2.12",
+    "qrcode": "^1.5.4"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.8",
