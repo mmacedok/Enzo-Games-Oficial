@@ -154,6 +154,19 @@
           "title": "pão e tudo"
         }
       }
+    },
+    "clt-men": {
+      "id": "clt-men",
+      "title": "CLT MEN",
+      "description": "CLT MEN",
+      "order": 180,
+      "featured": false,
+      "chapters": {
+        "1": {
+          "title": "A ORDEM",
+          "hidden": true
+        }
+      }
     }
   },
   "censorship": {
