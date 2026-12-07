@@ -27,8 +27,9 @@
     redimensionar() {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const fraco = Math.min(w, h) <= 500 || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-      const dpr = Math.min(window.devicePixelRatio || 1, fraco ? 1.5 : 2);
+      // Pixels reais da tela (celulares têm 2,6 a 3 por ponto); só aparelho fraco desenha menor.
+      const fraco = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4;
+      const dpr = Math.min(window.devicePixelRatio || 1, fraco ? 2 : 3);
       this.W = w;
       this.H = h;
       this.canvas.width = Math.round(this.W * dpr);
