@@ -91,7 +91,7 @@
 
 ## ✅ Feito recentemente
 - 2026-12-07: Placar do Estilingue Torado salvo na conta, com ranking no jogo, no "Placar global" do site e na ficha do leitor. Placar jogado sem login fica só no aparelho (não entra no ranking).
-- 2026-12-07: Estilingue Torado (10 fases) publicado em `/estilingue/`, com cartão em "Jogos do Enzo Games". Falta: testar num celular de verdade, jogar as 10 fases e a pintura do mapa de fases.
+- 2026-12-07: Estilingue Torado (10 fases) publicado em `/estilingue/`, com cartão em "Jogos do Enzo Games". Mapa de fases estilo Mario (arte pintada) publicado. Falta: testar num celular de verdade e jogar as 10 fases.
 - 2026-11-13: Caça-bugs com 4 agentes Gemini: 28 bugs corrigidos (Batalha, Caçada, Surfer, API, leitor, admin) e 22 testes novos; detalhes em `docs/caca-bugs/`.
 - 2026-11-04: **Temporada 1 no `main`** (18 cartas, estrutura de temporadas em `TEMPORADAS`, guia para IAs, contrato de cartas). Depois, regras v14: 1 Aura por personagem por turno (2 só no turno do 2º jogador), Itallo de Viego virou unidade (vida 1.800 a confirmar), Júlia busca o Superkid também no descarte, e o empate online deixou de dar erro 500. Falta: imagem do patch notes + tela de patch notes, embalagem do Pacote da Pedra Mole, conferir as cartinhas do "Como jogar" (podem citar a regra antiga de Aura).
 - 2026-10-28: Capítulo 10 (Quarta-feira de Cinzas, capa + 37 páginas) no site; a home abre o lançamento na frente uma vez por aba (`?semgibi` desliga); abertura de vídeo diária removida (vídeos só na Videoteca).
