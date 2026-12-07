@@ -1,0 +1,149 @@
+// Menus: título, mapa das edições, álbum, pausa e resultado. E o progresso salvo.
+(function () {
+  'use strict';
+  const ET = (globalThis.ET = globalThis.ET || {});
+  const CHAVE = 'estilingue-torado-v1';
+
+  const salvo = { fases: {}, vistos: {}, efeitos: true, musica: true };
+  try {
+    Object.assign(salvo, JSON.parse(localStorage.getItem(CHAVE) || '{}'));
+  } catch {
+    // sem armazenamento: o jogo funciona, só não guarda o progresso
+  }
+  function gravar() {
+    try {
+      localStorage.setItem(CHAVE, JSON.stringify(salvo));
+    } catch {
+      // idem
+    }
+  }
+
+  // Progresso por edição: salvo.fases[1..10] = { pontos, estrelas }.
+  const estrelasDe = (m) => (salvo.fases[m + 1] || {}).estrelas || 0;
+  const liberada = (m) => m === 0 || estrelasDe(m - 1) > 0;
+
+  const $tela = () => document.getElementById('tela');
+  const estrelasHTML = (n) => [1, 2, 3].map((i) => `<i class="estrela ${i <= n ? 'cheia' : ''}">★</i>`).join('');
+
+  const timers = []; // sons de estrela agendados; trocar de tela cancela
+
+  function mostrar(html, classe) {
+    while (timers.length) clearTimeout(timers.pop());
+    const el = $tela();
+    el.className = classe || '';
+    el.removeAttribute('style');
+    el.innerHTML = html;
+    el.scrollTop = 0;
+  }
+
+  const botaoSom = () => `
+    <button class="pequeno" data-acao="efeitos">${salvo.efeitos ? '🔊 SONS' : '🔇 SONS'}</button>
+    <button class="pequeno" data-acao="musica">${salvo.musica ? '🎵 MÚSICA' : '🔇 MÚSICA'}</button>
+    <button class="pequeno btn-telacheia" data-acao="telacheia">⛶ TELA CHEIA</button>`;
+
+  function titulo() {
+    const total = ET.MUNDOS.reduce((s, _, m) => s + estrelasDe(m), 0);
+    mostrar(`
+      <div class="logo"><span>ENZO GAMES</span><b>ESTILINGUE TORADO</b><em>EDITORA BUTICO · 10 EDIÇÕES</em></div>
+      <div class="menu">
+        <button class="grande" data-acao="mapa">▶ JOGAR</button>
+        <button data-acao="album">📖 ÁLBUM DA TURMA</button>
+        <div class="linha">${botaoSom()}${location.protocol.startsWith('http') ? '<a class="voltar-site" href="../">← SITE</a>' : ''}</div>
+        <p class="total">★ ${total} / 30</p>
+      </div>`, 'titulo');
+  }
+
+  function mapa() {
+    const cartoes = ET.MUNDOS.map((mundo, m) => {
+      const aberto = liberada(m);
+      const rec = (salvo.fases[m + 1] || {}).pontos;
+      return `<button class="capa ${aberto ? '' : 'trancada'}" ${aberto ? `data-acao="mundo" data-m="${m}"` : 'disabled'}
+        style="background-image:url('assets/${mundo.fundo}'),linear-gradient(${mundo.ceu[0]},${mundo.ceu[1]})">
+        <span class="numero">#${m + 1}</span>
+        <b>${mundo.nome}</b>
+        <small>${aberto ? estrelasHTML(estrelasDe(m)) : '🔒'}${rec ? ` ${rec.toLocaleString('pt-BR')}` : ''}</small>
+      </button>`;
+    }).join('');
+    mostrar(`
+      <header><button data-acao="titulo">← VOLTAR</button><h1>ESCOLHA A EDIÇÃO</h1><span></span></header>
+      <div class="capas">${cartoes}</div>`, 'painel');
+  }
+
+  function heroiNovo(id, m) {
+    const h = ET.HEROIS[id];
+    mostrar(`
+      <div class="cartaz">
+        <p class="faixa">NOVO NA TURMA!</p>
+        <img src="assets/herois/${id}-voo.png" alt="${h.nome}">
+        <h2>${h.nome}</h2>
+        <p class="grito">${h.poder}</p>
+        <p>${h.dica}</p>
+        <button class="grande" data-acao="fase" data-m="${m}">BORA!</button>
+      </div>`, 'modal');
+  }
+
+  function album() {
+    const herois = Object.entries(ET.HEROIS).map(([id, h]) => `
+      <article><img src="assets/herois/${id}-parado.png" alt=""><h3>${h.nome}</h3><b>${h.poder}</b><p>${h.dica}</p></article>`).join('');
+    const viloes = Object.values(ET.VILOES).filter((v, i, todos) => todos.findIndex((o) => o.nome === v.nome) === i).map((v) => `
+      <article class="vilao"><img src="assets/${v.sprite}.png" alt=""><h3>${v.nome}</h3><b>“${v.falas[0]}”</b></article>`).join('');
+    mostrar(`
+      <header><button data-acao="titulo">← VOLTAR</button><h1>ÁLBUM DA TURMA</h1><span></span></header>
+      <h2>A TURMA DO ESTILINGUE</h2><div class="album">${herois}</div>
+      <h2>QUEM LEVA ESTILINGADA</h2><div class="album">${viloes}</div>`, 'painel');
+  }
+
+  function pausa(m) {
+    mostrar(`
+      <div class="cartaz">
+        <h2>PAUSA</h2>
+        <p>#${m + 1} · ${ET.MUNDOS[m].fase.nome}</p>
+        <button class="grande" data-acao="continuar">▶ CONTINUAR</button>
+        <div class="linha"><button data-acao="reiniciar">↻ RECOMEÇAR</button><button data-acao="historia" data-m="${m}">🎬 CENA</button><button data-acao="mapa">☰ MAPA</button></div>
+        <div class="linha">${botaoSom()}</div>
+      </div>`, 'modal');
+  }
+
+  // Grava o resultado e devolve se foi recorde.
+  function registrar(m, pontos, estrelas) {
+    const antes = salvo.fases[m + 1] || { pontos: 0, estrelas: 0 };
+    const recorde = pontos > antes.pontos;
+    salvo.fases[m + 1] = { pontos: Math.max(pontos, antes.pontos), estrelas: Math.max(estrelas, antes.estrelas) };
+    gravar();
+    return recorde;
+  }
+
+  function resultado(m, partida) {
+    const d = ET.MUNDOS[m];
+    if (!partida.venceu) {
+      mostrar(`
+        <div class="cartaz derrota">
+          <h2>NÃO FOI DESSA VEZ!</h2>
+          <img src="assets/${ET.VILOES[d.zombador].sprite}.png" alt="">
+          <p class="grito">“${ET.VILOES[d.zombador].falas[0]}”</p>
+          <p>Sobraram ${partida.viloesVivos()} vilão(ões) de pé.</p>
+          <div class="linha"><button class="grande" data-acao="reiniciar">↻ TENTAR DE NOVO</button><button data-acao="mapa">☰ MAPA</button></div>
+        </div>`, 'modal');
+      return;
+    }
+    const n = partida.estrelas();
+    const recorde = registrar(m, partida.pontos, n);
+    mostrar(`
+      <div class="cartaz">
+        <p class="faixa">${['', 'PASSOU RASPANDO!', 'MUITO BOM!', 'TORADO DEMAIS!'][n]}</p>
+        <div class="estrelas-fim">${estrelasHTML(n)}</div>
+        <b class="placar">${partida.pontos.toLocaleString('pt-BR')}</b>
+        <p>${recorde ? '🏆 NOVO RECORDE!' : '&nbsp;'}${partida.sobraram ? ` · ${partida.sobraram} herói(s) sobrando` : ''}</p>
+        <button class="grande" data-acao="fecho" data-m="${m}">🎬 CONTINUAR</button>
+        <div class="linha"><button data-acao="reiniciar">↻ DE NOVO</button><button data-acao="mapa">☰ MAPA</button></div>
+      </div>`, 'modal');
+    for (let i = 0; i < n; i++) timers.push(setTimeout(() => ET.som.tocar('estrela'), 350 + i * 300));
+  }
+
+  ET.telas = {
+    salvo, gravar, titulo, mapa, heroiNovo, album, pausa, resultado,
+    esconder() {
+      mostrar('', 'vazia');
+    },
+  };
+})();

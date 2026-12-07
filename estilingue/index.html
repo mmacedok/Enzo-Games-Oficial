@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1b120c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Estilingue Torado">
+  <title>Enzo Games: Estilingue Torado</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/ui/icone-192.png">
+  <link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+  <script>
+    // Manifest e Service Worker só em http(s), evitando erro de CORS ao abrir via file://.
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      var m = document.createElement('link');
+      m.rel = 'manifest';
+      m.href = 'manifest.webmanifest';
+      document.head.appendChild(m);
+    }
+  </script>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <canvas id="jogo"></canvas>
+
+  <div id="hud" class="escondido">
+    <div class="hud-esq">
+      <button class="redondo" data-acao="pausar" title="Pausa (Esc)" aria-label="Pausa">II</button>
+      <button class="redondo" data-acao="reiniciar" title="Recomeçar (R)" aria-label="Recomeçar">↻</button>
+      <button class="redondo btn-telacheia" data-acao="telacheia" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    </div>
+    <div id="hud-heroi"></div>
+    <div id="hud-pontos"><span id="hud-fase"></span><b id="hud-valor">0</b><small id="hud-recorde"></small></div>
+  </div>
+
+  <main id="tela"></main>
+
+  <div id="gire" aria-live="polite">
+    <span class="gire-icone">📱↻</span>
+    <b>GIRE O CELULAR</b>
+    <small>Jogue deitado (paisagem)</small>
+  </div>
+
+  <script src="js/vendor/planck.min.js"></script>
+  <script src="js/dados/elenco.js"></script>
+  <script src="js/dados/objetos.js"></script>
+  <script src="js/dados/construtor.js"></script>
+  <script src="js/mundos/mundo-01.js"></script>
+  <script src="js/mundos/mundo-02.js"></script>
+  <script src="js/mundos/mundo-03.js"></script>
+  <script src="js/mundos/mundo-04.js"></script>
+  <script src="js/mundos/mundo-05.js"></script>
+  <script src="js/mundos/mundo-06.js"></script>
+  <script src="js/mundos/mundo-07.js"></script>
+  <script src="js/mundos/mundo-08.js"></script>
+  <script src="js/mundos/mundo-09.js"></script>
+  <script src="js/mundos/mundo-10.js"></script>
+  <script src="js/motor/partida.js"></script>
+  <script src="js/tela/imagens.js"></script>
+  <script src="js/tela/desenho.js"></script>
+  <script src="js/tela/sons-dados.js"></script>
+  <script src="js/tela/som.js"></script>
+  <script src="js/tela/cena.js"></script>
+  <script src="js/tela/telas.js"></script>
+  <script src="js/tela/jogo.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

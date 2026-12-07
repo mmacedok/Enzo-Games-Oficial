@@ -9,6 +9,7 @@
         { nome: 'Caçada ao Inominável', capa: 'cacada', abrir: () => window.EnzoJogos?.abrir('ronda') },
         { nome: 'Batalha dos Torados', capa: 'batalha', abrir: () => { location.href = 'batalha.html'; } },
         { nome: "Italo's Surfer", capa: 'italos-surfer', capaSrc: '/assets/fliperama-3d/jogos/italos-surfer-v2.png', abrir: () => { location.href = 'italos-surfer.html'; } },
+        { nome: 'Estilingue Torado', capa: 'estilingue', abrir: () => { location.href = 'estilingue/'; } },
         { nome: 'Degustação Noturna', capa: 'degustacao', breve: true },
     ];
 

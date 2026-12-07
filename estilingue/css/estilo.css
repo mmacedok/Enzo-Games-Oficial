@@ -1,0 +1,1111 @@
+@font-face {
+  font-family: 'Bangers';
+  src: url('../fontes/Bangers-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --tinta: #1b120c;
+  --papel: #fdfbf7;
+  --laranja: #ff8c00;
+  --amarelo: #ffd23f;
+  --vermelho: #e53935;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  background: var(--tinta);
+  font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+  color: var(--tinta);
+}
+
+.sem-telacheia .btn-telacheia {
+  display: none !important;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+button {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: clamp(15px, 2.4vmin, 22px);
+  letter-spacing: 1px;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 3px solid var(--tinta);
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 8px 18px;
+  box-shadow: 0 4px 0 var(--tinta);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #fff6c9;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tinta);
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button.grande {
+  font-size: clamp(20px, 4.5vmin, 36px);
+  background: var(--laranja);
+  padding: 8px 30px;
+}
+
+button.grande:hover:not(:disabled) {
+  background: var(--amarelo);
+}
+
+button.pequeno {
+  font-size: clamp(13px, 2vmin, 18px);
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.escondido {
+  display: none !important;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  inset: 0 0 auto 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: max(8px, var(--safe-t)) max(12px, var(--safe-r)) 0 max(12px, var(--safe-l));
+  pointer-events: none;
+  touch-action: none;
+  z-index: 2;
+}
+
+.hud-esq {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+button.redondo {
+  width: 46px;
+  height: 46px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  line-height: 1;
+}
+
+#hud-heroi {
+  max-width: 440px;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(253, 251, 247, 0.88);
+  border: 3px solid var(--tinta);
+  border-radius: 12px;
+  padding: 3px 12px 5px;
+  font-size: clamp(11px, 1.7vmin, 14px);
+}
+
+#hud-heroi:empty {
+  visibility: hidden;
+}
+
+#hud-heroi b {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 1.55em;
+  letter-spacing: 1px;
+  color: #fff;
+  align-self: flex-start;
+  border-radius: 6px;
+  padding: 0 8px;
+  margin: 2px 0;
+  -webkit-text-stroke: 4px var(--tinta);
+  paint-order: stroke fill;
+}
+
+#hud-pontos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: 'Bangers', Impact, sans-serif;
+  color: #fff;
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#hud-pontos span {
+  font-size: clamp(13px, 2.4vmin, 22px);
+}
+
+#hud-pontos b {
+  font-size: clamp(24px, 5vmin, 44px);
+  line-height: 1;
+}
+
+#hud-pontos small {
+  font-size: clamp(11px, 1.8vmin, 16px);
+  color: var(--amarelo);
+}
+
+/* ---------- TELAS ---------- */
+#tela {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 3;
+}
+
+#tela.vazia {
+  display: none;
+}
+
+#tela.titulo {
+  justify-content: space-between;
+  overflow: hidden;
+  touch-action: none;
+  padding: max(2.5vh, var(--safe-t)) max(12px, var(--safe-r)) max(2.5vh, var(--safe-b)) max(12px, var(--safe-l));
+  background: linear-gradient(rgba(0, 0, 0, 0.1), transparent 40%, rgba(0, 0, 0, 0.45)), url('../assets/titulo.jpg') center / cover, linear-gradient(#5bb8f5, #ffd8a0);
+}
+
+/* Menu em linha no rodapé, para não tampar a turma da capa. */
+#tela.titulo .menu {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 0;
+  max-width: 100%;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: 'Bangers', Impact, sans-serif;
+  transform: rotate(-2deg);
+  paint-order: stroke fill;
+}
+
+.logo span {
+  font-size: clamp(38px, 11vmin, 108px);
+  line-height: 1;
+  color: var(--amarelo);
+  -webkit-text-stroke: 12px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 var(--tinta);
+}
+
+.logo b {
+  font-size: clamp(26px, 7.5vmin, 74px);
+  color: var(--laranja);
+  -webkit-text-stroke: 10px var(--tinta);
+  paint-order: stroke fill;
+}
+
+.logo em {
+  font-style: normal;
+  font-size: clamp(12px, 2.4vmin, 20px);
+  background: var(--papel);
+  border: 3px solid var(--tinta);
+  padding: 2px 14px;
+  letter-spacing: 2px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0 18px;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.total {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: clamp(18px, 3vmin, 24px);
+  color: var(--amarelo);
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  padding: 0 4px;
+}
+
+#tela.painel {
+  background-color: #2b2036;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.5px, transparent 2px);
+  background-size: 14px 14px;
+  background-position: center;
+  padding: max(0px, var(--safe-t)) max(14px, var(--safe-r)) max(24px, var(--safe-b)) max(14px, var(--safe-l));
+}
+
+#tela header {
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  flex-shrink: 0;
+}
+
+#tela header > :first-child {
+  justify-self: start;
+}
+
+#tela header > :last-child {
+  justify-self: end;
+}
+
+#tela h1,
+#tela h2 {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  color: var(--amarelo);
+  -webkit-text-stroke: 7px var(--tinta);
+  paint-order: stroke fill;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+#tela h1 {
+  font-size: clamp(22px, 5vmin, 46px);
+}
+
+#tela .painel h2,
+#tela h2 {
+  font-size: clamp(20px, 4vmin, 34px);
+  margin: 10px 0;
+}
+
+.capas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1100px;
+  margin: auto 0;
+}
+
+button.capa {
+  aspect-ratio: 3 / 4;
+  max-height: 36vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+
+button.capa .numero {
+  align-self: flex-start;
+  background: var(--amarelo);
+  border: solid var(--tinta);
+  border-width: 0 3px 3px 0;
+  padding: 2px 10px;
+}
+
+button.capa b {
+  font-weight: 400;
+  font-size: clamp(14px, 2.8vmin, 26px);
+  color: #fff;
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  line-height: 1.05;
+  padding: 0 6px;
+}
+
+button.capa small {
+  background: var(--papel);
+  border-top: 3px solid var(--tinta);
+  font-size: clamp(12px, 2.2vmin, 18px);
+  padding: 3px;
+}
+
+button.trancada {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.legenda {
+  max-width: 760px;
+  background: #fff3b0;
+  border: 3px solid var(--tinta);
+  box-shadow: 5px 5px 0 var(--tinta);
+  padding: 10px 18px;
+  font-size: clamp(13px, 2.2vmin, 17px);
+  text-align: center;
+}
+
+.estrela {
+  font-style: normal;
+  color: #cfc8bb;
+  font-size: 1.3em;
+  -webkit-text-stroke: 3px var(--tinta);
+  paint-order: stroke fill;
+}
+
+.estrela.cheia {
+  color: var(--amarelo);
+}
+
+/* ---------- cutscene ---------- */
+#tela.cena {
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cena-palco {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* O quadro (8:3) aparece inteiro; o que sobrar da tela fica preto. */
+.cena-quadro {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.cena-fundo {
+  width: min(100cqw, 100cqh * 8 / 3);
+  aspect-ratio: 8 / 3;
+  background-size: cover;
+  background-position: center;
+}
+
+.cena-fundo.esq,
+.cena-fundo.dir {
+  animation: camera 7s ease-out both;
+}
+
+/* Dois nomes para a animação recomeçar a cada fala. */
+.cena-fundo.dir {
+  animation-name: camera-b;
+}
+
+@keyframes camera {
+  from {
+    opacity: 0.15;
+    transform: scale(0.975);
+  }
+  8% {
+    opacity: 1;
+  }
+}
+
+@keyframes camera-b {
+  from {
+    opacity: 0.15;
+    transform: scale(0.975);
+  }
+  8% {
+    opacity: 1;
+  }
+}
+
+.cena-barra {
+  position: relative;
+  flex: 0 0 auto;
+  background: #000;
+  color: var(--papel);
+  animation: barra 0.6s ease-out both;
+  z-index: 2;
+}
+
+.cena-barra.cima {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(4px, var(--safe-t)) max(14px, var(--safe-r)) 4px max(14px, var(--safe-l));
+  --de: -100%;
+}
+
+.cena-barra.baixo {
+  min-height: clamp(84px, 18dvh, 150px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px max(18px, var(--safe-r)) max(8px, var(--safe-b)) max(18px, var(--safe-l));
+  text-align: center;
+  --de: 100%;
+}
+
+@keyframes barra {
+  from {
+    transform: translateY(var(--de));
+  }
+}
+
+.cena-barra b {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(17px, 4.2vh, 32px);
+  letter-spacing: 2px;
+  line-height: 1.05;
+}
+
+.cena-barra b:empty {
+  display: none;
+}
+
+.cena-barra p {
+  font-size: clamp(14px, 3.4vh, 28px);
+  line-height: 1.25;
+  max-width: 900px;
+}
+
+.cena-palco.narracao .cena-barra p {
+  font-style: italic;
+  color: var(--amarelo);
+}
+
+.cena-barra small {
+  align-self: flex-end;
+  font-size: clamp(11px, 2vh, 14px);
+  opacity: 0;
+  line-height: 1.1;
+}
+
+.pronta .cena-barra small {
+  animation: pisca 1s ease-in-out infinite alternate;
+}
+
+@keyframes pisca {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+.cena-pontos {
+  display: flex;
+  gap: 8px;
+}
+
+.cena-pontos i {
+  width: 28px;
+  height: 5px;
+  border-radius: 3px;
+  background: #444;
+}
+
+.cena-pontos i.cheio {
+  background: var(--amarelo);
+}
+
+.cena-capa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, var(--safe-t)) max(18px, var(--safe-r)) max(12px, var(--safe-b)) max(18px, var(--safe-l));
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--papel);
+  font-family: 'Bangers', Impact, sans-serif;
+  letter-spacing: 3px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.5s;
+}
+
+.cena-capa small {
+  font-size: clamp(18px, 5vh, 40px);
+  color: var(--amarelo);
+}
+
+.cena-capa b {
+  font-weight: 400;
+  font-size: clamp(32px, 12vh, 110px);
+  -webkit-text-stroke: 2px var(--tinta);
+  text-shadow: 0 6px 0 var(--tinta);
+  animation: carimbo 0.5s 0.3s both;
+}
+
+.rodando .cena-capa {
+  opacity: 0;
+}
+
+.cena-palco.treme {
+  animation: treme 0.45s;
+}
+
+@keyframes treme {
+  20% {
+    transform: translate(-9px, 5px);
+  }
+  40% {
+    transform: translate(8px, -6px);
+  }
+  60% {
+    transform: translate(-6px, -3px);
+  }
+  80% {
+    transform: translate(4px, 3px);
+  }
+}
+
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-3deg);
+  }
+}
+
+/* ---------- MODAIS (pausa, vitória, derrota, herói novo) ---------- */
+#tela.modal {
+  justify-content: center;
+  background: rgba(15, 8, 20, 0.55);
+  padding: max(10px, var(--safe-t)) max(12px, var(--safe-r)) max(10px, var(--safe-b)) max(12px, var(--safe-l));
+}
+
+.cartaz {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--papel);
+  border: 5px solid var(--tinta);
+  border-radius: 18px;
+  box-shadow: 10px 10px 0 var(--tinta);
+  padding: 18px 26px 22px;
+  width: min(480px, 100%);
+  animation: entra 0.3s both;
+}
+
+.cartaz img {
+  height: clamp(90px, 24vh, 190px);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.faixa {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: clamp(22px, 4.5vmin, 36px);
+  background: var(--vermelho);
+  color: #fff;
+  border: 3px solid var(--tinta);
+  padding: 0 20px;
+  transform: rotate(-3deg);
+}
+
+.grito {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-size: 24px;
+  color: var(--vermelho);
+}
+
+.estrelas-fim .estrela {
+  font-size: clamp(44px, 10vmin, 80px);
+  display: inline-block;
+}
+
+.estrelas-fim .estrela.cheia {
+  animation: carimbo 0.4s both;
+}
+
+.estrelas-fim .estrela:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.estrelas-fim .estrela:nth-child(2) {
+  animation-delay: 0.6s;
+  transform: translateY(-10px);
+}
+
+.estrelas-fim .estrela:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+@keyframes carimbo {
+  from {
+    opacity: 0;
+    scale: 2.6;
+    rotate: -60deg;
+  }
+}
+
+.placar {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(32px, 8vmin, 60px);
+  line-height: 1;
+}
+
+/* ---------- ÁLBUM ---------- */
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.album article {
+  background: var(--papel);
+  border: 4px solid var(--tinta);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.album article.vilao {
+  background: #e6dcf5;
+}
+
+.album img {
+  width: 100%;
+  height: 120px;
+  object-fit: contain;
+}
+
+.album h3,
+.album b {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.album h3 {
+  font-size: 21px;
+}
+
+.album b {
+  color: var(--vermelho);
+  font-size: 16px;
+}
+
+/* ---------- AVISO DE RETRATO ---------- */
+#gire {
+  display: none;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(20, 12, 26, 0.94);
+  color: var(--papel);
+  font-family: 'Bangers', Impact, sans-serif;
+  letter-spacing: 2px;
+  z-index: 20;
+  touch-action: none;
+}
+
+#gire .gire-icone {
+  font-size: 64px;
+  animation: balanca 1.6s ease-in-out infinite;
+}
+
+#gire b {
+  font-weight: 400;
+  font-size: 38px;
+  color: var(--amarelo);
+  -webkit-text-stroke: 6px var(--tinta);
+  paint-order: stroke fill;
+}
+
+#gire small {
+  font-family: 'Comic Sans MS', 'Comic Neue', cursive;
+  font-size: 16px;
+  letter-spacing: 0;
+  opacity: 0.9;
+}
+
+@keyframes balanca {
+  0%, 100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(78deg);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  #gire {
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .capas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- PAISAGEM DE CELULAR (844x390, 932x430, 667x375) ---------- */
+@media (max-height: 520px) {
+  button {
+    font-size: clamp(14px, 4vh, 18px);
+    padding: 4px 12px;
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--tinta);
+  }
+
+  button.grande {
+    font-size: clamp(18px, 5.4vh, 26px);
+    padding: 5px 20px;
+  }
+
+  button.pequeno {
+    font-size: clamp(12px, 3.6vh, 16px);
+    padding: 4px 11px;
+  }
+
+  /* HUD compacto sem cobrir a construção */
+  #hud {
+    gap: 8px;
+    padding: max(4px, var(--safe-t)) max(8px, var(--safe-r)) 0 max(8px, var(--safe-l));
+  }
+
+  .hud-esq {
+    gap: 6px;
+  }
+
+  button.redondo {
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+  }
+
+  #hud-heroi {
+    padding: 2px 8px;
+    border-width: 2.5px;
+    border-radius: 10px;
+    max-width: 220px;
+  }
+
+  #hud-heroi b {
+    font-size: 15px;
+    margin: 1px 0;
+    padding: 0 6px;
+    -webkit-text-stroke: 3px var(--tinta);
+  }
+
+  #hud-heroi span {
+    display: none;
+  }
+
+  #hud-pontos {
+    -webkit-text-stroke: 4px var(--tinta);
+  }
+
+  #hud-pontos span {
+    font-size: clamp(11px, 3.2vh, 15px);
+  }
+
+  #hud-pontos b {
+    font-size: clamp(20px, 6.2vh, 30px);
+  }
+
+  #hud-pontos small {
+    font-size: clamp(10px, 2.6vh, 13px);
+  }
+
+  /* Título compacto: tudo visível sem rolar */
+  #tela.titulo {
+    padding: max(8px, var(--safe-t)) max(10px, var(--safe-r)) max(8px, var(--safe-b)) max(10px, var(--safe-l));
+  }
+
+  .logo span {
+    font-size: clamp(36px, 13vh, 62px);
+    -webkit-text-stroke: 8px var(--tinta);
+    text-shadow: 0 4px 0 var(--tinta);
+  }
+
+  .logo b {
+    font-size: clamp(24px, 8.5vh, 42px);
+    -webkit-text-stroke: 6px var(--tinta);
+  }
+
+  .logo em {
+    font-size: clamp(11px, 3vh, 14px);
+    border-width: 2px;
+    padding: 1px 10px;
+  }
+
+  #tela.titulo .menu {
+    gap: 6px;
+  }
+
+  /* Mapa: 5x2 cabe inteiro na tela em 667x375, 844x390 e 932x430 sem rolar */
+  #tela.painel {
+    padding: max(4px, var(--safe-t)) max(10px, var(--safe-r)) max(8px, var(--safe-b)) max(10px, var(--safe-l));
+  }
+
+  #tela header {
+    padding: 4px 0 6px;
+    gap: 8px;
+  }
+
+  #tela h1 {
+    font-size: clamp(20px, 6vh, 28px);
+    -webkit-text-stroke: 5px var(--tinta);
+  }
+
+  #tela h2 {
+    font-size: clamp(18px, 5vh, 24px);
+    margin: 6px 0;
+    -webkit-text-stroke: 5px var(--tinta);
+  }
+
+  .capas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  button.capa {
+    aspect-ratio: auto;
+    height: clamp(122px, 37dvh, 165px);
+    max-height: none;
+    border-radius: 10px;
+  }
+
+  button.capa .numero {
+    font-size: 13px;
+    padding: 1px 7px;
+    border-width: 0 2px 2px 0;
+  }
+
+  button.capa b {
+    font-size: clamp(12px, 3.8vh, 18px);
+    -webkit-text-stroke: 3.5px var(--tinta);
+    padding: 0 4px;
+  }
+
+  button.capa small {
+    font-size: clamp(11px, 3vh, 14px);
+    padding: 2px;
+    border-top-width: 2px;
+  }
+
+  /* Álbum mais denso no celular */
+  .album {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+  }
+
+  .album article {
+    border-width: 3px;
+    padding: 6px;
+    font-size: 11px;
+  }
+
+  .album img {
+    height: 76px;
+  }
+
+  .album h3 {
+    font-size: 17px;
+  }
+
+  .album b {
+    font-size: 13px;
+  }
+
+  /* Cutscenes confortáveis em 375-430px */
+  .cena-barra.cima {
+    min-height: 48px;
+    padding: max(2px, var(--safe-t)) max(10px, var(--safe-r)) 2px max(10px, var(--safe-l));
+  }
+
+  .cena-pontos {
+    gap: 5px;
+  }
+
+  .cena-pontos i {
+    width: 20px;
+    height: 4px;
+  }
+
+  .cena-barra.baixo {
+    min-height: clamp(78px, 25dvh, 118px);
+    padding: 5px max(14px, var(--safe-r)) max(5px, var(--safe-b)) max(14px, var(--safe-l));
+    gap: 2px;
+  }
+
+  .cena-barra b {
+    font-size: clamp(16px, 4.8vh, 22px);
+  }
+
+  .cena-barra p {
+    font-size: clamp(13px, 4vh, 18px);
+    line-height: 1.2;
+  }
+
+  .cena-barra small {
+    font-size: 11px;
+  }
+
+  /* Cartões modais (vitória, derrota, pausa, herói novo) sem cortar nem rolar */
+  #tela.modal {
+    padding: max(6px, var(--safe-t)) max(10px, var(--safe-r)) max(6px, var(--safe-b)) max(10px, var(--safe-l));
+  }
+
+  .cartaz {
+    gap: 5px;
+    padding: 8px 16px 10px;
+    border-width: 4px;
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--tinta);
+    width: min(520px, 100%);
+  }
+
+  .cartaz h2 {
+    margin: 0;
+    font-size: clamp(20px, 6vh, 28px);
+  }
+
+  .cartaz p {
+    font-size: clamp(12px, 3.4vh, 14px);
+    line-height: 1.2;
+  }
+
+  .cartaz img {
+    height: clamp(56px, 19vh, 92px);
+  }
+
+  .faixa {
+    font-size: clamp(17px, 5vh, 24px);
+    padding: 0 14px;
+    border-width: 2.5px;
+  }
+
+  .cartaz .grito {
+    font-size: clamp(16px, 4.6vh, 21px);
+  }
+
+  .estrelas-fim .estrela {
+    font-size: clamp(34px, 10.5vh, 52px);
+  }
+
+  .placar {
+    font-size: clamp(26px, 8vh, 42px);
+  }
+}
+
+@media (max-width: 700px) and (max-height: 400px) {
+  /* Ajuste fino extra para 667x375 (iPhone SE paisagem) */
+  #tela.titulo .menu {
+    gap: 5px;
+  }
+
+  button.pequeno {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+
+  .capas {
+    gap: 6px;
+  }
+
+  button.capa {
+    height: clamp(118px, 37dvh, 146px);
+  }
+}
+
+.voltar-site {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 3px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 var(--tinta);
+  font-family: 'Bangers', Impact, sans-serif;
+  text-decoration: none;
+}
