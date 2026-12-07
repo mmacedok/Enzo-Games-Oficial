@@ -35,7 +35,7 @@
       bloco('pedra', 20.7, 2.8, 4.8, 0.4),
       comodo(20.7, 3.2, 2.8, 1.6, 'vidro', 'madeira'), vilao('modcinza', 20.7, 3.2), vilao('emoji', 20.7, 5.2),
       pilha(24.2, 0, 'cubo', 'cubo'), vilao('emoji', 24.2, 2.2),
-      portal(12.5, 7, 21.8, 8.5),
+      portal(12.5, 7, 18, 5.2),
     ]),
   });
 })();

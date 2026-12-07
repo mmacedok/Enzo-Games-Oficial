@@ -56,9 +56,9 @@
   // sprite: caminho sem extensão dentro de assets/ (a versão machucada é <sprite>-dano).
   // chefe: barra de vida e comportamento.
   ET.VILOES = {
-    rian1: { nome: 'Rian', raio: 0.62, vida: 7, pontos: 5000, sprite: 'inimigos/rian1', falas: ['OLIVIO DE NOVO?!', 'ESSA IRELIA!'] },
+    rian1: { nome: 'Rian', raio: 0.62, vida: 7, pontos: 5000, sprite: 'inimigos/rian1', falas: ['OLÍVIO DE NOVO?!', 'ESSA IRELIA!'] },
     rian2: { nome: 'Rian', raio: 0.62, vida: 7, pontos: 5000, sprite: 'inimigos/rian2', falas: ['PIX CRÉDITO?!', 'UBER MOTO NÃO!'] },
-    rian3: { nome: 'Rian', raio: 0.7, vida: 10, pontos: 5000, sprite: 'inimigos/rian3', falas: ['OLIVIO DE NOVO?!', 'PIX CRÉDITO?!'] },
+    rian3: { nome: 'Rian', raio: 0.7, vida: 10, pontos: 5000, sprite: 'inimigos/rian3', falas: ['OLÍVIO DE NOVO?!', 'PIX CRÉDITO?!'] },
     capanga: { nome: 'Capanga', raio: 0.65, vida: 11, pontos: 5000, sprite: 'inimigos/capanga', falas: ['PEGA ELE!', 'CHEFIA!'] },
     troll: { nome: 'Troll', raio: 0.55, vida: 6, pontos: 5000, sprite: 'inimigos/troll', falas: ['RATIO!', 'KKKKK'] },
     rato: { nome: 'Rato de Bueiro', raio: 0.55, vida: 4, pontos: 3000, sprite: 'inimigos/rato', falas: ['QUI QUI!'] },

@@ -2,7 +2,6 @@
   'use strict';
   const ET = globalThis.ET;
   const { bloco, obj, pilha, vilao, terreno, liquido } = ET.B;
-  const LAGRIMA = '#4fb3ff';
 
   ET.MUNDOS.push({
     nome: 'TORNEIO ALAGADO',
@@ -15,7 +14,7 @@
     zombador: 'rian1',
     intro: [
       { quem: 'chorao', fala: 'BUÁÁÁÁ! Ninguém quis jogar comigo!' },
-      { quem: 'rian1', fala: 'Olivio de novo?!' },
+      { quem: 'rian1', fala: 'Olívio de novo?!' },
       { quem: 'hatsune', fala: 'O mundo é meu palco! E eu vim jogar presencial.' },
       { quem: 'enzo', fala: 'Alguém avisa o gordinho que carta não pode molhar.' },
     ],

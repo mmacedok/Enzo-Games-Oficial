@@ -2,7 +2,6 @@
   'use strict';
   const ET = globalThis.ET;
   const { bloco, obj, pilha, vilao, pendulo, liquido } = ET.B;
-  const MOLHO = '#c62828';
 
   ET.MUNDOS.push({
     nome: 'FÁBRICA DE MACARRONADA',

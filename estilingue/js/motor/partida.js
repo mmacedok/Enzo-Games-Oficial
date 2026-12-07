@@ -61,6 +61,7 @@
       for (let i = 0; i < 90; i++) this.world.step(PASSO, 8, 3);
       this.eventos.length = 0;
       this.danoLigado = true;
+      for (const e of this.entidades) if (e.tipo === 'esteira') this._acordarVizinhos(e.corpo);
       this.totais = this._totais();
     }
 
@@ -188,6 +189,7 @@
 
     // Pontuação para 2 e 3 estrelas: três pedem destruição boa e heróis sobrando.
     metas() {
+      if (this.fase.metas) return this.fase.metas;
       const { viloes, blocos } = this.totais;
       const herois = this.fase.herois.length;
       const redondo = (n) => Math.round(n / 500) * 500;
@@ -222,13 +224,15 @@
           contato.setEnabled(false);
           return;
         }
-        if (ea.tipo === 'esteira' || eb.tipo === 'esteira') {
+        if ((ea.tipo === 'esteira' || eb.tipo === 'esteira') && this.danoLigado) {
           const esteira = ea.tipo === 'esteira' ? ea : eb;
           const normal = contato.getWorldManifold(null);
           const sinal = normal && normal.normal.y * (ea === esteira ? 1 : -1) < 0 ? -1 : 1;
           contato.setTangentSpeed(esteira.vel * sinal);
         }
         if (anterior.pointCount > 0) return; // só o instante da batida conta
+        if (ea.fultonAte) ea.fultonAte = 0;
+        if (eb.fultonAte) eb.fultonAte = 0;
         const wm = contato.getWorldManifold(null);
         if (!wm || !wm.points.length) return;
         const ponto = wm.points[0];
@@ -270,7 +274,9 @@
       this._emitir('batida', { x: ponto.x, y: ponto.y, forca: batida, mat: alvo.mat });
       if (alvo.vida === undefined) return;
       const vidaAntes = alvo.vida;
+      const bloqueado = alvo.tipo === 'vilao' && alvo.escudo > this.tempo;
       this._ferir(alvo, forca, ponto);
+      if (bloqueado && heroi.aura) heroi.aura.ate = 0;
       // Quebrou: o herói atravessa, perdendo um pouco de velocidade.
       if (!alvo.vivo) {
         contato.setEnabled(false);
@@ -280,9 +286,12 @@
     }
 
     _ferir(ent, dano, ponto) {
-      if (!ent.vivo || ent.vida === undefined || dano <= 0) return;
+      if (this.estado === 'fim' || !ent.vivo || ent.vida === undefined || dano <= 0) return;
       if (ent.tipo === 'vilao' && ent.escudo > this.tempo) {
-        this._emitir('escudo', { x: ent.corpo.getPosition().x, y: ent.corpo.getPosition().y });
+        if (!ent.avisoEscudo || this.tempo - ent.avisoEscudo > 0.3) {
+          ent.avisoEscudo = this.tempo;
+          this._emitir('escudo', { x: ent.corpo.getPosition().x, y: ent.corpo.getPosition().y });
+        }
         return;
       }
       // Nenhum golpe sozinho tira mais que 45% de um chefe.
@@ -296,12 +305,16 @@
       if (ent.chefe && !ent.usouTruque && ent.vida < ent.vidaMax * 0.5) {
         // Meia vida: o chefe se protege até o fim desta vez e usa o truque.
         ent.usouTruque = true;
-        ent.escudo = Infinity;
+        if (this.estado === 'voando') ent.escudo = Infinity;
         this.efeitos.push({ tipo: 'truque', chefe: ent, quando: this.tempo + 0.05 });
       }
     }
 
     _removerMortos() {
+      if (this.estado === 'fim') {
+        this.mortos.length = 0;
+        return;
+      }
       // A lista pode crescer enquanto é percorrida (TNT em cadeia).
       for (let i = 0; i < this.mortos.length; i++) {
         const ent = this.mortos[i];
@@ -366,9 +379,10 @@
 
     lancar(px, py) {
       const { Circle, Vec2 } = pl();
-      if (this.estado !== 'mirando' || !this.fila.length) return false;
+      if (this.estado !== 'mirando' || this.limpou || !this.fila.length) return false;
       const v = this.velocidade(px, py);
       if (Math.hypot(v.x, v.y) < 4) return false;
+      for (const e of this.entidades) if (e.escudo === Infinity) e.escudo = 0;
       const id = this.fila.shift();
       const def = ET.HEROIS[id];
       const corpo = this.world.createBody({ type: 'dynamic', bullet: true, position: Vec2(ESTILINGUE.x + v.px, ESTILINGUE.y + v.py), angularDamping: 0.6 });
@@ -394,10 +408,14 @@
       const rapidez = Math.hypot(v.x, v.y);
       const vx = rapidez < 0.01 ? 1 : v.x / rapidez;
       const vy = rapidez < 0.01 ? 0 : v.y / rapidez;
-      const semAlvo = alvoX === undefined;
+      const semAlvo = !Number.isFinite(alvoX) || !Number.isFinite(alvoY);
       if (semAlvo) {
         alvoX = x + vx * 6;
         alvoY = y + vy * 6;
+      }
+      if (h.id === 'hatsune' || h.id === 'agente101' || h.id === 'enzoultimate') {
+        alvoX = Math.min(this.limite - 1.3, Math.max(ESQUERDA + 1.3, alvoX));
+        alvoY = Math.min(this.topo + 4, Math.max(0.5, alvoY));
       }
       h.usouPoder = true;
       this._emitir('poder', { id: h.id, x, y, alvoX, alvoY, grito: h.def.poder });
@@ -528,6 +546,7 @@
           for (const e of f.presos) {
             if (!e.vivo) continue;
             e.balao = false;
+            e.fultonAte = this.tempo + 2;
             e.corpo.setGravityScale(1.6);
             e.corpo.setAwake(true);
           }
@@ -578,6 +597,36 @@
       }
     }
 
+    _espacoLivre(cx, cy, r, ignorar) {
+      const { AABB, Vec2 } = pl();
+      let livre = true;
+      const m = r * 1.1 + 0.08;
+      this.world.queryAABB(AABB(Vec2(cx - m, cy - m), Vec2(cx + m, cy + m)), (fix) => {
+        const b = fix.getBody();
+        const e = b.getUserData();
+        if (b === ignorar || !e || !e.vivo) return true;
+        livre = false;
+        return false;
+      });
+      return livre;
+    }
+
+    _acharVaga(x, yBase, r, ignorar) {
+      const m = r * 1.1 + 0.15;
+      const minX = ESQUERDA + m;
+      const maxX = this.limite - m;
+      const bx = Math.min(maxX, Math.max(minX, x));
+      const base0 = Math.max(0.1, yBase);
+      for (let dy = 0; dy <= this.topo + 6; dy += 0.7) {
+        const y = base0 + dy;
+        for (const dx of [0, -1.2, 1.2]) {
+          const cx = Math.min(maxX, Math.max(minX, bx + dx));
+          if (this._espacoLivre(cx, y + r, r, ignorar)) return { x: cx, y };
+        }
+      }
+      return { x: bx, y: Math.max(base0, this.topo + 2) };
+    }
+
     _truque(chefe) {
       const { Vec2 } = pl();
       if (!chefe.vivo) return;
@@ -587,13 +636,15 @@
       const truque = chefe.def.truque;
       this._emitir('truque', { x, y, truque, vilao: chefe.vilao });
       if (truque === 'teleporta') {
-        chefe.corpo.setTransform(Vec2(this.direita - 1.5 - this.rng() * 3, Math.min(this.topo, y + 4)), 0);
+        const vaga = this._acharVaga(this.direita - 1.5 - this.rng() * 3, Math.min(this.topo, y + 4) - chefe.r, chefe.r, chefe.corpo);
+        chefe.corpo.setTransform(Vec2(vaga.x, vaga.y + chefe.r), 0);
         chefe.corpo.setLinearVelocity(Vec2(0, 0));
         chefe.corpo.setAwake(true);
       } else if (truque === 'invoca') {
+        const rCria = ET.VILOES[chefe.def.cria].raio;
         for (const lado of [-1, 1]) {
-          const vaga = Math.min(this.limite - 1, Math.max(ESQUERDA + 1, x + lado * (chefe.r + 0.9)));
-          const novo = this._vilao(chefe.def.cria, vaga, y + 1);
+          const vaga = this._acharVaga(x + lado * (chefe.r + rCria + 0.3), y + 1, rCria, null);
+          const novo = this._vilao(chefe.def.cria, vaga.x, vaga.y);
           novo.corpo.setLinearVelocity(Vec2(lado * 1.5, 4));
           novo.escudo = this.tempo + 1.2;
         }
@@ -602,6 +653,7 @@
 
     // ---------- passo ----------
     passo() {
+      if (this.estado === 'fim') return;
       const { Vec2 } = pl();
       this.tempo += PASSO;
 
@@ -615,10 +667,11 @@
       if (h && h.vivo) {
         if (this.vento && !h.bateu) h.corpo.applyForceToCenter(Vec2(this.vento * h.corpo.getMass(), 0), true);
         if (h.aura) {
-          h.corpo.setLinearVelocity(Vec2(h.aura.vx, h.aura.vy));
           if (this.tempo > h.aura.ate) {
             h.aura = null;
             h.corpo.setGravityScale(1);
+          } else {
+            h.corpo.setLinearVelocity(Vec2(h.aura.vx, h.aura.vy));
           }
         }
         if (h.roda && h.bateu) {
@@ -634,10 +687,16 @@
       this.world.step(PASSO, 8, 3);
 
       for (const e of this.entidades) {
-        if (!e.vivo || e.freio === undefined) continue;
-        const v = e.corpo.getLinearVelocity();
-        e.corpo.setLinearVelocity(Vec2(v.x * e.freio, v.y * e.freio));
-        e.freio = undefined;
+        if (!e.vivo) continue;
+        if (e.freio !== undefined) {
+          const v = e.corpo.getLinearVelocity();
+          e.corpo.setLinearVelocity(Vec2(v.x * e.freio, v.y * e.freio));
+          e.freio = undefined;
+        }
+        if (e.fultonAte !== undefined && this.tempo >= e.fultonAte) {
+          e.corpo.setGravityScale(1);
+          e.fultonAte = undefined;
+        }
       }
 
       this._molasEPortais();
@@ -653,6 +712,10 @@
         const p = e.corpo.getPosition();
         for (const z of this.zonas) {
           if (Math.abs(p.x - z.x) > z.w / 2 || p.y > z.y + z.h || p.y < z.y) continue;
+          if (e.fultonAte !== undefined) {
+            e.corpo.setGravityScale(1);
+            e.fultonAte = undefined;
+          }
           if (!e.corpo.isAwake()) continue;
           const v = e.corpo.getLinearVelocity();
           const empuxo = e.mat === 'pedra' || e.mat === 'aco' ? 0.7 : 1.35;
@@ -725,7 +788,7 @@
       this.saiu = 0;
       this.heroi = null;
       if (this.fila.length) {
-        for (const e of this.entidades) if (e.chefe) e.escudo = 0;
+        for (const e of this.entidades) if (e.escudo === Infinity) e.escudo = 0;
         this.estado = 'mirando';
         this._emitir('vez', { id: this.fila[0] });
       } else this._terminar(false);
@@ -734,6 +797,8 @@
     _terminar(venceu) {
       this.estado = 'fim';
       this.venceu = venceu;
+      this.restam = this.viloesVivos();
+      this.danoLigado = false;
       if (venceu) {
         this.sobraram = this.fila.length;
         this.pontos += this.sobraram * BONUS_HEROI_SOBRANDO;

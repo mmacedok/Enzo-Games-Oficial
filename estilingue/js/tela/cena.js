@@ -59,6 +59,7 @@
 
     function avancar() {
       clearTimeout(espera);
+      if (!palco.isConnected) return window.removeEventListener('keydown', tecla);
       if (escrevendo) return completar();
       if (++indice >= falas.length) return encerrar();
       const { quem, fala } = falas[indice];

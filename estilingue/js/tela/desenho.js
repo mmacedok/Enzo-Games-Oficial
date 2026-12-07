@@ -52,7 +52,7 @@
       const xmax = p.limite;
       const ymin = -1.8;
       const ymax = Math.max(p.topo + 2.5, 13);
-      const escala = Math.min(this.W / (xmax - xmin), this.H / (ymax - ymin));
+      const escala = Math.max(1, Math.min(this.W / (xmax - xmin), this.H / (ymax - ymin)));
       const sobra = this.W - (xmax - xmin) * escala;
       return { escala, ox: sobra / 2 - xmin * escala, oy: this.H + ymin * escala };
     }
@@ -80,7 +80,7 @@
         } else if (ev.ent === 'vilao') {
           this.poeira(ev.x, ev.y, 14, '#fff');
           this.estrelinhas(ev.x, ev.y);
-          this.texto(ev.x, ev.y + 0.4, ['POW!', 'SOC!', 'EITA!', 'NHOC!', 'PÁ!'][Math.floor(Math.random() * 5)], '#ffe14a', 1.1);
+          this.texto(ev.x, ev.y + 0.4, ['POW!', 'SOC!', 'EITA!', 'NHAC!', 'PÁ!'][Math.floor(Math.random() * 5)], '#ffe14a', 1.1);
         }
         if (ev.pontos) this.texto(ev.x, ev.y - 0.3, '+' + ev.pontos, ev.ent === 'vilao' ? '#7dff6b' : '#fff', 0.55);
       } else if (ev.tipo === 'explosao') {
@@ -99,13 +99,14 @@
       } else if (ev.tipo === 'fulton') {
         this.ondas.push({ x: ev.x, y: ev.y, r: 0.3, max: 4.2, cor: '#ffffff', t: 0, dur: 0.6 });
       } else if (ev.tipo === 'sumiu') this.poeira(ev.x, ev.y, 10, '#f4ead2');
-      else if (ev.tipo === 'mola') this.texto(ev.x, ev.y + 0.5, 'TÓIM!', '#ff6ad5', 0.9);
+      else if (ev.tipo === 'mola') this.texto(ev.x, ev.y + 0.5, 'BOIÓÓÓING!', '#ff6ad5', 0.9);
       else if (ev.tipo === 'portal') {
         this.ondas.push({ x: ev.x, y: ev.y, r: 0.2, max: 2, cor: '#b388ff', t: 0, dur: 0.4 });
         this.texto(ev.x, ev.y + 1, 'VUUUSH!', '#c9a7ff', 0.9);
       } else if (ev.tipo === 'escudo') this.texto(ev.x, ev.y + 1.2, '( BLOQUEADO )', '#8be9ff', 0.7);
       else if (ev.tipo === 'truque') {
-        const nome = { escudo: 'ESCUDO DE PARÊNTESES!', teleporta: 'SUMIU!', invoca: 'CHEGA MAIS!' }[ev.truque];
+        const escudoTxt = ev.vilao === 'degustadorChefe' ? 'ESCUDO DE PARÊNTESES!' : 'ESCUDO!';
+        const nome = { escudo: escudoTxt, teleporta: 'SUMIU!', invoca: 'CHEGA MAIS!' }[ev.truque];
         this.texto(ev.x, ev.y + 2, nome, '#ff5252', 1, 1.6);
         this.poeira(ev.x, ev.y, 16, '#b388ff');
       }
@@ -542,7 +543,7 @@
         ctx.fillStyle = '#e53935';
         ctx.fillRect(p.x - w / 2, y, w * Math.max(0, e.vida / e.vidaMax), 0.22);
       }
-      if (e.escudo > this.partida.tempo && e.chefe) {
+      if (e.escudo > this.partida.tempo) {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.scale(0.01, -0.01);

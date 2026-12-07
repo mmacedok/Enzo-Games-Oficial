@@ -24,8 +24,8 @@
       { fala: 'Mansão falsa na frente, barraco de verdade atrás. E embaixo do barraco, a maior base que o Butico já viu.' },
     ],
     fase: ET.fase('O Pedágio do Capanga', 'robozao hatsune robozao superkid enzo', [
-      obj('barreira', 8.2), obj('mureta', 9.75), esteira(11.6, 0, 3, -2),
-      obj('barril', 10.6, 0.5), obj('barril', 11.6, 0.5), vilao('rato', 11.6, 1.9),
+      obj('barreira', 8.2), obj('mureta', 9.75), esteira(12.2, 0, 4, -1.2),
+      obj('barril', 12.5, 0.5), obj('barril', 13.6, 0.5), vilao('rato', 13.6, 1.9),
       // cabine do pedágio
       obj('guarita', 15.2), obj('guarita', 18.2), vilao('capanga', 16.7),
       obj('placa', 16.7, 2.2), vilao('golpista', 16.7, 3.4),

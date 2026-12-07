@@ -12,6 +12,7 @@
   let partida = null;
   let atual = 0; // mundo da partida
   let pausado = false;
+  let fimMostrado = false;
   let mira = null; // { px, py } enquanto arrasta
   let ponteiroAtivo = null;
   let agarre = { dx: 0, dy: 0 };
@@ -96,6 +97,8 @@
     mira = null;
     ponteiroAtivo = null;
     pausado = false;
+    fimMostrado = false;
+    acumulado = 0;
     ultimoPontos = -1;
     clearTimeout(fimAgendado);
     hud.classList.add('escondido');
@@ -120,7 +123,7 @@
     hud.classList.remove('escondido');
     document.getElementById('hud-fase').textContent = `#${m + 1} · ${mundo.fase.nome}`;
     const rec = telas.salvo.fases[m + 1];
-    document.getElementById('hud-recorde').textContent = rec ? `RECORDE ${rec.pontos.toLocaleString('pt-BR')}` : '';
+    document.getElementById('hud-recorde').textContent = rec && Number.isFinite(rec.pontos) && rec.pontos > 0 ? `RECORDE ${rec.pontos.toLocaleString('pt-BR')}` : '';
     hudValor.textContent = '0';
     ultimoPontos = 0;
     mostrarHeroi();
@@ -147,6 +150,7 @@
 
   function mostrarAbertura(m) {
     sairDaPartida();
+    telas.esconder();
     musica(m);
     const mundo = ET.MUNDOS[m];
     ET.cena.tocar({ mundo, chapeu: `EDIÇÃO #${m + 1}`, falas: mundo.intro, quadros: `${numero(m)}-intro`, depois: () => comecar(m) });
@@ -170,6 +174,7 @@
     fase: (m) => comecar(m),
     fecho(m) {
       sairDaPartida();
+      telas.esconder();
       const mundo = ET.MUNDOS[m];
       const ultimo = m === ET.MUNDOS.length - 1;
       ET.cena.tocar({
@@ -186,6 +191,7 @@
       pausado = true;
       mira = null;
       ponteiroAtivo = null;
+      desenho.quadro(0, null);
       telas.pausa(atual);
       atualizarBotoesTelaCheia();
     },
@@ -244,7 +250,7 @@
     ev.preventDefault();
     ET.som.acordar();
     const p = ponto(ev);
-    if (partida.estado === 'mirando') {
+    if (partida.estado === 'mirando' && !partida.limpou) {
       if (ponteiroAtivo !== null) return; // ignora segundo dedo acidental enquanto mira
       if (!dentroDaAreaDeAgarre(ev)) return;
       ponteiroAtivo = ev.pointerId;
@@ -317,13 +323,16 @@
       ev.preventDefault();
       partida.poder();
     } else if (ev.code === 'KeyR') acoes.reiniciar();
-    else if (ev.code === 'Escape' || ev.code === 'KeyP') {
+    else if ((ev.code === 'Escape' || ev.code === 'KeyP') && partida.estado !== 'fim') {
       if (pausado) acoes.continuar();
       else acoes.pausar();
     }
   });
 
-  const aoRedimensionar = () => desenho.redimensionar();
+  const aoRedimensionar = () => {
+    desenho.redimensionar();
+    if (partida) desenho.quadro(0, mira);
+  };
   window.addEventListener('resize', aoRedimensionar);
   window.addEventListener('orientationchange', () => setTimeout(aoRedimensionar, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', aoRedimensionar);
@@ -335,33 +344,40 @@
   function quadro(agora) {
     const dt = Math.min(0.1, (agora - antes) / 1000);
     antes = agora;
-    if (partida) {
-      if (!pausado) {
+    if (partida && !pausado && !fimMostrado) {
+      if (partida.estado !== 'fim') {
         acumulado += dt;
-        while (acumulado >= ET.PASSO) {
+        while (acumulado >= ET.PASSO && partida.estado !== 'fim') {
           partida.passo();
           acumulado -= ET.PASSO;
         }
-        for (const ev of partida.eventos.splice(0)) {
-          desenho.evento(ev);
-          ET.som.evento(ev);
-          if (ev.tipo === 'vez' || ev.tipo === 'lancou') mostrarHeroi();
-          if (ev.tipo === 'fim') {
-            const p = partida;
-            fimAgendado = setTimeout(() => {
-              if (partida !== p) return;
-              hud.classList.add('escondido');
-              ET.som.tocar(p.venceu ? 'vitoria' : 'derrota');
-              telas.resultado(atual, p);
-            }, 600);
-          }
-        }
-        if (partida.pontos !== ultimoPontos) {
-          ultimoPontos = partida.pontos;
-          hudValor.textContent = partida.pontos.toLocaleString('pt-BR');
+        if (partida.estado === 'fim') acumulado = 0;
+      }
+      if ((partida.limpou || partida.estado === 'fim') && mira) {
+        mira = null;
+        ponteiroAtivo = null;
+      }
+      for (const ev of partida.eventos.splice(0)) {
+        desenho.evento(ev);
+        ET.som.evento(ev);
+        if (ev.tipo === 'vez' || ev.tipo === 'lancou') mostrarHeroi();
+        if (ev.tipo === 'fim') {
+          const p = partida;
+          fimAgendado = setTimeout(() => {
+            if (partida !== p) return;
+            fimMostrado = true;
+            hud.classList.add('escondido');
+            desenho.quadro(0, null);
+            ET.som.tocar(p.venceu ? 'vitoria' : 'derrota');
+            telas.resultado(atual, p);
+          }, 600);
         }
       }
-      desenho.quadro(pausado ? 0 : dt, mira);
+      if (partida.pontos !== ultimoPontos) {
+        ultimoPontos = partida.pontos;
+        hudValor.textContent = partida.pontos.toLocaleString('pt-BR');
+      }
+      desenho.quadro(dt, mira);
     }
     requestAnimationFrame(quadro);
   }

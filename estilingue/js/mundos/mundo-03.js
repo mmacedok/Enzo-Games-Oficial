@@ -35,6 +35,6 @@
       terreno(25, 0, 5.4, 1.5), bloco('pedra', 23.1, 1.5, 0.4, 2.7), bloco('pedra', 26.7, 1.5, 0.4, 2.7),
       vilao('dronemae', 24.9, 1.5), bloco('madeira', 24.9, 4.2, 4, 0.4),
       obj('arcondicionado', 23.7, 4.6), vilao('drone', 25.1, 4.6), obj('chamine', 26.35, 4.6),
-    ], { vento: 1 }),
+    ], { vento: 1, metas: [72000, 81000] }),
   });
 })();

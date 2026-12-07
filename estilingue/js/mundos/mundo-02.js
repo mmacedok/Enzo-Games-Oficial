@@ -34,6 +34,6 @@
       bloco('madeira', 21.2, 0, 0.5, 3), bloco('madeira', 24.6, 0, 0.5, 3), vilao('ratao', 22.9),
       obj('cancela', 22.9, 3), obj('cacamba', 22.9, 3.4), vilao('rato', 22.9, 4.9),
       tnt(25.4), obj('pneu', 26.5), obj('cone', 27.6),
-    ]),
+    ], { metas: [70000, 78000] }),
   });
 })();

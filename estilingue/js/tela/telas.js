@@ -4,9 +4,27 @@
   const ET = (globalThis.ET = globalThis.ET || {});
   const CHAVE = 'estilingue-torado-v1';
 
+  const ehObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const salvo = { fases: {}, vistos: {}, efeitos: true, musica: true };
   try {
-    Object.assign(salvo, JSON.parse(localStorage.getItem(CHAVE) || '{}'));
+    const bruto = JSON.parse(localStorage.getItem(CHAVE) || '{}');
+    if (ehObjeto(bruto)) {
+      if (ehObjeto(bruto.fases)) {
+        for (const [k, v] of Object.entries(bruto.fases)) {
+          if (!ehObjeto(v)) continue;
+          const pontos = Number.isFinite(v.pontos) ? Math.max(0, v.pontos) : 0;
+          const estrelas = Number.isFinite(v.estrelas) ? Math.min(3, Math.max(0, Math.floor(v.estrelas))) : 0;
+          if (pontos || estrelas) salvo.fases[k] = { pontos, estrelas };
+        }
+      }
+      if (ehObjeto(bruto.vistos)) {
+        for (const [k, v] of Object.entries(bruto.vistos)) {
+          if (v) salvo.vistos[k] = true;
+        }
+      }
+      if (typeof bruto.efeitos === 'boolean') salvo.efeitos = bruto.efeitos;
+      if (typeof bruto.musica === 'boolean') salvo.musica = bruto.musica;
+    }
   } catch {
     // sem armazenamento: o jogo funciona, só não guarda o progresso
   }
@@ -83,9 +101,22 @@
   }
 
   function album() {
+    const usados = new Set();
+    for (const m of ET.MUNDOS) {
+      for (const p of m.fase.pecas) {
+        if (p.t !== 'vilao') continue;
+        usados.add(p.tipo);
+        const cria = ET.VILOES[p.tipo] && ET.VILOES[p.tipo].cria;
+        if (cria) usados.add(cria);
+      }
+    }
     const herois = Object.entries(ET.HEROIS).map(([id, h]) => `
       <article><img src="assets/herois/${id}-parado.png" alt=""><h3>${h.nome}</h3><b>${h.poder}</b><p>${h.dica}</p></article>`).join('');
-    const viloes = Object.values(ET.VILOES).filter((v, i, todos) => todos.findIndex((o) => o.nome === v.nome) === i).map((v) => `
+    const viloes = Object.entries(ET.VILOES)
+      .filter(([id]) => usados.has(id))
+      .map(([, v]) => v)
+      .filter((v, i, todos) => todos.findIndex((o) => o.nome === v.nome) === i)
+      .map((v) => `
       <article class="vilao"><img src="assets/${v.sprite}.png" alt=""><h3>${v.nome}</h3><b>“${v.falas[0]}”</b></article>`).join('');
     mostrar(`
       <header><button data-acao="titulo">← VOLTAR</button><h1>ÁLBUM DA TURMA</h1><span></span></header>
@@ -116,24 +147,29 @@
   function resultado(m, partida) {
     const d = ET.MUNDOS[m];
     if (!partida.venceu) {
+      const restam = partida.restam ?? partida.viloesVivos();
+      const textoRestam = restam === 1 ? 'Sobrou 1 vilão de pé.' : `Sobraram ${restam} vilões de pé.`;
       mostrar(`
         <div class="cartaz derrota">
           <h2>NÃO FOI DESSA VEZ!</h2>
           <img src="assets/${ET.VILOES[d.zombador].sprite}.png" alt="">
           <p class="grito">“${ET.VILOES[d.zombador].falas[0]}”</p>
-          <p>Sobraram ${partida.viloesVivos()} vilão(ões) de pé.</p>
+          <p>${textoRestam}</p>
           <div class="linha"><button class="grande" data-acao="reiniciar">↻ TENTAR DE NOVO</button><button data-acao="mapa">☰ MAPA</button></div>
         </div>`, 'modal');
       return;
     }
     const n = partida.estrelas();
     const recorde = registrar(m, partida.pontos, n);
+    const detalhes = [];
+    if (recorde) detalhes.push('🏆 NOVO RECORDE!');
+    if (partida.sobraram) detalhes.push(`${partida.sobraram} ${partida.sobraram === 1 ? 'herói' : 'heróis'} sobrando`);
     mostrar(`
       <div class="cartaz">
         <p class="faixa">${['', 'PASSOU RASPANDO!', 'MUITO BOM!', 'TORADO DEMAIS!'][n]}</p>
         <div class="estrelas-fim">${estrelasHTML(n)}</div>
         <b class="placar">${partida.pontos.toLocaleString('pt-BR')}</b>
-        <p>${recorde ? '🏆 NOVO RECORDE!' : '&nbsp;'}${partida.sobraram ? ` · ${partida.sobraram} herói(s) sobrando` : ''}</p>
+        <p>${detalhes.length ? detalhes.join(' · ') : '&nbsp;'}</p>
         <button class="grande" data-acao="fecho" data-m="${m}">🎬 CONTINUAR</button>
         <div class="linha"><button data-acao="reiniciar">↻ DE NOVO</button><button data-acao="mapa">☰ MAPA</button></div>
       </div>`, 'modal');
