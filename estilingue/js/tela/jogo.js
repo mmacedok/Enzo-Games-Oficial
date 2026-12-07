@@ -108,6 +108,8 @@
   function comecar(m) {
     sairDaPartida();
     atual = m;
+    telas.salvo.pos = m;
+    telas.gravar();
     const mundo = ET.MUNDOS[m];
     // Herói que aparece pela primeira vez ganha a apresentação antes.
     const novo = mundo.fase.herois.find((id) => !telas.salvo.vistos[id]);
@@ -177,6 +179,9 @@
       if (document.getElementById('tela').classList.contains('placar-geral')) telas.ranking(dados);
     },
     mundo: (m) => entrarNoMundo(m),
+    no(m) {
+      if (telas.tocarLugar(m)) entrarNoMundo(m);
+    },
     historia: (m) => mostrarAbertura(m),
     fase: (m) => comecar(m),
     fecho(m) {
@@ -189,7 +194,7 @@
         chapeu: ultimo ? 'GRAND FINALE' : `FIM DA EDIÇÃO #${m + 1}`,
         falas: mundo.final,
         quadros: `${numero(m)}-final`,
-        depois: () => (ultimo ? acoes.titulo() : entrarNoMundo(m + 1)),
+        depois: () => (ultimo ? acoes.titulo() : acoes.mapa()),
       });
     },
     reiniciar: () => comecar(atual),
@@ -414,6 +419,7 @@
   // A ordem é a do download: peças leves de toda fase primeiro, fundos pesados por último.
   ET.carregar([
     'titulo.jpg',
+    'ui/mapa.jpg',
     'ui/estilingue',
     ...Object.keys(ET.MATERIAIS).flatMap((m) => (m === 'almondega' ? ['bola'] : ['viga', 'caixa', 'bola']).map((f) => `blocos/${m}-${f}`)),
     'blocos/tnt',

@@ -1,5 +1,5 @@
 // Service Worker do Estilingue Torado: guarda o jogo em cache para jogar offline (apenas http/https).
-const VERSAO = 'estilingue-torado-v5';
+const VERSAO = 'estilingue-torado-v6';
 const ARQUIVOS = [
   "./",
   "./manifest.webmanifest",
@@ -27,6 +27,7 @@ const ARQUIVOS = [
   "./js/tela/som.js",
   "./js/tela/sons-dados.js",
   "./js/tela/telas.js",
+  "./js/tela/mapa.js",
   "./js/vendor/planck.min.js",
   "./assets/blocos/aco-bola.png",
   "./assets/blocos/aco-caixa.png",
@@ -211,6 +212,7 @@ const ARQUIVOS = [
   "./assets/titulo.jpg",
   "./assets/ui/apple-touch-icon.png",
   "./assets/ui/estilingue.png",
+  "./assets/ui/mapa.jpg",
   "./assets/ui/icone-192.png",
   "./assets/ui/icone-512.png",
   "./assets/ui/icone-maskable-512.png"

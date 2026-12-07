@@ -1,4 +1,4 @@
-// Menus: título, mapa das edições, álbum, pausa e resultado. E o progresso salvo.
+// Menus: título, álbum, pausa e resultado. E o progresso salvo.
 (function () {
   'use strict';
   const ET = (globalThis.ET = globalThis.ET || {});
@@ -86,22 +86,6 @@
         <div class="linha">${botaoSom()}${ET.conta.noSite ? '<a class="voltar-site" href="../">← SITE</a>' : ''}</div>
         <p class="total">★ ${total} / 30${ET.conta.nome() ? ` · ${escapar(ET.conta.nome())}` : ''}</p>
       </div>`, 'titulo');
-  }
-
-  function mapa() {
-    const cartoes = ET.MUNDOS.map((mundo, m) => {
-      const aberto = liberada(m);
-      const rec = (salvo.fases[m + 1] || {}).pontos;
-      return `<button class="capa ${aberto ? '' : 'trancada'}" ${aberto ? `data-acao="mundo" data-m="${m}"` : 'disabled'}
-        style="background-image:url('assets/${mundo.fundo}'),linear-gradient(${mundo.ceu[0]},${mundo.ceu[1]})">
-        <span class="numero">#${m + 1}</span>
-        <b>${mundo.nome}</b>
-        <small>${aberto ? estrelasHTML(estrelasDe(m)) : '🔒'}${rec ? ` ${rec.toLocaleString('pt-BR')}` : ''}</small>
-      </button>`;
-    }).join('');
-    mostrar(`
-      <header><button data-acao="titulo">← VOLTAR</button><h1>ESCOLHA A EDIÇÃO</h1><span></span></header>
-      <div class="capas">${cartoes}</div>`, 'painel');
   }
 
   function heroiNovo(id, m) {
@@ -219,7 +203,7 @@
   }
 
   ET.telas = {
-    salvo, gravar, titulo, mapa, heroiNovo, album, pausa, resultado, ranking, receber, salvou,
+    salvo, gravar, mostrar, liberada, estrelasDe, estrelasHTML, titulo, heroiNovo, album, pausa, resultado, ranking, receber, salvou,
     esconder() {
       mostrar('', 'vazia');
     },
