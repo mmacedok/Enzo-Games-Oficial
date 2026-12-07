@@ -8,7 +8,7 @@
 // ============================================================================
 const crypto = require('node:crypto');
 const { HttpError } = require('./http.js');
-const { jogoValido, validarPontuacao } = require('./anti-cheat.js');
+const { ESTILINGUE, jogoValido, validarPontuacao } = require('./anti-cheat.js');
 const { nomePublico } = require('./auth.js');
 const { creditarPartida } = require('./baralho.js');
 
@@ -44,6 +44,26 @@ async function ranking(db, gameId, usuarioId = null) {
         top: linhas.filter((l) => Number(l.posicao) <= TOPO).map(linha),
         me: eu ? linha(eu) : null,
     };
+}
+
+/** Total do Estilingue: a soma do melhor de cada fase. Quando sobe, vira a linha que entra no ranking. */
+async function somarEstilingue(ctx, duracao) {
+    const [{ soma }] = await ctx.db.query(
+        `SELECT COALESCE(SUM(melhor), 0) AS soma FROM (
+             SELECT MAX(score) AS melhor FROM game_scores
+              WHERE user_id = $1 AND verified AND game_id LIKE $2 GROUP BY game_id) fases`,
+        [ctx.usuario.id, `${ESTILINGUE}-%`]);
+    const total = Number(soma);
+    const [{ anterior }] = await ctx.db.query(
+        'SELECT MAX(score) AS anterior FROM game_scores WHERE user_id = $1 AND game_id = $2 AND verified',
+        [ctx.usuario.id, ESTILINGUE]);
+    if (total > Number(anterior ?? 0)) {
+        await ctx.db.query(
+            `INSERT INTO game_scores (id, user_id, game_id, score, duration_ms, verified, client_metadata, created_at)
+             VALUES ($1, $2, $3, $4, $5, TRUE, NULL, $6)`,
+            [crypto.randomUUID(), ctx.usuario.id, ESTILINGUE, total, duracao, ctx.agora()]);
+    }
+    return total;
 }
 
 /** Metadados livres do jogo (talheres, metros, tiros): só objeto pequeno. */
@@ -104,8 +124,10 @@ const rotas = [
                 // Pontos viram créditos do Baralho Enzo (sem limite diário).
                 credits = await creditarPartida(ctx, gameId, score, id);
             }
-            const { me } = await ranking(ctx.db, gameId, ctx.usuario.id);
-            return { accepted: true, score, best: Math.max(anterior, score), newRecord: score > anterior, position: me?.position ?? null, credits };
+            const fase = gameId.startsWith(`${ESTILINGUE}-`);
+            const total = fase ? await somarEstilingue(ctx, duracao) : undefined;
+            const { me } = await ranking(ctx.db, fase ? ESTILINGUE : gameId, ctx.usuario.id);
+            return { accepted: true, score, best: Math.max(anterior, score), newRecord: score > anterior, position: me?.position ?? null, credits, total };
         },
     },
     {

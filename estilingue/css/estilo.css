@@ -765,6 +765,59 @@ button.trancada {
   font-size: 16px;
 }
 
+/* ---------- RANKING ---------- */
+.na-conta {
+  font-size: 14px;
+}
+
+.na-conta a {
+  color: var(--vermelho);
+}
+
+.placar-geral > p {
+  color: var(--papel);
+}
+
+.placar-geral a {
+  color: var(--amarelo);
+}
+
+.ranking {
+  list-style: none;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ranking li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 14px;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 3px solid var(--tinta);
+  border-radius: 10px;
+}
+
+.ranking li.eu {
+  background: var(--amarelo);
+}
+
+.ranking span {
+  flex: 1;
+  text-align: left;
+}
+
+.ranking b {
+  font-family: 'Bangers', Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: 1px;
+  font-size: 19px;
+}
+
 /* ---------- AVISO DE RETRATO ---------- */
 #gire {
   display: none;

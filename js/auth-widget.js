@@ -10,7 +10,7 @@
 (() => {
     'use strict';
 
-    const JOGOS = { 'flappy-enzo': 'Flappy Enzo', 'ronda-noturna': 'Degustação Noturna' };
+    const JOGOS = { 'flappy-enzo': 'Flappy Enzo', 'estilingue-torado': 'Estilingue Torado', 'ronda-noturna': 'Degustação Noturna' };
     const RECORDES_LOCAIS = { 'flappy-enzo': 'flappyenzo-recorde', 'ronda-noturna': 'ronda-recorde' };
     const CONQUISTAS_LOCAIS = 'enzo-conquistas';
     const MEDALHAS = { 1: '🥇', 2: '🥈', 3: '🥉' };
@@ -352,7 +352,7 @@
         const lista = el('div', 'ficha-recordes');
         for (const [jogo, titulo] of Object.entries(JOGOS)) {
             const item = el('div', 'ficha-recorde');
-            item.append(el('span', 'ficha-recorde-jogo', titulo), el('strong', 'ficha-estouro', String(perfil.records[jogo] || 0)));
+            item.append(el('span', 'ficha-recorde-jogo', titulo), el('strong', 'ficha-estouro', (perfil.records[jogo] || 0).toLocaleString('pt-BR')));
             lista.appendChild(item);
         }
         const ranking = botaoEl('ficha-ranking', icone('trofeu', '🏆'), el('span', '', 'Placar global'));
@@ -659,7 +659,7 @@
         const nome = botaoEl('ranking-nome', item.isMe ? `${item.name} (você)` : item.name);
         nome.title = `Ver a ficha de ${item.name}`;
         nome.addEventListener('click', () => { dialogoRanking.close(); abrirFicha(item.isMe ? 'minha' : { leitorId: item.id }); });
-        linha.append(posicao, nome, el('strong', 'ranking-pontos', String(item.score)));
+        linha.append(posicao, nome, el('strong', 'ranking-pontos', item.score.toLocaleString('pt-BR')));
         return linha;
     }
 

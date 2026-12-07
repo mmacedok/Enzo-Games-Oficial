@@ -15,6 +15,7 @@
   let fimMostrado = false;
   let mira = null; // { px, py } enquanto arrasta
   let ponteiroAtivo = null;
+  let inicioNaConta = null;
   let agarre = { dx: 0, dy: 0 };
   let acumulado = 0;
   let antes = performance.now();
@@ -117,6 +118,7 @@
       return;
     }
     partida = new ET.Partida(mundo.fase, mundo);
+    inicioNaConta = ET.conta.iniciar(m);
     desenho.iniciar(partida);
     musica(m);
     telas.esconder();
@@ -169,6 +171,11 @@
       telas.mapa();
     },
     album: () => telas.album(),
+    async ranking() {
+      telas.ranking();
+      const dados = await ET.conta.ranking();
+      if (document.getElementById('tela').classList.contains('placar-geral')) telas.ranking(dados);
+    },
     mundo: (m) => entrarNoMundo(m),
     historia: (m) => mostrarAbertura(m),
     fase: (m) => comecar(m),
@@ -368,6 +375,8 @@
         if (ev.tipo === 'vez' || ev.tipo === 'lancou') mostrarHeroi();
         if (ev.tipo === 'fim') {
           const p = partida;
+          // Enviado já, para não se perder se a pessoa sair da tela.
+          const envio = p.venceu ? ET.conta.enviar(inicioNaConta, p.pontos) : null;
           fimAgendado = setTimeout(() => {
             if (partida !== p) return;
             fimMostrado = true;
@@ -375,6 +384,7 @@
             desenho.quadro(0, null);
             ET.som.tocar(p.venceu ? 'vitoria' : 'derrota');
             telas.resultado(atual, p);
+            if (envio) envio.then((resposta) => partida === p && telas.salvou(resposta));
           }, 600);
         }
       }
@@ -392,6 +402,14 @@
 
   telas.titulo();
   atualizarBotoesTelaCheia();
+  ET.conta.entrar().then((melhores) => {
+    if (!melhores) return;
+    telas.receber(melhores);
+    if (document.getElementById('tela').classList.contains('titulo')) {
+      telas.titulo();
+      atualizarBotoesTelaCheia();
+    }
+  });
   // Tudo carregado já na abertura, para nenhum personagem aparecer atrasado na fase.
   // A ordem é a do download: peças leves de toda fase primeiro, fundos pesados por último.
   ET.carregar([

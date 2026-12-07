@@ -12,8 +12,8 @@
 
     const C = window.EnzoConquistas;
     const B = window.EnzoBaralho;
-    const JOGOS = { 'flappy-enzo': 'Flappy Enzo', 'ronda-noturna': 'Degustação Noturna' };
-    const APELIDOS_JOGO = { flappy: 'flappy-enzo', 'flappy-enzo': 'flappy-enzo', degustacao: 'ronda-noturna', ronda: 'ronda-noturna', 'ronda-noturna': 'ronda-noturna' };
+    const JOGOS = { 'flappy-enzo': 'Flappy Enzo', 'estilingue-torado': 'Estilingue (total)', 'ronda-noturna': 'Degustação Noturna' };
+    const APELIDOS_JOGO = { estilingue: 'estilingue-torado', flappy: 'flappy-enzo', 'flappy-enzo': 'flappy-enzo', degustacao: 'ronda-noturna', ronda: 'ronda-noturna', 'ronda-noturna': 'ronda-noturna' };
     const APELIDOS_PACOTE = {
         est: 'estacionamento',
         estacionamento: 'estacionamento',
@@ -192,7 +192,7 @@
     const data = (ms) => (ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
     const duracao = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
     const idCurto = (id) => String(id).slice(0, 8);
-    const jogo = (id) => JOGOS[id] || id;
+    const jogo = (id) => JOGOS[id] || id.replace(/^estilingue-torado-/, 'Estilingue fase ');
     const primeiroNome = (nome) => String(nome || '').trim().split(/\s+/)[0] || '?';
 
     function atualizarPrompt() {
@@ -1449,7 +1449,7 @@
                 if (args[0] && !id) throw new Error('jogos: flappy, degustacao.');
                 const { scores } = await pedir(`/api/admin/scores${id ? `?game=${id}` : ''}`);
                 novaTela(id ? `scores ${args[0].toLowerCase()}` : 'scores', [['partidas', null]]);
-                const filtros = [['todos', null, 'scores'], ['Flappy', 'flappy-enzo', 'scores flappy'], ['Degustação', 'ronda-noturna', 'scores degustacao']];
+                const filtros = [['todos', null, 'scores'], ['Flappy', 'flappy-enzo', 'scores flappy'], ['Estilingue', 'estilingue-torado', 'scores estilingue'], ['Degustação', 'ronda-noturna', 'scores degustacao']];
                 linha(['jogo: ', ...filtros.flatMap(([rotulo, jogoId, cmd]) => [jogoId === id ? span('ok', `[${rotulo}]`) : botao(rotulo, cmd), ' '])]);
                 if (!scores.length) { apagado('nenhuma partida.'); estado.partidas = []; return; }
                 listarPartidas(scores);

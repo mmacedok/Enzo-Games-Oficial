@@ -38,4 +38,11 @@
         }
         grade.append(botao);
     }
+
+    const placar = document.createElement('button');
+    placar.type = 'button';
+    placar.className = 'ficha-ranking jogos-placar';
+    placar.textContent = '🏆 Placar global';
+    placar.addEventListener('click', () => window.EnzoConta?.abrirRanking('estilingue-torado'));
+    grade.after(placar);
 })();

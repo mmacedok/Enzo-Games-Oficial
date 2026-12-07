@@ -1,5 +1,5 @@
 // Service Worker do Estilingue Torado: guarda o jogo em cache para jogar offline (apenas http/https).
-const VERSAO = 'estilingue-torado-v4';
+const VERSAO = 'estilingue-torado-v5';
 const ARQUIVOS = [
   "./",
   "./manifest.webmanifest",
@@ -20,6 +20,7 @@ const ARQUIVOS = [
   "./js/mundos/mundo-09.js",
   "./js/mundos/mundo-10.js",
   "./js/tela/cena.js",
+  "./js/tela/conta.js",
   "./js/tela/desenho.js",
   "./js/tela/imagens.js",
   "./js/tela/jogo.js",
@@ -237,7 +238,7 @@ self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return; // conta e ranking nunca do cache
 
   // Rede primeiro, para o jogo publicado nunca ficar velho; o cache é para jogar sem internet.
   ev.respondWith(

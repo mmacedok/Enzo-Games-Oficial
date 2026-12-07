@@ -6,6 +6,7 @@
 // pausar ou jogar num computador lento só aumenta o tempo, nunca os pontos.
 // ============================================================================
 const FlappyCore = require('../js/flappy-core.js');
+const TETOS_ESTILINGUE = require('../estilingue/tetos.json');
 
 /** Folga para rede lenta: 5% do tempo e mais 1,5 s. */
 const FOLGA_RELATIVA = 1.05;
@@ -20,8 +21,17 @@ function tetoFlappy(segundos) {
     return segundos < primeiro ? 0 : Math.floor((segundos - primeiro) / intervalo) + 1;
 }
 
+/**
+ * Estilingue Torado: cada fase é uma partida (`estilingue-torado-1` a `-10`), com o teto saído das
+ * próprias fases; ninguém vence em menos de 4 s. O total (`estilingue-torado`, o do ranking) é
+ * somado pelo servidor em api/games.js: enviado direto, não passa.
+ */
+const ESTILINGUE = 'estilingue-torado';
+
 const JOGOS = Object.freeze({
     'flappy-enzo': tetoFlappy,
+    [ESTILINGUE]: () => 0,
+    ...Object.fromEntries(TETOS_ESTILINGUE.map((teto, i) => [`${ESTILINGUE}-${i + 1}`, (segundos) => (segundos < 4 ? 0 : teto)])),
 });
 
 const jogoValido = (gameId) => Object.hasOwn(JOGOS, gameId);
@@ -41,4 +51,4 @@ function validarPontuacao(gameId, score, ms) {
     return { ok: true };
 }
 
-module.exports = { JOGOS, jogoValido, pontuacaoMaxima, validarPontuacao, tetoFlappy, PONTOS_MAX };
+module.exports = { ESTILINGUE, JOGOS, jogoValido, pontuacaoMaxima, validarPontuacao, tetoFlappy, PONTOS_MAX };

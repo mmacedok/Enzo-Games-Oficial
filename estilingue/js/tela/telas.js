@@ -54,6 +54,22 @@
     el.scrollTop = 0;
   }
 
+  // Nome de leitor vem do servidor: nunca entra como HTML.
+  const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const CONVITE = '<a href="../">Entre com Google no site</a> para ir pro ranking.';
+
+  // Placar que veio da conta (outro aparelho): entra no progresso daqui e libera as fases.
+  function receber(melhores) {
+    melhores.forEach((pontos, m) => {
+      if (!pontos) return;
+      const [duas, tres] = new ET.Partida(ET.MUNDOS[m].fase, ET.MUNDOS[m]).metas();
+      const antes = salvo.fases[m + 1] || { pontos: 0, estrelas: 0 };
+      const estrelas = pontos >= tres ? 3 : pontos >= duas ? 2 : 1;
+      salvo.fases[m + 1] = { pontos: Math.max(pontos, antes.pontos), estrelas: Math.max(estrelas, antes.estrelas) };
+    });
+    gravar();
+  }
+
   const botaoSom = () => `
     <button class="pequeno" data-acao="efeitos">${salvo.efeitos ? '🔊 SONS' : '🔇 SONS'}</button>
     <button class="pequeno" data-acao="musica">${salvo.musica ? '🎵 MÚSICA' : '🔇 MÚSICA'}</button>
@@ -66,8 +82,9 @@
       <div class="menu">
         <button class="grande" data-acao="mapa">▶ JOGAR</button>
         <button data-acao="album">📖 ÁLBUM DA TURMA</button>
-        <div class="linha">${botaoSom()}${location.protocol.startsWith('http') ? '<a class="voltar-site" href="../">← SITE</a>' : ''}</div>
-        <p class="total">★ ${total} / 30</p>
+        ${ET.conta.noSite ? '<button data-acao="ranking">🏆 RANKING</button>' : ''}
+        <div class="linha">${botaoSom()}${ET.conta.noSite ? '<a class="voltar-site" href="../">← SITE</a>' : ''}</div>
+        <p class="total">★ ${total} / 30${ET.conta.nome() ? ` · ${escapar(ET.conta.nome())}` : ''}</p>
       </div>`, 'titulo');
   }
 
@@ -124,6 +141,21 @@
       <h2>QUEM LEVA ESTILINGADA</h2><div class="album">${viloes}</div>`, 'painel');
   }
 
+  // dados: undefined = carregando; null = não veio.
+  function ranking(dados) {
+    const linha = (l) => `<li class="${l.isMe ? 'eu' : ''}"><i>${l.position}º</i><span>${escapar(l.name)}</span><b>${l.score.toLocaleString('pt-BR')}</b></li>`;
+    let corpo = '<p>Carregando…</p>';
+    if (dados === null) corpo = '<p>Ranking indisponível agora.</p>';
+    else if (dados) {
+      const eu = dados.me && dados.me.position > 20 ? linha(dados.me) : '';
+      corpo = dados.top.length ? `<ol class="ranking">${dados.top.slice(0, 20).map(linha).join('')}${eu}</ol>` : '<p>Ninguém no ranking ainda. Seja o primeiro!</p>';
+    }
+    mostrar(`
+      <header><button data-acao="titulo">← VOLTAR</button><h1>RANKING</h1><span></span></header>
+      <p>A soma do seu melhor placar em cada fase. ${ET.conta.nome() ? '' : CONVITE}</p>
+      ${corpo}`, 'painel placar-geral');
+  }
+
   function pausa(m) {
     mostrar(`
       <div class="cartaz">
@@ -170,14 +202,24 @@
         <div class="estrelas-fim">${estrelasHTML(n)}</div>
         <b class="placar">${partida.pontos.toLocaleString('pt-BR')}</b>
         <p>${detalhes.length ? detalhes.join(' · ') : '&nbsp;'}</p>
+        ${ET.conta.noSite ? `<p class="na-conta">${ET.conta.nome() ? 'Salvando no ranking…' : CONVITE}</p>` : ''}
         <button class="grande" data-acao="fecho" data-m="${m}">🎬 CONTINUAR</button>
         <div class="linha"><button data-acao="reiniciar">↻ DE NOVO</button><button data-acao="mapa">☰ MAPA</button></div>
       </div>`, 'modal');
     for (let i = 0; i < n; i++) timers.push(setTimeout(() => ET.som.tocar('estrela'), 350 + i * 300));
   }
 
+  // Resposta do servidor ao placar enviado, no cartaz de vitória que estiver aberto.
+  function salvou(resposta) {
+    const aviso = $tela().querySelector('.na-conta');
+    if (!aviso || !ET.conta.nome()) return;
+    aviso.textContent = resposta
+      ? `Salvo! Total ${resposta.total.toLocaleString('pt-BR')}${resposta.position ? ` · ${resposta.position}º no ranking` : ''}`
+      : 'Não deu para salvar no ranking agora.';
+  }
+
   ET.telas = {
-    salvo, gravar, titulo, mapa, heroiNovo, album, pausa, resultado,
+    salvo, gravar, titulo, mapa, heroiNovo, album, pausa, resultado, ranking, receber, salvou,
     esconder() {
       mostrar('', 'vazia');
     },

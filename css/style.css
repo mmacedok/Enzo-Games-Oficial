@@ -2415,7 +2415,7 @@ img.conta-chave { padding: 6px; object-fit: contain; }
     text-shadow: 3px 3px 0 var(--ink);
 }
 .ranking-trofeu { width: 46px; height: 46px; font-size: 1.9rem; -webkit-text-stroke: 0; text-shadow: none; }
-.ranking-abas { display: flex; gap: 8px; }
+.ranking-abas { display: flex; flex-wrap: wrap; gap: 8px; }
 .ranking-aba {
     flex: 1;
     padding: 6px 10px;
@@ -4001,3 +4001,5 @@ body.enzo-page {
 /* Os temas (body.theme-zezoverso > *, body.theme-degustador > *) forçavam position: relative em todo filho
    do body e quebravam o voo do gibi nessas páginas (o palco ficava sem tamanho, no fim da página). */
 body > div.comic-fly { position: fixed; inset: 0; z-index: 99990; }
+
+.jogos-placar { width: auto; margin: 18px auto 0; padding-inline: 22px; }
