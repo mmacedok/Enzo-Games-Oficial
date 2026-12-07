@@ -995,8 +995,11 @@ button.trancada {
     font-size: 13px;
   }
 
-  /* Cutscenes confortáveis em 375-430px */
+  /* Cutscenes confortáveis em 375-430px: a barra de cima flutua e a arte ganha a altura dela */
   .cena-barra.cima {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
     min-height: 48px;
     padding: max(2px, var(--safe-t)) max(10px, var(--safe-r)) 2px max(10px, var(--safe-l));
   }
@@ -1021,7 +1024,7 @@ button.trancada {
   }
 
   .cena-barra p {
-    font-size: clamp(13px, 4vh, 18px);
+    font-size: clamp(15px, 4.6vh, 20px);
     line-height: 1.2;
   }
 

@@ -14,11 +14,12 @@
     return letras.length > 3 && letras.filter((l) => l === l.toUpperCase()).length / letras.length > 0.8;
   };
 
-  // quadros: prefixo das imagens (assets/cenas/<quadros>-<n>.jpg); sem a imagem, fica o fundo da fase.
+  // quadros: prefixo das imagens (assets/cenas/<quadros>-<n>.jpg); enquanto não chega inteira, fica o fundo da fase.
   // depois: chamada quando a cena acaba ou é pulada.
   function tocar({ mundo, chapeu, falas, quadros, depois }) {
-    const imagem = (i) => `url('assets/cenas/${quadros}-${i + 1}.jpg'), url('assets/${mundo.fundo}')`;
-    falas.forEach((_, i) => (new Image().src = `assets/cenas/${quadros}-${i + 1}.jpg`));
+    const artes = falas.map((_, i) => Object.assign(new Image(), { src: `assets/cenas/${quadros}-${i + 1}.jpg` }));
+    const pronta = (i) => artes[i].complete && artes[i].naturalWidth > 0;
+    const imagem = (i) => `url('${pronta(i) ? artes[i].src : `assets/${mundo.fundo}`}')`;
     const tela = document.getElementById('tela');
     tela.className = 'cena';
     tela.removeAttribute('style');
@@ -38,6 +39,11 @@
     let indice = -1;
     let escrevendo = null;
     let espera = setTimeout(avancar, 2200);
+    artes.forEach((arte, i) => {
+      arte.onload = () => {
+        if (i === Math.max(indice, 0)) fundo.style.backgroundImage = imagem(i);
+      };
+    });
 
     function completar() {
       clearInterval(escrevendo);

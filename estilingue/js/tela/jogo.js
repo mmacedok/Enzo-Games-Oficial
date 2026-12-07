@@ -340,6 +340,11 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && partida && !pausado) acoes.pausar();
   });
+  // Mesma condição do aviso "GIRE O CELULAR" do CSS: o tiro não corre escondido atrás dele.
+  const emPe = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
+  emPe.addEventListener('change', () => {
+    if (emPe.matches && partida && !pausado) acoes.pausar();
+  });
 
   function quadro(agora) {
     const dt = Math.min(0.1, (agora - antes) / 1000);
@@ -388,19 +393,20 @@
   telas.titulo();
   atualizarBotoesTelaCheia();
   // Tudo carregado já na abertura, para nenhum personagem aparecer atrasado na fase.
+  // A ordem é a do download: peças leves de toda fase primeiro, fundos pesados por último.
   ET.carregar([
     'titulo.jpg',
-    ...ET.MUNDOS.map((m) => m.fundo),
+    'ui/estilingue',
+    ...Object.keys(ET.MATERIAIS).flatMap((m) => (m === 'almondega' ? ['bola'] : ['viga', 'caixa', 'bola']).map((f) => `blocos/${m}-${f}`)),
+    'blocos/tnt',
     ...Object.keys(ET.HEROIS).flatMap((id) => [`herois/${id}-parado`, `herois/${id}-voo`]),
     ...Object.values(ET.VILOES).flatMap((v) => [v.sprite, `${v.sprite}-dano`]),
     ...ET.MUNDOS.map((m) => m.piso),
     ...Object.keys(ET.OBJETOS).map((id) => `objetos/${id}`),
-    ...Object.keys(ET.MATERIAIS).flatMap((m) => (m === 'almondega' ? ['bola'] : ['viga', 'caixa', 'bola']).map((f) => `blocos/${m}-${f}`)),
-    'blocos/tnt',
-    'ui/estilingue',
     'efeitos/invocacao',
     'efeitos/fx-almondega',
     ...[1, 2, 3, 4].map((n) => `efeitos/fx-explosao-macarronada-${n}`),
+    ...ET.MUNDOS.map((m) => m.fundo),
   ]);
   requestAnimationFrame(quadro);
 })();
