@@ -3680,6 +3680,24 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
     text-transform: uppercase;
 }
 
+/* Celular: os jogos viram ícones de app (quadrados, 3 por linha, nome embaixo). */
+@media (max-width: 700px) {
+    .jogos-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; max-width: 420px; }
+    .jogo-cartao, .jogo-cartao[disabled] {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        overflow: visible;
+        aspect-ratio: auto;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+    .jogo-cartao img { height: auto; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 22%; background: #111; box-shadow: 3px 3px 0 var(--ink); }
+    .jogo-cartao__nome { position: static; width: 100%; padding: 0; color: #fff; background: none; font-size: 0.95rem; }
+    .jogo-cartao__breve { top: -6px; right: -4px; padding: 0 5px; font-size: 0.7rem; }
+}
+
 /* Faixa "Novo capítulo!" da home (js/main.js): só quando o admin publica com aviso. */
 .aviso-lancamento {
     display: flex;
