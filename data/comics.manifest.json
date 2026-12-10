@@ -167,6 +167,19 @@
           "hidden": true
         }
       }
+    },
+    "tiger-men-a-ordem": {
+      "id": "tiger-men-a-ordem",
+      "title": "TIGER MEN  A ORDEM",
+      "description": "TIGER MEN  A ORDEM",
+      "order": 190,
+      "featured": false,
+      "chapters": {
+        "1": {
+          "title": "A ORDEM",
+          "hidden": true
+        }
+      }
     }
   },
   "censorship": {
