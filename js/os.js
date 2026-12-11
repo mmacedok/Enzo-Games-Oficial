@@ -416,7 +416,7 @@
             const apps = visiveis().filter((a) => a.grupo === g);
             if (apps.length) lista.append(el('p', 'iniciar-grupo', g), ...apps.map((a) => item(a.icone, a.nome, () => abrir(a.id))));
         }
-        lista.append(el('hr'), item('ic-site', 'Sair para o site', () => { location.href = 'classico.html'; }));
+        lista.append(el('hr'), item('ic-site', 'Sair para o site', () => { location.href = 'index.html'; }));
         $('iniciar-menu').replaceChildren(el('div', 'iniciar-faixa', el('span', '', 'Enzo OS 95')), lista);
         setas($('iniciar-menu'));
     }
@@ -465,7 +465,7 @@
             if (!config.enabled) { aviso('Login desligado', 'O login está desligado neste servidor.'); return; }
             eu = await api('/api/auth/me');
         } catch (x) { aviso('Sem conexão', `Não foi possível verificar a sua sessão: ${x.message}`, botao('Tentar de novo', () => location.reload())); return; }
-        const voltar = Object.assign(el('a', 'btn', 'Ir para o site'), { href: 'classico.html' });
+        const voltar = Object.assign(el('a', 'btn', 'Ir para o site'), { href: 'index.html' });
         if (!eu.loggedIn) { aviso('Sem sessão', 'Entre na sua conta pelo site e depois volte aqui.', voltar); return; }
         if (!eu.admin && eu.cargo !== 'moderador' && !eu.autor) { aviso('Acesso negado', 'Esta área é só para a equipe.', voltar); return; }
         estado.eu = eu.user;

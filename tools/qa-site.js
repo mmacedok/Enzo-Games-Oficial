@@ -4,7 +4,7 @@
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const path = location.pathname;
     check(document.documentElement.scrollWidth <= innerWidth + 2, 'sem overflow horizontal da página');
-    if (path === '/classico.html') {
+    if (path === '/' || path === '/index.html') {
         // Série principal = gibis que não são spin-off (featured !== false), lida do catálogo.
         const catalogo = await fetch('data/database.json').then((r) => r.json());
         const totalSerie = catalogo.comics.filter((c) => c.featured !== false).length;

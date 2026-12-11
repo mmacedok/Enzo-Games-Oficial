@@ -46,7 +46,7 @@ function publicHeaders(res, filePath) {
     else if (/\.(png|jpe?g|webp|avif|gif|svg|woff2?)$/i.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=604800');
     else res.setHeader('Cache-Control', 'no-cache');
 }
-for (const directory of ['assets', 'css', 'js', 'estilingue', 'quarto']) {
+for (const directory of ['assets', 'css', 'js', 'estilingue']) {
     app.use(`/${directory}`, express.static(path.join(__dirname, directory), { dotfiles: 'deny', setHeaders: publicHeaders }));
 }
 // Páginas: qualquer .html da pasta principal (nome simples, sem subpastas).

@@ -38,7 +38,6 @@ writeFileSync(`${raiz}dist/_headers`, [
     '/*.html', '  Cache-Control: no-cache',
     '/data/*', '  Cache-Control: no-cache',
     '/assets/*', '  Cache-Control: public, max-age=604800',
-    '/quarto/assets/*', '  Cache-Control: public, max-age=604800',
     '',
 ].join('\n'));
 console.log('⚙️  dist/_worker.js, _routes.json e _headers prontos para a Cloudflare.');

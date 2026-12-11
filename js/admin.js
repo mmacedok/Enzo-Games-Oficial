@@ -1573,7 +1573,7 @@
                 mostrarLog(log);
             },
         },
-        site: { desc: 'abre o site numa aba nova', fn() { window.open('classico.html', '_blank', 'noopener'); } },
+        site: { desc: 'abre o site numa aba nova', fn() { window.open('index.html', '_blank', 'noopener'); } },
         whoami: {
             desc: 'quem está no terminal',
             fn() {
@@ -1582,7 +1582,7 @@
             },
         },
         clear: { desc: 'volta ao início', fn: () => (estado.mod ? COMANDOS.launch.fn() : COMANDOS.status.fn()) },
-        exit: { desc: 'volta para o site', fn() { location.href = 'classico.html'; } },
+        exit: { desc: 'volta para o site', fn() { location.href = 'index.html'; } },
     };
     // o painel ao vivo (js/admin-deck.js) roda comandos por aqui
     window.EnzoAdmin = { rodar: (comando) => rodar(comando) };
@@ -1782,13 +1782,13 @@
         }
         if (!eu.loggedIn) {
             linha('SEM SESSÃO', 'l--gigante l--aviso');
-            linha(['faça login no site primeiro: ', Object.assign(el('a', '', 'abrir o site'), { href: 'classico.html' })]);
+            linha(['faça login no site primeiro: ', Object.assign(el('a', '', 'abrir o site'), { href: 'index.html' })]);
             return;
         }
         if (!eu.admin && eu.cargo !== 'moderador') {
             linha('ACESSO NEGADO', 'l--gigante l--erro');
             linha(`${primeiroNome(eu.user.name)}, este terminal não é para você.`, 'l--erro');
-            linha(['volte para os gibis: ', Object.assign(el('a', '', 'enzo games'), { href: 'classico.html' })]);
+            linha(['volte para os gibis: ', Object.assign(el('a', '', 'enzo games'), { href: 'index.html' })]);
             return;
         }
         estado.eu = eu.user;
