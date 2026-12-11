@@ -1,16 +1,15 @@
 // ============================================================================
-// Coleções com estante 3D (js/shelf.js) e destaque do lançamento.
-// Cada .bookcase[data-colecao] da página vira uma estante (pode haver várias):
-//   "serie"      -> home: um gibi por capítulo da série principal
-//   "<id>"       -> spin-off (ex.: "degustador"): um gibi por capítulo
-// O destaque (#hero-comic) usa a primeira estante da página.
+// Coleções na estante (js/shelf.js) e destaque do lançamento.
+// A estante (#comic-shelf) mostra todas as coleções, um gibi por capítulo: a série
+// principal, o Degustador e depois os outros. O destaque (#hero-comic) é o último da série.
 // Regras: valida o banco ANTES de tocar no DOM e nunca usa HTML interpolado
 // com dados do catálogo (evita quebra de atributo e XSS).
 // ============================================================================
 (() => {
     'use strict';
 
-    const state = { comics: [] };
+    const state = { comics: [], censorship: {} };
+    const edicoes = new Map();   // "gibi/capítulo" → edição na estante
 
     /** Índice numérico do capítulo, tolerante a ids não numéricos. */
     const chapterNumber = (comic) => {
@@ -23,45 +22,37 @@
 
     const isSpinOff = (comic) => comic.featured === false;
 
-    /**
-     * Lista de edições da coleção. Cada edição: { comic, chapterId, cover,
-     * firstPage, kicker ("Capítulo 3"), headline (nome da história), issue ("#3"),
-     * isNew, spine (texto da lombada) }.
-     */
-    // Lombada desenhada (assets/estante/lombada-<gibi>-NN.png); sem o arquivo, a estante usa a lombada de cor.
-    const spineArt = (name, n) => `assets/estante/lombada-${name}-${String(n).padStart(2, "0")}.png`;
+    // Lombada desenhada (assets/estante/lombada-<gibi>-NN.png): só entra se o build já registrou o arquivo
+    // (assim não há 404); sem ele, a estante usa a lombada de cor.
+    const spineArt = (name, n) => window.SiteImages?.[`assets/estante/lombada-${name}-${String(n).padStart(2, '0')}.png`]?.variants[0].src || null;
 
+    // Contracapas (verso do gibi), sempre a mesma para cada gibi: rodízio pelo número do capítulo.
+    const contracapa = (n) => `assets/estante/contracapa-${(n % 4) + 1}.webp`;
+
+    /**
+     * Edições de uma coleção ("serie" ou o id de um spin-off). Cada edição: { comic, chapterId, cover,
+     * firstPage, kicker ("Capítulo 3"), headline (nome da história), issue ("#3"),
+     * isNew, spine (texto da lombada), spineArt, back (contracapa) }.
+     */
     function editionsFor(colecao) {
         if (colecao === 'serie') {
-            const series = [...state.comics].sort(byReleaseOrder).filter((comic) => !isSpinOff(comic));
-            return series.map((comic, index) => ({
-                comic,
-                chapterId: null,
-                cover: comic.cover,
-                firstPage: comic.chapters[0]?.pages?.[0],
-                kicker: comic.title || comic.id,
-                headline: comic.description || comic.title || comic.id,
-                issue: `#${index + 1}`,
-                isNew: index === series.length - 1,
-                spine: 'ENZO GAMES',
-                spineImg: spineArt('serie', index + 1),
-            }));
-        }
-        if (colecao === 'zezoverso') {
-            // Todos os gibis do ZeZoVerso numa estante só: os spin-offs (menos o Degustador, que tem página própria), cada capítulo um volume.
-            const todos = [...state.comics].filter((c) => isSpinOff(c) && c.id !== 'degustador').sort(byReleaseOrder)
-                .flatMap((comic) => comic.chapters.map((chapter) => ({ comic, chapter })));
-            return todos.map(({ comic, chapter }, index) => ({
-                comic,
-                chapterId: chapter.id,
-                cover: chapter.cover || comic.cover,
-                firstPage: chapter.pages?.[0],
-                kicker: `${comic.title} · Capítulo ${chapter.id}`,
-                headline: chapter.title || `Capítulo ${chapter.id}`,
-                issue: `#${index + 1}`,
-                isNew: index === todos.length - 1,
-                spine: String(comic.title || comic.id).split(' ')[0].toUpperCase(),
-            }));
+            const series = state.comics.filter((comic) => !isSpinOff(comic)).sort(byReleaseOrder);
+            return series.map((comic, index) => {
+                const n = chapterNumber(comic) === Number.MAX_SAFE_INTEGER ? index + 1 : chapterNumber(comic);
+                return {
+                    comic,
+                    chapterId: null,
+                    cover: comic.cover,
+                    firstPage: comic.chapters[0]?.pages?.[0],
+                    kicker: comic.title || comic.id,
+                    headline: comic.description || comic.title || comic.id,
+                    issue: `#${n}`,
+                    isNew: index === series.length - 1,
+                    spine: 'ENZO GAMES',
+                    spineArt: spineArt('serie', n),
+                    back: contracapa(n - 1),
+                };
+            });
         }
         const comic = state.comics.find((entry) => entry.id === colecao);
         if (!comic) return [];
@@ -72,57 +63,120 @@
             firstPage: chapter.pages?.[0],
             kicker: `Capítulo ${chapter.id}`,
             headline: chapter.title || `Capítulo ${chapter.id}`,
-            issue: `#${index + 1}`,
+            issue: `#${chapter.id}`,
             isNew: index === comic.chapters.length - 1,
-            spine: String(comic.title || colecao).split(' ')[0].toUpperCase(),
+            spine: String(comic.title || comic.id).toUpperCase(),
+            spineArt: spineArt(comic.id, chapter.id),
+            back: contracapa(Math.round((comic.order || 0) / 10) + index),
         }));
+    }
+
+    /** Coleções da estante, na ordem: série, Degustador e depois os outros spin-offs. */
+    function gruposDaEstante() {
+        const spinOffs = state.comics.filter(isSpinOff).sort(byReleaseOrder)
+            .sort((a, b) => (b.id === 'degustador') - (a.id === 'degustador')).map((comic) => comic.id);
+        const ids = ['serie', ...spinOffs];
+        const grupos = ids.map((id) => ({
+            id,
+            nome: id === 'serie' ? 'Enzo Games' : (state.comics.find((comic) => comic.id === id)?.title || id),
+            proprio: id === 'serie' || id === 'degustador',
+            itens: editionsFor(id),
+        })).filter((grupo) => grupo.itens.length);
+        // Selo NOVO: o último capítulo das coleções grandes e só o spin-off mais recente entre os pequenos.
+        const pequenos = grupos.filter((grupo) => !grupo.proprio);
+        for (const grupo of pequenos.slice(0, -1)) grupo.itens.forEach((edition) => { edition.isNew = false; });
+        return grupos;
     }
 
     const readerUrl = (edition) =>
         `reader.html?comic=${encodeURIComponent(edition.comic.id)}` +
         (edition.chapterId ? `&chapter=${encodeURIComponent(edition.chapterId)}` : '');
 
+    const capituloDe = (edition) => edition.comic.chapters.find((chapter) => chapter.id === edition.chapterId) || edition.comic.chapters[0];
+    const chaveDe = (edition) => `${edition.comic.id}/${capituloDe(edition)?.id}`;
+
+    /** Página `n` em tamanho de leitura. Página com tarja de censura não aparece na animação. */
+    function paginaGrande(edition, n) {
+        const capitulo = capituloDe(edition);
+        const tarja = (state.censorship[edition.comic.id] || []).some((mask) => mask.pageIndex === n && (!mask.chapterId || mask.chapterId === capitulo.id));
+        const pagina = capitulo?.pages?.[n];
+        return pagina && !tarja ? window.EnzoOpen.largeImageUrl(pagina) : null;
+    }
+
+    /** Edição no formato que js/comic-open.js mostra na mesa. `source` = capa na estante. */
+    function gibiDe(edition, source) {
+        const capitulo = capituloDe(edition);
+        const salvo = window.EnzoConta?.progressoDe?.(edition.comic.id, capitulo?.id);
+        const parou = salvo && !salvo.completed ? salvo.page : 0;
+        const coverImg = source.querySelector('.book-cover');
+        const serie = !isSpinOff(edition.comic);
+        return {
+            edition,
+            source,
+            coverSrc: coverImg?.currentSrc || siteImageUrl(edition.cover),
+            coverSource: edition.cover,
+            title: `${edition.spine} ${edition.issue}`,
+            spineSrc: edition.spineArt,
+            backSrc: edition.back,
+            pageSrc: paginaGrande(edition, parou),
+            firstSrc: paginaGrande(edition, 0),
+            ficha: {
+                comicId: serie ? 'serie' : edition.comic.id,
+                colecao: serie ? 'Enzo Games' : edition.comic.title,
+                titulo: edition.headline,
+                numero: serie || edition.comic.chapters.length > 1 ? edition.kicker : '',
+                paginas: capitulo?.pages?.length || 0,
+                parou,
+                lido: Boolean(salvo?.completed),
+            },
+            vizinho(passo) {
+                // Na ordem de leitura, não importa como a estante está arrumada.
+                const chaves = [...edicoes.keys()];
+                const chave = chaves[chaves.indexOf(chaveDe(edition)) + passo];
+                const vaga = [...estante.querySelectorAll('.shelf-book')].find((book) => book.dataset.gibi === chave);
+                return chave && vaga && source.closest('.shelf-book') ? gibiDe(edicoes.get(chave), vaga.querySelector('.book-front')) : null;
+            },
+        };
+    }
+
     /**
-     * Abre a edição no leitor. Com `source` (a capa clicada), o gibi voa até a
-     * tela e abre antes de carregar o leitor (js/comic-open.js).
+     * Abre a edição no leitor. Com `source` (a capa clicada), o gibi vai para a mesa e abre
+     * (js/comic-open.js). `direto`: pula a mesa e vai da página aberta para o leitor.
      */
-    async function openEdition(edition, source) {
-        localStorage.setItem('currentComicId', edition.comic.id);
-        if (edition.chapterId) localStorage.setItem('currentChapterId', edition.chapterId);
+    async function openEdition(edition, source, direto = false) {
+        let escolhida = edition;
+        let trocar = false;
+        if (source && window.EnzoOpen) {
+            try {
+                const gibi = gibiDe(edition, source);
+                const fim = await window.EnzoOpen.fly(direto ? { ...gibi, direto, pageSrc: gibi.firstSrc } : gibi);
+                if (fim.acao === 'fechar') return;
+                escolhida = fim.gibi.edition;
+                trocar = fim.trocarEndereco;
+                if (fim.doComeco) sessionStorage.setItem('enzo-do-comeco', '1');
+            } catch (error) {
+                console.error('Falha na animação de abrir o gibi:', error);
+            }
+        }
+        localStorage.setItem('currentComicId', escolhida.comic.id);
+        if (escolhida.chapterId) localStorage.setItem('currentChapterId', escolhida.chapterId);
         else localStorage.removeItem('currentChapterId');
-        const url = readerUrl(edition);
-        if (!source || !window.EnzoOpen) {
-            window.location.href = url;
-            return;
-        }
-        const coverImg = source.querySelector('img');
-        let abrir = true;
-        try {
-            abrir = await window.EnzoOpen.fly({
-                source,
-                coverSrc: coverImg?.currentSrc || siteImageUrl(edition.cover),
-                coverSource: edition.cover,
-                title: edition.comic.title || '',
-                pageSrc: window.EnzoOpen.largeImageUrl(edition.firstPage),
-            });
-        } catch (error) {
-            console.error('Falha na animação de abrir o gibi:', error);
-        }
-        if (abrir) location.href = url; // false: a pessoa fechou o gibi no meio (Esc, X ou fundo)
+        if (trocar) location.replace(readerUrl(escolhida));
+        else location.href = readerUrl(escolhida);
     }
 
     function preloadFirstPage(edition) {
         window.EnzoOpen?.preload(window.EnzoOpen.largeImageUrl(edition.firstPage));
     }
 
-    function makeActivatable(element, edition, getSource) {
+    function makeActivatable(element, edition, getSource, direto) {
         element.tabIndex = 0;
         element.setAttribute('role', 'link');
-        element.addEventListener('click', () => openEdition(edition, getSource?.()));
+        element.addEventListener('click', () => openEdition(edition, getSource?.(), direto));
         element.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                openEdition(edition, getSource?.());
+                openEdition(edition, getSource?.(), direto);
             }
         });
         element.addEventListener('pointerenter', () => preloadFirstPage(edition), { once: true });
@@ -130,12 +184,12 @@
     }
 
     // ------------------------------------------------------------------ hero
-    function buildHero(edition, colecao) {
+    function buildHero(edition) {
         const { kicker, headline } = edition;
         const banner = document.createElement('div');
         banner.className = 'hero-banner';
         banner.setAttribute('aria-label', `Ler ${kicker}: ${headline}`);
-        makeActivatable(banner, edition, () => banner.querySelector('.hero-cover-wrapper'));
+        makeActivatable(banner, edition, () => banner.querySelector('.destaque-pagina--1'), true);
 
         const bg = document.createElement('div');
         bg.className = 'hero-bg';
@@ -143,16 +197,6 @@
 
         const content = document.createElement('div');
         content.className = 'hero-content';
-
-        const coverWrapper = document.createElement('div');
-        coverWrapper.className = 'hero-cover-wrapper';
-        const cover = document.createElement('img');
-        cover.className = 'hero-cover';
-        applySiteImage(cover, edition.cover, '(max-width: 768px) 62vw, 240px');
-        cover.alt = `Capa de ${kicker}`;
-        cover.fetchPriority = 'high';
-        coverWrapper.appendChild(cover);
-        fitCover(coverWrapper, edition.cover);
 
         const text = document.createElement('div');
         text.className = 'hero-text';
@@ -162,15 +206,16 @@
         const title = document.createElement('h2');
         title.textContent = headline;
         const description = document.createElement('p');
-        description.textContent = colecao === 'serie'
-            ? 'O capítulo mais recente da saga. Pegue sua macarronada e boa leitura!'
-            : (edition.comic.description || 'A edição mais recente.');
+        const paginas = edition.comic.chapters[0].pages || [];
+        description.textContent = paginas.length > 2
+            ? 'As duas primeiras páginas já estão abertas. A terceira é por sua conta.'
+            : 'O capítulo mais recente da saga. Pegue sua macarronada e boa leitura!';
         const button = document.createElement('span');
         button.className = 'btn';
         button.textContent = 'Ler agora';
         text.append(tag, title, description, button);
 
-        content.append(coverWrapper, text);
+        content.append(text, EnzoDestaque.livro(paginas, edition.cover, kicker));
         banner.append(bg, content);
         return banner;
     }
@@ -214,7 +259,7 @@
     const CHAVE_CHEGADA = 'enzo-gibi-chegada';
     let chegadaFeita = false;
     let liberarChegada = () => {};
-    if (document.querySelector('#hero-comic') && document.querySelector('.bookcase[data-colecao="serie"]')) {
+    if (document.getElementById('hero-comic')) {
         window.EnzoIntro = { pronto: new Promise((resolve) => { liberarChegada = resolve; }) };
     }
     function abrirNaChegada(edition, heroSection) {
@@ -227,48 +272,58 @@
         } catch { /* sem armazenamento: abre mesmo assim */ }
         if (!abrir) { liberarChegada(); return; }
         requestAnimationFrame(() => {
-            const source = heroSection.querySelector('.hero-cover-wrapper');
+            const source = heroSection.querySelector('.destaque-livro');
             if (!source) { liberarChegada(); return; }
             openEdition(edition, source).finally(liberarChegada);
         });
     }
 
-    const estantes = () => [...document.querySelectorAll('.bookcase[data-colecao]')];
-    let montadas = [];
+    const estante = document.getElementById('comic-shelf');
+    let montada = null;
 
     function render() {
-        const elementos = estantes();
         const heroSection = document.getElementById('hero-comic');
-        if (elementos.length === 0) return;
-
-        montadas.forEach((estante) => estante.destroy());
-        montadas = [];
-        elementos.forEach((shelfElement, indice) => {
-            const colecao = shelfElement.dataset.colecao || 'serie';
-            const editions = editionsFor(colecao);
-            if (indice === 0 && heroSection) {
-                const latest = editions[editions.length - 1] || null;
-                heroSection.replaceChildren(latest ? buildHero(latest, colecao) : buildComingSoon());
-                if (latest && colecao === 'serie') abrirNaChegada(latest, heroSection);
-                else liberarChegada();
-            }
-            if (editions.length === 0) {
-                const empty = document.createElement('p');
-                empty.className = 'loading';
-                empty.textContent = colecao === 'serie' ? 'Sua coleção está vazia. Adicione páginas em "assets/".' : 'Edições em breve.';
-                shelfElement.replaceChildren(empty);
-                return;
-            }
-            montadas.push(EnzoShelf.mount(shelfElement, editions, {
-                onOpen: (edition, item) => openEdition(edition, item.querySelector('.book-front')),
-                onIntent: preloadFirstPage,
-            }));
+        montada?.destroy();
+        const grupos = gruposDaEstante();
+        edicoes.clear();
+        for (const edition of grupos.flatMap((grupo) => grupo.itens)) edicoes.set(chaveDe(edition), edition);
+        const latest = grupos[0]?.itens.at(-1) || null;
+        heroSection.replaceChildren(latest ? buildHero(latest) : buildComingSoon());
+        if (latest && !location.hash) abrirNaChegada(latest, heroSection);
+        else liberarChegada();
+        if (!latest) {
+            const empty = document.createElement('p');
+            empty.className = 'loading';
+            empty.textContent = 'Sua coleção está vazia. Adicione páginas em "assets/".';
+            estante.replaceChildren(empty);
+            return;
+        }
+        montada = EnzoShelf.mount(estante, grupos, {
+            onOpen: (edition, item) => openEdition(edition, item.querySelector('.book-front')),
+            onIntent: preloadFirstPage,
         });
+        // Endereço com #estante-<coleção>: a parte só existe agora, então a rolagem é por aqui.
+        if (location.hash.startsWith('#estante-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        if (location.hash.startsWith('#gibi-')) pousar(decodeURIComponent(location.hash.slice(6)));
+    }
+
+    /** Voltou do leitor: a estante para no gibi que estava aberto e ele pousa na vaga. */
+    function pousar(chave) {
+        const item = [...estante.querySelectorAll('.shelf-book')].find((book) => book.dataset.gibi === chave);
+        if (!item) return;
+        history.replaceState(null, '', location.pathname + location.search);
+        item.scrollIntoView({ block: 'center', behavior: 'instant' });
+        item.focus({ preventScroll: true });
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        item.animate([
+            { transform: 'translateY(-70px) scale(1.5)', opacity: 0, zIndex: 30 },
+            { transform: 'translateY(-34px) scale(1.16)', opacity: 1, zIndex: 30, offset: 0.55 },
+            { transform: 'translateY(3px) scale(1)', zIndex: 30, offset: 0.86 },
+            { transform: 'none', zIndex: 30 },
+        ], { duration: 620, delay: 120, fill: 'backwards', easing: 'ease-out' });
     }
 
     function renderError(error) {
-        const grid = estantes()[0];
-        if (!grid) return;
         const box = document.createElement('div');
         box.className = 'home-error';
         const title = document.createElement('h3');
@@ -284,7 +339,7 @@
         detail.className = 'home-error-detail';
         detail.textContent = `Erro técnico: ${error.message}`;
         box.append(title, hint, retry, detail);
-        grid.replaceChildren(box);
+        estante.replaceChildren(box);
     }
 
     /**
@@ -292,7 +347,6 @@
      * (aba lançamentos do terminal), por 7 dias, e some de vez para quem fechar.
      */
     function mostrarAvisoLancamento() {
-        if (document.getElementById('comic-shelf')?.dataset.colecao !== 'serie') return;
         const aviso = [...(window.EnzoAvisosLancamento || [])].sort((a, b) => b.em - a.em).find((a) => {
             const [comicId, capId] = a.c.split('/');
             return state.comics.some((c) => c.id === comicId && (c.chapters || []).some((cap) => cap.id === capId));
@@ -324,9 +378,11 @@
     }
 
     async function init() {
-        if (estantes().length === 0) return;
+        if (!estante) return;
         try {
-            state.comics = validate(await window.carregarCatalogo());
+            const banco = await window.carregarCatalogo();
+            state.comics = validate(banco);
+            state.censorship = banco.censorship || {};
             render();
             mostrarAvisoLancamento();
         } catch (error) {

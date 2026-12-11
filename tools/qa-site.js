@@ -5,24 +5,25 @@
     const path = location.pathname;
     check(document.documentElement.scrollWidth <= innerWidth + 2, 'sem overflow horizontal da página');
     if (path === '/' || path === '/index.html') {
-        // Série principal = gibis que não são spin-off (featured !== false), lida do catálogo.
-        const catalogo = await fetch('data/database.json').then((r) => r.json());
+        // Série principal = gibis que não são spin-off (featured !== false); os spin-offs entram depois dela.
+        const catalogo = await window.carregarCatalogo();
         const totalSerie = catalogo.comics.filter((c) => c.featured !== false).length;
+        const totalGibis = totalSerie + catalogo.comics.filter((c) => c.featured === false).reduce((n, c) => n + c.chapters.length, 0);
         check(document.querySelectorAll('#hero-comic .hero-banner').length === 1, 'um hero');
+        check(document.querySelectorAll('#hero-comic .destaque-pagina').length === 3, 'destaque com as três primeiras páginas');
         check(document.querySelector('#hero-comic .hero-kicker')?.textContent.includes(`Capítulo ${totalSerie}`), 'destaque correto');
         const books = [...document.querySelectorAll('#comic-shelf .shelf-book')];
-        check(books.length === totalSerie, 'todos os capítulos da série na estante');
-        check(!books.some(b => b.dataset.comicId === 'degustador'), 'Degustador fora da home');
-        check(!document.querySelector('#spinoffs'), 'sem seção de spin-off na home');
+        check(books.length === totalGibis, 'todos os capítulos de todas as coleções na estante');
+        const colecoes = [...new Set(books.map((b) => b.dataset.comic))];
+        check(colecoes[0] === 'serie' && colecoes[1] === 'degustador', 'série na primeira prateleira, Degustador na segunda');
         const sizes = new Set(books.map(b => { return Math.round(b.querySelector('.book').offsetWidth) + 'x' + Math.round(b.querySelector('.book').offsetHeight); }));
         check(sizes.size === 1, 'todos os gibis do mesmo tamanho');
-        const columns = Number(document.querySelector('#comic-shelf').dataset.columns);
-        check(document.querySelectorAll('.shelf-row').length === Math.ceil(totalSerie / columns), 'prateleiras conforme a largura');
+        check([...document.querySelectorAll('#comic-shelf .estante-tabua')].every((t) => [...t.querySelectorAll('.shelf-book')].every((b) => b.getBoundingClientRect().left >= t.getBoundingClientRect().left - 6 && b.getBoundingClientRect().right <= t.getBoundingClientRect().right + 6)), 'gibis cabem na tábua');
         check(document.querySelectorAll('a[data-nav]').length === 5, 'navegação para extras (áreas do mapa)');
         const mapa = document.querySelector('.mapa-mundo-img');
         check(mapa && mapa.naturalWidth > 0, 'mapa do mundo carregado');
-        check(document.querySelector('.mapa-area[href="degustador.html"]'), 'Toradolândia leva ao Degustador');
-        check(document.querySelectorAll('.mapa-area[href^="zezoverso.html"]').length >= 4, 'Superkid, Operator Village, letreiro e buraco negro levam ao ZeZoVerso');
+        check(document.querySelector('.mapa-area[href="#estante-degustador"]'), 'Toradolândia leva ao Degustador');
+        check([...document.querySelectorAll('.mapa-area[href^="#"]')].every((a) => document.querySelector(a.hash)), 'áreas do mapa apontam para partes que existem na estante');
         const copy = document.querySelector('[data-pix]');
         const original = navigator.clipboard.writeText;
         let copied;
@@ -83,25 +84,6 @@
         document.querySelector('#image-container img').click();
         check(document.body.classList.contains('ui-hidden'), 'toque esconde controles');
         document.querySelector('#image-container img').click();
-    }
-    if (path === '/zezoverso.html') {
-        const topo = document.querySelector('.zezoverso-header');
-        check(topo && topo.naturalWidth > 0, 'letreiro do ZeZoVerso carregado');
-        check(document.querySelector('#spin-offs a[href="degustador.html"]'), 'spin-off do Degustador listado');
-        check(document.querySelectorAll('#fichas .character-card').length >= 7, 'fichas do ZeZoVerso (todos os personagens)');
-        const zezo = [...document.querySelectorAll('#zezoverso .shelf-book')];
-        const ids = new Set(zezo.map((b) => b.dataset.comicId));
-        check(['torado', 'superkid', 'hatsune-neves'].every((id) => ids.has(id)), 'estante única do ZeZoVerso com Torado, Superkid e Hatsune Neves');
-    }
-    if (path === '/degustador.html') {
-        const livros = [...document.querySelectorAll('#comic-shelf .shelf-book')];
-        check(livros.length >= 1 && livros.every(b => b.dataset.comicId === 'degustador' && b.dataset.chapterId), 'estante com as edições do spin-off');
-        check(new Set(livros.map(b => b.querySelector('.book').offsetHeight)).size === 1, 'edições do mesmo tamanho');
-        check(document.querySelector('#hero-comic .hero-banner'), 'destaque da edição mais recente');
-        const header = document.querySelector('.degustador-header');
-        check(header && header.complete && header.naturalWidth > 0, 'cabeçalho do Degustador carregado');
-        check(header && header.getBoundingClientRect().right <= innerWidth + 1, 'cabeçalho do Degustador cabe na tela');
-        check(getComputedStyle(document.body).cursor.includes('mp5k'), 'cursor do tema ativo');
     }
     // Load every image, including below-the-fold panels, to catch broken assets.
     const images = [...document.images].filter(img => img.currentSrc || img.getAttribute('src') || img.srcset);

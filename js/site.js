@@ -110,9 +110,6 @@
         }, 4200);
     };
 
-    // Logo: após a entrada das letras, liga os pulinhos em repouso.
-    const logo = document.querySelector('.garfield-classic-logo');
-    if (logo) setTimeout(() => logo.classList.add('logo-ready'), 1500);
     const copy = document.querySelector('[data-pix]');
     copy?.addEventListener('click', async () => {
         try {

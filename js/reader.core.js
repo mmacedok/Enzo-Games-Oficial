@@ -6,9 +6,8 @@
 
     const qs = (id) => document.getElementById(id);
 
-    /** Botão de casa: volta para a página da coleção do gibi aberto. */
-    const CASA = { degustador: 'degustador.html', torado: 'zezoverso.html#zezoverso', superkid: 'zezoverso.html#zezoverso', 'hatsune-neves': 'zezoverso.html#zezoverso', 'felipe-robozao': 'zezoverso.html#zezoverso', dougxbox: 'zezoverso.html#zezoverso' };
-    const casaDo = (comic) => CASA[comic?.id] || (comic?.featured === false ? 'zezoverso.html' : 'index.html');
+    /** Botão de casa: volta para o gibi aberto na estante (js/main.js, `pousar`). */
+    const casaDo = (comic, chapter) => (chapter ? `index.html#gibi-${encodeURIComponent(`${comic.id}/${chapter.id}`)}` : 'index.html');
     const ZOOM_MIN = 0.5;
     const ZOOM_MAX = 3;
     const ZOOM_STEP = 0.25;
@@ -534,7 +533,7 @@
         if (!key || state.restoredKey === key) return;
         state.restoredKey = key;
         const saved = account.progressoDe(state.comic.id, chapter.id);
-        if (!saved || saved.page <= 0 || saved.completed || state.interacted) return;
+        if (!saved || saved.page <= 0 || saved.completed || state.interacted || state.doComeco) return;
         const target = ui.imageContainer.querySelectorAll('.page-wrapper:not(.cover-wrapper)')[saved.page];
         if (!target) return;
         const paddingTop = parseFloat(getComputedStyle(ui.viewport).paddingTop) || 0;
@@ -686,9 +685,6 @@
         state.interacted = false;
         state.jumped = false;
         state.finishedKey = null;
-        const casa = qs('back-btn');
-        if (casa) casa.dataset.nav = casaDo(comic);
-
         document.body.classList.toggle('theme-degustador', comic.id === 'degustador');
 
         const sameComic = comic.id === localStorage.getItem('currentComicId');
@@ -700,6 +696,8 @@
 
         localStorage.setItem('currentComicId', comic.id);
         const activeChapter = comic.chapters?.[state.chapterIndex];
+        const casa = qs('back-btn');
+        if (casa) casa.dataset.nav = casaDo(comic, activeChapter);
         if (activeChapter) localStorage.setItem('currentChapterId', activeChapter.id);
 
         const url = new URL(window.location.href);
@@ -736,15 +734,40 @@
         `;
     }
 
+    /** A folha que veio da home desliza para cima da página de verdade e some quando a imagem dela estiver pronta. */
+    async function encaixarFolha(folha) {
+        const espera = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        if (conta()) await Promise.race([conta().pronto, espera(700)]); // a conta pode pular para a página salva
+        const paginas = [...ui.imageContainer.querySelectorAll('.page-wrapper:not(.cover-wrapper)')];
+        if (paginas[0] && !state.jumped) {
+            const paddingTop = parseFloat(getComputedStyle(ui.viewport).paddingTop) || 0;
+            const alvo = paginas[0].getBoundingClientRect().top - ui.viewport.getBoundingClientRect().top + ui.viewport.scrollTop - paddingTop;
+            state.lastScroll = alvo;
+            ui.viewport.scrollTop = alvo;
+        }
+        document.body.classList.remove('ui-hidden');
+        const meio = innerHeight * 0.4;
+        const imagem = paginas.find((pagina) => pagina.getBoundingClientRect().bottom > meio)?.querySelector('img');
+        if (imagem) {
+            await Promise.race([imagem.decode().catch(() => {}), espera(1500)]);
+            const de = folha.getBoundingClientRect();
+            const para = imagem.getBoundingClientRect();
+            folha.style.transform = `translate(${para.left - de.left}px, ${para.top - de.top}px) scale(${para.width / de.width}, ${para.height / de.height})`;
+        }
+        document.body.classList.remove('enter-from-comic');
+        folha.classList.add('is-pronta');
+        setTimeout(() => folha.remove(), 420);
+    }
+
     async function init() {
         qs('back-btn')?.addEventListener('click', (event) => { window.location.href = event.currentTarget.dataset.nav || 'index.html'; });
-        // Veio da animação de abrir o gibi na home: entra direto.
-        let enteringFromComic = false;
+        // Veio da home com o gibi aberto: a página da animação já está na tela (reader.html, `#folha-entrada`).
+        const folha = qs('folha-entrada');
         try {
-            enteringFromComic = sessionStorage.getItem('enzo-enter-comic') === '1';
+            state.doComeco = sessionStorage.getItem('enzo-do-comeco') === '1';
             sessionStorage.removeItem('enzo-enter-comic');
+            sessionStorage.removeItem('enzo-do-comeco');
         } catch { /* sem sessionStorage */ }
-        if (enteringFromComic) document.body.classList.add('enter-from-comic');
 
         setupEventListeners();
         updateZoomUI();
@@ -766,16 +789,8 @@
             if (!Array.isArray(state.db?.comics)) throw new Error('database.json sem a lista "comics"');
             await window.EnzoMusicas?.carregar();   // botões e balões que tocam música (data/musicas.json); sem ele, nada muda
             loadComic(comicId, chapterId);
-            if (enteringFromComic) {
-                const pagina = ui.imageContainer.querySelector('.page-wrapper:not(.cover-wrapper)');
-                if (pagina && !state.jumped) {
-                    const paddingTopDoViewport = parseFloat(getComputedStyle(ui.viewport).paddingTop) || 0;
-                    const alvo = ui.imageContainer.offsetTop + pagina.offsetTop - paddingTopDoViewport;
-                    state.lastScroll = alvo;
-                    ui.viewport.scrollTop = alvo;
-                    document.body.classList.remove('ui-hidden');
-                }
-            }
+            state.doComeco = false;
+            if (folha) await encaixarFolha(folha);
         } catch (error) {
             console.error('Erro ao carregar o banco de dados:', error);
             ui.imageContainer.innerHTML = `

@@ -67,7 +67,7 @@ test('censura aponta para gibis e páginas que existem', () => {
 
 test('o spin-off Degustador da Noite continua no catálogo (não pode sumir no build)', () => {
     const comic = readDatabase().comics.find((entry) => entry.id === 'degustador');
-    assert.ok(comic, 'o gibi "degustador" precisa existir: degustador.html linka para ele');
+    assert.ok(comic, 'o gibi "degustador" precisa existir: o mapa da home leva à parte dele na estante');
     assert.ok(comic.chapters[0].pages.length >= 4, 'o capítulo 1 do spin-off deve ter páginas');
 });
 

@@ -20,7 +20,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
     <script src="js/movimento.js?v=2"></script>
-    <link rel="stylesheet" href="css/style.css?v=placar2">
+    <link rel="stylesheet" href="css/style.css?v=mesa3">
+    <link rel="stylesheet" href="css/estante.css?v=6">
+    <link rel="stylesheet" href="css/destaque.css?v=1">
     <link rel="stylesheet" href="css/icones.css?v=2">
     <link rel="stylesheet" href="css/midia.css?v=rev1007icones1">
     <link rel="stylesheet" href="css/images.generated.css?v=1">
@@ -28,15 +30,7 @@
 <body class="enzo-page">
 
     <header class="site-header">
-        <h1 class="garfield-classic-logo" title="Enzo Games">
-            <img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="(max-width: 600px) 90vw, 420px" width="600" height="542" class="logo-cat" alt="" aria-hidden="true" draggable="false">
-            <span class="char c1" data-text="E">E</span><span class="char c2" data-text="N">N</span><span class="char c3" data-text="Z">Z</span><span class="char c4" data-text="O">O</span><span class="space"></span><span class="char c5" data-text="G">G</span><span class="char c6" data-text="A">A</span><span class="char c7" data-text="M">M</span><span class="char c8" data-text="E">E</span><span class="char c9" data-text="S">S</span>
-            <svg class="logo-tail" viewBox="0 0 70 96" aria-hidden="true" focusable="false">
-                <path d="M6 88 C30 88 42 70 40 48 C38 26 50 10 62 16" fill="none" stroke="#111" stroke-width="20" stroke-linecap="round"/>
-                <path d="M6 88 C30 88 42 70 40 48 C38 26 50 10 62 16" fill="none" stroke="#ff9900" stroke-width="11" stroke-linecap="round"/>
-                <path d="M6 88 C30 88 42 70 40 48 C38 26 50 10 62 16" fill="none" stroke="#111" stroke-width="11" stroke-dasharray="4 10" stroke-dashoffset="-8"/>
-            </svg>
-        </h1>
+        <h1 class="logo-enzo" data-logo><span class="logo-texto">Enzo Games</span><img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="(max-width: 600px) 90vw, 420px" width="600" height="542" alt="" aria-hidden="true" draggable="false"></h1>
         <div class="conta" data-conta hidden></div>
     </header>
 
@@ -45,8 +39,8 @@
         <section class="hero" id="hero-comic" aria-label="Último lançamento"></section>
 
         <section class="section" id="edicoes" aria-labelledby="edicoes-title">
-            <h2 class="section-title" id="edicoes-title">Edições completas</h2>
-            <div class="bookcase" id="comic-shelf" data-colecao="serie">
+            <h2 class="section-title section-title--center" id="edicoes-title">Edições completas</h2>
+            <div class="bookcase" id="comic-shelf">
                 <div class="loading">Carregando gibis...</div>
             </div>
         </section>
@@ -56,11 +50,11 @@
             <div class="mapa-mundo">
                 <img data-original="assets/mundo-enzo-games.png" src="assets/web/0b054c076b75be8d-640.webp" srcset="assets/web/0b054c076b75be8d-640.webp 640w, assets/web/0b054c076b75be8d-1280.webp 1280w, assets/web/0b054c076b75be8d-1672.webp 1672w" sizes="(max-width: 1180px) 100vw, 1140px" width="1672" height="941" class="mapa-mundo-img" alt="Mapa do mundo Enzo Games: Casa do Enzo Games, Toradolândia, São João do Butico, Bairro das Mansões, Mansão do Inominável, Operator Village e o ZeZoVerso" loading="lazy" draggable="false">
                 <!-- Áreas clicáveis invisíveis, em % da imagem (medidas pelo Claude). -->
-                <a class="mapa-area" href="degustador.html" data-nav="degustador.html" style="left: 28.11%; top: 55.26%; width: 20.33%; height: 17.53%;" aria-label="Toradolândia: página do Degustador da Noite"></a>
+                <a class="mapa-area" href="#estante-degustador" data-nav="#estante-degustador" style="left: 28.11%; top: 55.26%; width: 20.33%; height: 17.53%;" aria-label="Toradolândia: gibis do Degustador da Noite na estante"></a>
                 <a class="mapa-area" href="reader.html?comic=superkid" data-nav="reader.html?comic=superkid" style="left: 68.78%; top: 46.76%; width: 31.22%; height: 48.88%;" aria-label="Operator Village: ler o gibi do Superkid"></a>
                 <a class="mapa-area" href="reader.html?comic=superkid" data-nav="reader.html?comic=superkid" style="left: 86.84%; top: 34.22%; width: 7.48%; height: 11.16%;" aria-label="Ler o gibi do Superkid"></a>
-                <a class="mapa-area" href="zezoverso.html" data-nav="zezoverso.html" style="left: 42.58%; top: 1.91%; width: 21.29%; height: 20.72%;" aria-label="ZeZoVerso: histórias paralelas"></a>
-                <a class="mapa-area mapa-area--redonda" href="zezoverso.html" data-nav="zezoverso.html" style="left: 33.19%; top: 7.65%; width: 5.98%; height: 10.63%;" aria-label="Buraco negro: entrar no ZeZoVerso"></a>
+                <a class="mapa-area" href="#estante-outras" data-nav="#estante-outras" style="left: 42.58%; top: 1.91%; width: 21.29%; height: 20.72%;" aria-label="Outras histórias na estante"></a>
+                <a class="mapa-area mapa-area--redonda" href="#estante-outras" data-nav="#estante-outras" style="left: 33.19%; top: 7.65%; width: 5.98%; height: 10.63%;" aria-label="Buraco negro: outras histórias na estante"></a>
                 <a class="mapa-area" href="reader.html?comic=hatsune-neves" data-nav="reader.html?comic=hatsune-neves" style="left: 52.63%; top: 49.95%; width: 14.95%; height: 21.25%;" aria-label="Bairro das Mansões: ler o gibi da Hatsune Neves"></a>
                 <!-- Já medidas, ainda sem destino (left/top/width/height em %):
                      Casa do Enzo Games 2.39/57.39/17.34/24.44 · São João do Butico 33.49/35.07/11.96/19.13
@@ -128,15 +122,19 @@
 
     <script src="js/images.generated.js?v=rev1006u"></script>
     <script src="js/lancamentos.js?v=2"></script>
+    <script src="js/logo-letras.js?v=2"></script>
+    <script src="js/logo-macarrao.js?v=1"></script>
+    <script src="js/logo.js?v=2"></script>
     <script src="js/site.js?v=rev1001a"></script>
-    <script src="js/conquistas.js?v=4"></script>
+    <script src="js/conquistas.js?v=5"></script>
     <script src="js/baralho-dados.js?v=rev1104e"></script>
     <script src="js/api-cliente.js?v=rev0926e"></script>
     <script src="js/baralho.js?v=rev1007a"></script>
     <script src="js/auth-widget.js?v=placar1"></script>
-    <script src="js/shelf.js?v=rev1018d"></script>
-    <script src="js/comic-open.js?v=rev1018d"></script>
-    <script src="js/main.js?v=rev1028cap10"></script>
+    <script src="js/shelf.js?v=mesa6"></script>
+    <script src="js/comic-open.js?v=mesa3"></script>
+    <script src="js/destaque.js?v=1"></script>
+    <script src="js/main.js?v=mesa3"></script>
     <script src="js/musicas.js?v=rev1007i"></script>
     <script src="js/midia.js?v=rev1007icones1"></script>
     <script src="js/jogos-home.js?v=placar1"></script>

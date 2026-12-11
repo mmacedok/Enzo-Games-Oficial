@@ -42,7 +42,7 @@
     --purple-deep: #4b0082;
     --mp5k: #ff6600;
 
-    /* Tipografia: Bangers (títulos), Comic Neue (texto), Luckiest Guy (só o logo) */
+    /* Tipografia: Bangers (títulos), Comic Neue (texto), Luckiest Guy (logos dos jogos) */
     --font-heading: 'Bangers', 'Luckiest Guy', 'Arial Black', sans-serif;
     --font-sans: 'Comic Neue', 'Trebuchet MS', sans-serif;
     --font-logo: 'Luckiest Guy', 'Bangers', 'Arial Black', sans-serif;
@@ -158,143 +158,24 @@ a { color: var(--orange-light); text-decoration: none; }
 /* ------------------------------------------------------------------ logo */
 .logo-link { display: inline-block; color: inherit; }
 
-/* Logo: letras com pelo listrado, brilho e extrusão; o Enzo espia por trás
-   de "ENZO" (olhos seguem o mouse, js/site.js) e o rabo sai do "S".
-   Entrada: letras caem uma a uma; depois (.logo-ready) pulinhos de vez em quando. */
-.garfield-classic-logo {
+/* Logo animado: desenho e movimento em js/logo.js (contornos em js/logo-letras.js). */
+.logo-enzo {
     position: relative;
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    font-family: var(--font-logo);
-    font-weight: 400;
-    font-size: clamp(2.7rem, 12vw, 6rem);
-    line-height: 1.1;
-    padding: 1em 0.45em 0.12em 0.1em;
-    white-space: nowrap;
+    width: min(540px, 90vw);
+    aspect-ratio: 760 / 352;
+    font-size: 1rem;
     cursor: pointer;
-}
-
-.garfield-classic-logo .char {
-    position: relative;
-    z-index: 2;
-    display: inline-block;
-    color: transparent;
-    -webkit-text-stroke: 0.09em var(--ink);
-    /* extrusão 3D: miolo marrom e borda de nanquim */
-    text-shadow:
-        -0.012em 0.012em 0 #7a2e00, -0.024em 0.024em 0 #7a2e00, -0.036em 0.036em 0 #7a2e00,
-        -0.048em 0.048em 0 #7a2e00, -0.06em 0.06em 0 #7a2e00, -0.072em 0.072em 0 #7a2e00,
-        -0.084em 0.084em 0 #7a2e00, -0.096em 0.096em 0 var(--ink), -0.108em 0.108em 0 var(--ink),
-        -0.12em 0.12em 0 var(--ink);
-}
-/* Pelo: degradê laranja com listras de gato */
-.garfield-classic-logo .char::after,
-.garfield-classic-logo .char::before {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    -webkit-text-stroke: 0;
-    text-shadow: none;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-}
-.garfield-classic-logo .char::after {
-    z-index: 2;
-    background-image:
-        repeating-linear-gradient(100deg, transparent 0 0.24em, rgba(120, 38, 0, 0.45) 0.24em 0.3em),
-        linear-gradient(#ffc740, #ff9900 52%, #ee7410);
-}
-/* Brilho de plástico no topo + faixa de luz que atravessa no hover */
-.garfield-classic-logo .char::before {
-    z-index: 3;
-    background-image:
-        linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%),
-        linear-gradient(rgba(255, 255, 255, 0.75) 0 16%, rgba(255, 255, 255, 0) 30%);
-    background-size: 300% 100%, 100% 100%;
-    background-position: 200% 0, 0 0;
-    background-repeat: no-repeat;
-}
-
-.garfield-classic-logo .c1 { --i: 0; z-index: 10; transform: rotate(-3deg); }
-.garfield-classic-logo .c2 { --i: 1; z-index: 9; transform: translateY(0.07em) rotate(2deg) scale(0.95); margin-left: -0.045em; }
-.garfield-classic-logo .c3 { --i: 2; z-index: 8; transform: translateY(-0.045em) rotate(-2deg); margin-left: -0.07em; }
-.garfield-classic-logo .c4 { --i: 3; z-index: 7; transform: translateY(0.035em) rotate(4deg); margin-left: -0.09em; }
-.garfield-classic-logo .space { width: 0.22em; }
-.garfield-classic-logo .c5 { --i: 4; z-index: 5; transform: translateY(-0.05em) rotate(-3deg); }
-.garfield-classic-logo .c6 { --i: 5; z-index: 4; transform: translateY(0.045em) rotate(2deg); margin-left: -0.13em; }
-.garfield-classic-logo .c7 { --i: 6; z-index: 3; transform: translateY(-0.025em) rotate(-1deg); margin-left: -0.045em; }
-.garfield-classic-logo .c8 { --i: 7; z-index: 2; transform: translateY(0.05em) rotate(3deg); margin-left: -0.09em; }
-.garfield-classic-logo .c9 { --i: 8; z-index: 1; transform: rotate(-2deg); margin-left: -0.11em; }
-
-/* O Enzo (cabeça de óculos e barba) espiando atrás de "ENZO" */
-.logo-cat {
-    position: absolute;
-    z-index: 1;
-    left: 0.42em;
-    top: 0;
-    width: 1.62em;
-    height: auto;
-    max-width: none;
-    pointer-events: none;
     user-select: none;
-    transform-origin: 50% 90%;
-    filter: drop-shadow(-0.03em 0.04em 0 rgba(0, 0, 0, 0.35));
-    animation: cat-peek 0.6s var(--ease-pop) 0.85s both, cat-tilt 8s ease-in-out 3s infinite;
+    -webkit-tap-highlight-color: transparent;
 }
-.garfield-classic-logo:hover .logo-cat { animation: cat-peek 0.6s var(--ease-pop) 0.85s both, cat-tilt 1.2s ease-in-out infinite; }
-
-/* Rabo listrado saindo do "S" */
-.logo-tail {
-    position: absolute;
-    z-index: 0;
-    right: -0.02em;
-    bottom: 0.28em;
-    width: 0.62em;
-    height: auto;
-    overflow: visible;
-    transform-origin: 8% 92%;
-    animation: tail-in 0.4s ease-out 1.05s both, tail-wag 1.3s ease-in-out infinite alternate;
-}
-
-/* Entrada: letras caem uma a uma */
-.garfield-classic-logo:not(.logo-ready) .char { animation: logo-drop 0.7s var(--ease-pop) both; animation-delay: calc(var(--i) * 70ms); }
-/* Depois: uma onda de pulinhos a cada 7 s; no hover, onda rápida e brilho */
-.garfield-classic-logo.logo-ready .char { animation: logo-hop 7s ease-in-out infinite; animation-delay: calc(var(--i) * 70ms); }
-.garfield-classic-logo.logo-ready:hover .char { animation: logo-hop-fast 0.55s ease-in-out both; animation-delay: calc(var(--i) * 45ms); }
-.garfield-classic-logo:hover .char::before { background-position: -100% 0, 0 0; transition: background-position 0.7s ease; }
-.garfield-classic-logo:hover .logo-tail { animation-duration: 0.4s, 0.35s; }
-.garfield-classic-logo:active .char { scale: 0.94 1.06; }
-
-@keyframes logo-drop {
-    0% { translate: 0 -1.3em; scale: 1.15 0.75; opacity: 0; }
-    55% { translate: 0 0.08em; scale: 0.9 1.12; opacity: 1; }
-    78% { translate: 0 -0.05em; scale: 1.06 0.95; }
-    100% { translate: 0 0; scale: 1 1; opacity: 1; }
-}
-@keyframes logo-hop {
-    0%, 9%, 100% { translate: 0 0; }
-    3% { translate: 0 -0.13em; }
-    6% { translate: 0 0.02em; }
-}
-@keyframes logo-hop-fast {
-    0%, 100% { translate: 0 0; }
-    40% { translate: 0 -0.16em; }
-    75% { translate: 0 0.03em; }
-}
-@keyframes cat-peek {
-    from { translate: 0 0.55em; opacity: 0; }
-    to { translate: 0 0; opacity: 1; }
-}
-@keyframes cat-tilt {
-    0%, 86%, 100% { rotate: 0deg; }
-    90% { rotate: -7deg; }
-    95% { rotate: 4deg; }
-}
-@keyframes tail-in { from { opacity: 0; scale: 0.3; } to { opacity: 1; scale: 1; } }
-@keyframes tail-wag { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+span.logo-enzo { display: block; }
+.logo-palco, .logo-palco > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.logo-palco canvas { pointer-events: none; }
+.logo-pixel { image-rendering: pixelated; }
+.logo-enzo > img { width: auto; height: 100%; margin: 0 auto; }
+.logo-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.logo-rabo { transform-origin: 606px 300px; animation: logo-rabo 1.3s ease-in-out infinite alternate; }
+@keyframes logo-rabo { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
 
 /* --------------------------------------------------------- cabeçalho */
 .site-header {
@@ -395,22 +276,6 @@ a { color: var(--orange-light); text-decoration: none; }
     padding: 36px 44px;
 }
 
-.hero-cover-wrapper {
-    flex: 0 0 auto;
-    width: 240px;
-    aspect-ratio: 9 / 16;
-    overflow: hidden;
-    border: var(--stroke);
-    border-radius: var(--radius-sm);
-    box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.55);
-    transform: rotate(-3deg);
-    transition: transform 0.3s var(--ease-pop);
-    background: #000;
-}
-.hero-banner:hover .hero-cover-wrapper { transform: rotate(0deg) scale(1.03); }
-
-.hero-cover { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-
 .hero-text { flex: 1; min-width: 0; }
 
 .hero-kicker {
@@ -452,268 +317,6 @@ a { color: var(--orange-light); text-decoration: none; }
 .hero-content.is-centered, .hero-text.is-centered { justify-content: center; text-align: center; }
 .hero-text.is-centered p { margin-inline: auto; }
 
-/* ------------------------------------------------ estante 3D de gibis
-   Montada por js/shelf.js. Todo gibi tem o mesmo tamanho (--book-w, 9:16);
-   quantos cabem por prateleira depende da largura, e novas prateleiras
-   aparecem sozinhas conforme a coleção cresce. */
-.bookcase {
-    --book-w: clamp(120px, 38vw, 230px);
-    --book-h: calc(var(--book-w) * 16 / 9);
-    --book-d: calc(var(--book-w) * 0.12);   /* espessura do gibi */
-    --shelf-gap: clamp(14px, 3vw, 38px);
-    --pad: clamp(14px, 3vw, 40px);
-    position: relative;
-    padding: 36px var(--pad) 8px;
-    background:
-        radial-gradient(ellipse at 50% -10%, rgba(255, 196, 120, 0.22), transparent 60%),
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 3px, transparent 3px 150px),
-        linear-gradient(#3d2314, #221209);
-    border: var(--stroke-thick);
-    border-radius: var(--radius);
-    box-shadow: var(--pop-lg), inset 0 0 60px rgba(0, 0, 0, 0.8);
-}
-.bookcase > .loading, .bookcase > .home-error { margin: 0 auto 28px; }
-
-.shelf-row { position: relative; margin-bottom: 30px; }
-
-.shelf-books {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(var(--cols, 1), var(--book-w));
-    gap: 0 var(--shelf-gap);
-    justify-content: center;
-    perspective: 1700px;
-    perspective-origin: var(--vx, 50%) 20%;
-}
-
-.shelf-book {
-    position: relative;
-    width: var(--book-w);
-    transform-style: preserve-3d;
-    cursor: pointer;
-    outline-offset: 8px;
-}
-
-/* Sombra do gibi sobre a prateleira */
-.shelf-book::before {
-    content: '';
-    position: absolute;
-    left: 4%;
-    width: 110%;
-    top: calc(var(--book-h) - 10px);
-    height: 18px;
-    background: radial-gradient(ellipse at 45% 50%, rgba(0, 0, 0, 0.65), transparent 70%);
-    pointer-events: none;
-}
-
-.book {
-    position: relative;
-    width: var(--book-w);
-    height: var(--book-h);
-    transform-style: preserve-3d;
-    transform-origin: 50% 100%;
-    /* Pose de repouso: levemente virado, mostrando lombada e topo */
-    transform: translateZ(var(--lift, 0px)) rotateX(var(--rx, -5deg)) rotateY(var(--ry, 16deg));
-    transition: transform 0.55s var(--ease-pop);
-    will-change: transform;
-}
-.shelf-book.is-active .book { --lift: 34px; transition: transform 0.1s linear; }
-.shelf-book:focus-visible .book { --lift: 26px; --ry: 0deg; --rx: 0deg; }
-
-.book-face { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-
-.book-front {
-    inset: 0;
-    overflow: hidden;
-    background: #000;
-    border: 2px solid var(--ink);
-    border-radius: 2px 5px 5px 2px;
-    transform: translateZ(calc(var(--book-d) / 2));
-}
-.book-back {
-    inset: 0;
-    background: #7a2e0a;
-    border: 2px solid var(--ink);
-    transform: rotateY(180deg) translateZ(calc(var(--book-d) / 2));
-}
-.book-spine {
-    top: 0;
-    left: 0;
-    width: var(--book-d);
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: linear-gradient(90deg, #6d2808, #c9581b 45%, #8a3510);
-    border: 2px solid var(--ink);
-    transform-origin: left center;
-    transform: translateZ(calc(var(--book-d) / -2)) rotateY(-90deg);
-}
-.book-spine span {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    font-family: var(--font-heading);
-    font-size: calc(var(--book-d) * 0.62);
-    letter-spacing: 1px;
-    white-space: nowrap;
-    color: #ffd27a;
-}
-.book-pages {
-    top: 2px;
-    right: 0;
-    width: var(--book-d);
-    height: calc(100% - 4px);
-    background: repeating-linear-gradient(90deg, #f6eedb 0 1px, #d6c9aa 1px 2px);
-    border: 1px solid var(--ink);
-    transform-origin: right center;
-    transform: translateZ(calc(var(--book-d) / -2)) rotateY(90deg);
-}
-.book-top {
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: var(--book-d);
-    background: repeating-linear-gradient(0deg, #f6eedb 0 1px, #d6c9aa 1px 2px);
-    border: 1px solid var(--ink);
-    transform-origin: top center;
-    transform: translateZ(calc(var(--book-d) / -2)) rotateX(90deg);
-}
-
-.book-cover {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    user-select: none;
-}
-
-/* Brilho holográfico: arco-íris que corre pela capa seguindo o mouse */
-.book-foil {
-    position: absolute;
-    inset: 0;
-    z-index: 12;
-    background: linear-gradient(115deg,
-        transparent 22%,
-        rgba(255, 0, 170, 0.6) 36%,
-        rgba(0, 255, 230, 0.6) 45%,
-        rgba(255, 240, 0, 0.55) 54%,
-        rgba(130, 80, 255, 0.6) 63%,
-        transparent 78%);
-    background-size: 300% 300%;
-    background-position: var(--mx, 50%) var(--my, 50%);
-    mix-blend-mode: color-dodge;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    pointer-events: none;
-}
-.shelf-book.is-active .book-foil { opacity: 0.6; }
-
-/* Reflexo de capa plastificada */
-.book-glare {
-    position: absolute;
-    inset: 0;
-    z-index: 13;
-    background: radial-gradient(circle at var(--mx, 25%) var(--my, 15%), rgba(255, 255, 255, 0.6), transparent 55%);
-    mix-blend-mode: overlay;
-    opacity: 0.4;
-    pointer-events: none;
-}
-
-.book-badge {
-    position: absolute;
-    bottom: 8px;
-    right: 6px;
-    z-index: 14;
-    padding: 0 7px;
-    font-family: var(--font-heading);
-    font-size: clamp(0.8rem, 2.4vw, 1.1rem);
-    letter-spacing: 1px;
-    color: var(--ink);
-    background: #fff;
-    border: 2px solid var(--ink);
-    box-shadow: var(--pop-sm);
-    transform: rotate(-6deg);
-}
-.book-badge.is-new { background: var(--caution); }
-
-/* Prateleira de madeira: tampo em perspectiva + frente com veios */
-.shelf-plank {
-    position: absolute;
-    z-index: 1;
-    left: calc(var(--pad) * -1);
-    right: calc(var(--pad) * -1);
-    top: calc(var(--book-h) - 12px);
-    height: 40px;
-    pointer-events: none;
-}
-.shelf-plank::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 17px;
-    background: linear-gradient(#e0a86c, #b3733a);
-    clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 100%, 0 100%);
-}
-.shelf-plank::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 17px;
-    height: 23px;
-    background:
-        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 29px),
-        linear-gradient(#a0602a, #6b3914);
-    border-block: 3px solid var(--ink);
-    box-shadow: 0 14px 20px rgba(0, 0, 0, 0.6);
-}
-.shelf-label {
-    position: absolute;
-    z-index: 1;
-    left: 50%;
-    top: 20px;
-    padding: 0 10px;
-    font-family: var(--font-heading);
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    line-height: 1.35;
-    color: var(--ink);
-    background: linear-gradient(#f4d98a, #c99a3c);
-    border: 2px solid var(--ink);
-    border-radius: 3px;
-    transform: translateX(-50%);
-}
-
-.book-caption { margin-top: 46px; }
-.book-caption small {
-    display: block;
-    font-family: var(--font-heading);
-    font-size: clamp(0.9rem, 2.6vw, 1.15rem);
-    letter-spacing: 1px;
-    color: var(--orange-light);
-}
-.book-caption h3 {
-    min-height: 2.5em;
-    font-family: var(--font-sans);
-    font-size: clamp(0.85rem, 2.6vw, 1.05rem);
-    font-weight: 700;
-    line-height: 1.25;
-    color: #fff;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* Sem mouse (celular): o holográfico passeia sozinho pela capa */
-@media (hover: none) {
-    .book-foil { opacity: 0.28; animation: foil-drift 7s linear infinite; }
-    .shelf-book:nth-child(2n) .book-foil { animation-delay: -3s; }
-    .shelf-book:active .book { --ry: 0deg; --rx: 0deg; --lift: 20px; }
-}
 @keyframes foil-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
 
 /* Edição especial com efeito glitch (Capítulo 2): capa normal; o glitch só roda com o mouse em cima
@@ -731,7 +334,6 @@ a { color: var(--orange-light); text-decoration: none; }
     opacity: 0;
 }
 .glitch-card:is(:hover, :focus-visible) .comic-cover-wrapper::after { animation: eye-swap 15s infinite; }
-.glitch-card:is(:hover, :focus-visible) :is(.book-caption h3, .book-caption small) { animation: text-glitch 2s infinite; }
 
 .glitch-layer {
     position: absolute;
@@ -796,11 +398,6 @@ a { color: var(--orange-light); text-decoration: none; }
     50% { transform: translate(5px, -5px); }
     75% { transform: translate(-5px, -5px); }
 }
-@keyframes text-glitch {
-    0%, 10% { text-shadow: 2px 0 red, -2px 0 cyan; }
-    5% { text-shadow: -2px 0 red, 2px 0 cyan; }
-    15%, 100% { text-shadow: none; }
-}
 
 .home-error {
     grid-column: 1 / -1;
@@ -816,15 +413,6 @@ a { color: var(--orange-light); text-decoration: none; }
 .home-error h3 { margin-bottom: 8px; font-family: var(--font-heading); font-weight: 400; font-size: 1.6rem; letter-spacing: 1px; }
 .home-error .btn { margin-top: 12px; }
 .home-error-detail { margin-top: 8px; font-size: 0.9rem; opacity: 0.8; }
-
-/* ---------------------------------------------- universo (atalhos) */
-.universe-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 22px;
-}
-.universe-links .btn { font-size: 1.7rem; padding: 12px 26px; }
 
 /* Mapa do mundo (home): áreas clicáveis invisíveis por cima da imagem */
 .mapa-mundo {
@@ -1402,55 +990,6 @@ a { color: var(--orange-light); text-decoration: none; }
 .password-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
 /* ------------------------------------------------ galeria de personagens */
-.characters-roster {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    align-items: start;
-    gap: 44px 34px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 10px 0 40px;
-}
-.character-card {
-    position: relative;
-    padding: 6px;
-    background: #fff;
-    border: var(--stroke);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--pop-lg);
-    cursor: pointer;
-    transition: transform 0.35s var(--ease-pop), box-shadow 0.35s ease;
-}
-.character-card:nth-child(odd) { transform: rotate(-1.2deg); }
-.character-card:nth-child(even) { transform: rotate(1.2deg); }
-.character-card:hover { transform: rotate(0) translateY(-6px) scale(1.02); box-shadow: 10px 12px 0 var(--ink); }
-.character-card img { display: block; width: 100%; height: auto; border-radius: 3px; }
-.character-name {
-    display: block;
-    margin-top: 6px;
-    font-family: var(--font-heading);
-    font-size: 1.4rem;
-    letter-spacing: 1px;
-    text-align: center;
-    color: var(--ink);
-}
-
-.viewer-open { overflow: hidden; }
-.character-viewer {
-    max-width: 95vw;
-    max-height: 95dvh;
-    margin: auto;
-    padding: 16px;
-    color: #fff;
-    background: var(--surface);
-    border: 3px solid var(--orange);
-    border-radius: var(--radius);
-}
-.character-viewer::backdrop { background: rgba(0, 0, 0, 0.87); }
-.character-viewer img { display: block; width: auto; max-width: 88vw; height: auto; max-height: 78dvh; margin: auto; object-fit: contain; }
-.character-viewer p { margin-top: 8px; font-family: var(--font-heading); font-size: 1.4rem; letter-spacing: 1px; text-align: center; }
-.character-viewer .viewer-close { display: flex; margin: 0 0 12px auto; }
-
 /* ========================================== tema Degustador da Noite */
 body.theme-degustador {
     background-color: var(--purple-deep);
@@ -1477,13 +1016,6 @@ body.theme-degustador {
 }
 @keyframes degu-morcegos { from { transform: translate(0, 0) rotate(-3deg); } to { transform: translate(-14px, 10px) rotate(3deg); } }
 body.theme-degustador > * { position: relative; z-index: 1; }
-/* banner da edição mais recente: cenário de telhado no lugar da capa borrada */
-.theme-degustador .hero-bg {
-    inset: 0;
-    background-image: url('../assets/web/4c062975445227fd-1600.webp') !important;
-    background-position: center;
-    filter: none;
-}
 .theme-degustador .section-title::after {
     content: '';
     display: block;
@@ -1495,26 +1027,8 @@ body.theme-degustador > * { position: relative; z-index: 1; }
 body.theme-degustador .page-title,
 body.theme-degustador .section-title { color: var(--purple); }
 
-.theme-degustador .hero-banner { border-color: var(--purple); background: #1a0033; box-shadow: 6px 6px 0 var(--purple); }
-.theme-degustador .hero-banner:hover { box-shadow: 9px 10px 0 var(--purple); }
-.theme-degustador .hero-cover-wrapper { border-color: var(--purple); }
-.theme-degustador .hero-kicker { background: var(--purple); color: #fff; }
-.theme-degustador .hero-banner .btn { background: var(--mp5k); }
-.theme-degustador .hero-banner .btn:hover { background: var(--purple); color: #fff; }
 .theme-degustador .back-link { border-color: var(--purple); box-shadow: 2px 2px 0 var(--purple); }
 .theme-degustador .back-link:hover { background: var(--purple); }
-
-/* Cabeçalho do Degustador: arte com o título (assets/degustador-header.png) */
-.batman-title { padding: 0 0 18px; text-align: center; line-height: 0; }
-.degustador-header {
-    display: block;
-    width: min(94vw, 520px);
-    height: auto;
-    margin-inline: auto;
-    filter: drop-shadow(0 0 22px rgba(138, 43, 226, 0.45));
-    user-select: none;
-}
-/* Easter egg: o título abre a Caçada ao Inominável (js/cacada.js) */
 
 /* ================================================================ cursores */
 /* Uma lista só de itens clicáveis; cada tema troca as duas imagens pelas variáveis. */
@@ -1529,10 +1043,10 @@ body.theme-degustador {
     --cursor-mao: url('../assets/cursors/mao-degustador.png') 16 16, pointer;
 }
 body :is(a[href], button, select, [role="button"], [role="link"],
-    .shelf-book, .hero-banner, .garfield-classic-logo, .character-card,
+    .shelf-book, .hero-banner, .logo-enzo,
     .easter-egg-trigger, .macarronada-hotspot, .cabo-coco-mask, .webtoon-image),
 body :is(a[href], button, select, [role="button"], [role="link"],
-    .shelf-book, .hero-banner, .garfield-classic-logo, .character-card,
+    .shelf-book, .hero-banner, .logo-enzo,
     .easter-egg-trigger, .macarronada-hotspot, .cabo-coco-mask) *,
 body.theme-degustador .game-canvas {
     cursor: var(--cursor-mao);
@@ -1548,17 +1062,14 @@ body :is(button, select, input):disabled { cursor: not-allowed; }
 
     .hero-banner { min-height: 0; }
     .hero-content { flex-direction: column; gap: 22px; padding: 26px 20px 28px; text-align: center; }
-    .hero-cover-wrapper { width: min(50vw, 190px); }
     .hero-text p { margin-inline: auto; }
 
 
-    .universe-links .btn { width: 100%; font-size: 1.45rem; padding: 10px 16px; }
     .btn img { width: 40px; height: 40px; }
 
     .donation-container { flex-direction: column; text-align: center; padding: 20px 16px; }
     .donation-text h2 { font-size: 1.7rem; }
 
-    .character-card:nth-child(n) { transform: none; }
 }
 
 @media (max-width: 600px) {
@@ -1586,7 +1097,7 @@ html[data-movimento="nao"] *, html[data-movimento="nao"] *::before, html[data-mo
 .comic-fly-backdrop {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at center, rgba(40, 20, 8, 0.8), rgba(0, 0, 0, 0.94));
+    background: radial-gradient(ellipse at center, rgba(34, 15, 5, 0.91), rgba(0, 0, 0, 0.96));
     opacity: 0;
 }
 .comic-fly-book {
@@ -1635,12 +1146,12 @@ html[data-movimento="nao"] *, html[data-movimento="nao"] *::before, html[data-mo
     color: #fff; font: 800 calc(var(--d) * 0.42) / 1 var(--font-display, Impact, system-ui, sans-serif); letter-spacing: 0.08em; text-transform: uppercase;
     text-shadow: 2px 2px 0 #000, 0 0 8px rgba(0, 0, 0, 0.8);
 }
+/* verso: contracapa (--back, de js/comic-open.js) */
 .comic-fly-back {
     inset: 0; transform: translateZ(calc(var(--d) / -2)) rotateY(180deg); border: 3px solid var(--ink); border-radius: 3px 8px 8px 3px;
-    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.78)), var(--cover) center / cover no-repeat, var(--ink, #111);
-    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8%;
+    background: var(--back) center / cover no-repeat, var(--ink);
 }
-.comic-fly-back-mark { color: rgba(255, 255, 255, 0.85); font: 800 1.1rem/1 system-ui, sans-serif; letter-spacing: 0.3em; }
+.comic-fly-spine.tem-arte { background: center / 100% 100% no-repeat; }
 .comic-fly-right {
     right: calc(var(--d) / -2); top: 3px; width: var(--d); height: calc(100% - 6px); transform: rotateY(90deg);
     background: repeating-linear-gradient(90deg, #f4ecd6 0 2px, #cfc4a4 2px 3px);
@@ -1651,61 +1162,60 @@ html[data-movimento="nao"] *, html[data-movimento="nao"] *::before, html[data-mo
 }
 .comic-fly-top { top: calc(var(--d) / -2); transform: rotateX(90deg); }
 .comic-fly-bottom { bottom: calc(var(--d) / -2); transform: rotateX(-90deg); }
-.comic-fly-tools {
-    position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-    max-width: calc(100vw - 24px); opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
-}
-.comic-fly.is-inspecting .comic-fly-tools { opacity: 1; pointer-events: auto; }
-.comic-fly.is-opening .comic-fly-tools { opacity: 0; pointer-events: none; }
-.comic-fly-tool {
-    min-height: 40px; min-width: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.55);
-    background: rgba(0, 0, 0, 0.6); color: #fff; font: 700 0.9rem/1 system-ui, sans-serif; cursor: pointer;
-}
-.comic-fly-tool:hover, .comic-fly-tool.is-on { background: rgba(255, 255, 255, 0.22); }
-.comic-fly-tool.is-primary { background: var(--orange-deep, #e8590c); border-color: #fff; }
 .comic-fly-tilt { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.comic-fly-foil,
-.comic-fly-glare { position: absolute; inset: 0; z-index: 12; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
-.comic-fly-foil {
-    background: linear-gradient(115deg, transparent 22%, rgba(255, 0, 170, 0.6) 36%, rgba(0, 255, 230, 0.6) 45%, rgba(255, 240, 0, 0.55) 54%, rgba(130, 80, 255, 0.6) 63%, transparent 78%);
-    background-size: 300% 300%;
-    background-position: var(--mx, 50%) var(--my, 50%);
-    mix-blend-mode: color-dodge;
-}
 .comic-fly-glare {
-    background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.6), transparent 55%);
+    position: absolute; inset: 0; z-index: 12; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.55), transparent 55%);
     mix-blend-mode: overlay;
 }
-.comic-fly.is-inspecting .comic-fly-foil { opacity: 0.55; }
+.comic-fly { touch-action: none; overflow: hidden; --acento: var(--caution); --tinta: var(--ink); }
+.comic-fly[data-comic="degustador"] { --acento: #8e44ec; --tinta: #fff; }
 .comic-fly.is-inspecting .comic-fly-glare { opacity: 0.6; }
 .comic-fly.is-inspecting .comic-fly-book { cursor: pointer; }
-.comic-fly.is-opening .comic-fly-foil,
-.comic-fly.is-opening .comic-fly-glare { opacity: 0; }
-.comic-fly-hint {
-    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
-    max-width: calc(100vw - 32px); padding: 8px 16px; border-radius: 999px;
-    background: rgba(0, 0, 0, 0.6); color: #fff; font: 600 0.9rem/1.3 system-ui, sans-serif; text-align: center;
-    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+/* tudo que não é o gibi entra depois que ele chega e sai quando a leitura começa */
+.comic-ficha, .comic-fly-virar, .comic-fly-seta, .comic-fly-close { opacity: 0; pointer-events: none; transition: opacity 0.22s ease, translate 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.comic-fly.is-inspecting :is(.comic-ficha, .comic-fly-virar, .comic-fly-seta, .comic-fly-close) { opacity: 1; pointer-events: auto; transition-delay: 0.16s; }
+.comic-ficha { position: absolute; top: 50%; translate: 26px -50%; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; color: #fff; }
+.comic-fly.is-inspecting .comic-ficha { translate: 0 -50%; }
+.comic-ficha-colecao { padding: 5px 14px 3px; font: 400 1.45rem/1.1 var(--font-heading); letter-spacing: 1px; color: var(--tinta); background: var(--acento); border: 3px solid var(--ink); rotate: -2deg; }
+.comic-ficha-titulo { margin: 0; font: 400 clamp(2rem, 4.8vw, 4.4rem)/1 var(--font-heading); letter-spacing: 1px; text-wrap: balance; text-shadow: 3px 3px 0 #000; }
+.comic-ficha-resumo { margin: 0; font-size: 1.3rem; }
+.comic-ficha-progresso { width: 100%; max-width: 320px; height: 14px; border: 3px solid var(--ink); border-radius: 8px; background: linear-gradient(90deg, var(--acento) var(--lido, 0%), #fff3 0); box-shadow: 0 0 0 2px #fff8; }
+.comic-ficha [hidden], .comic-fly [hidden] { display: none; }
+.comic-ficha-ler {
+    min-height: 66px; margin-top: 10px; padding: 8px 34px 5px; font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1.1 var(--font-heading); letter-spacing: 1px; color: #fff; cursor: pointer;
+    background: var(--orange-deep); border: 4px solid var(--ink); border-radius: 10px; box-shadow: 0 0 0 3px #fff, 6px 8px 0 3px #000; transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.comic-fly.is-inspecting .comic-fly-hint { opacity: 1; }
-.comic-fly.is-opening .comic-fly-hint,
-.comic-fly.is-opening .comic-fly-close { opacity: 0; }
-.comic-fly-close {
-    position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.1rem; cursor: pointer;
-    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+.comic-ficha-ler:hover { transform: translate(-2px, -2px); box-shadow: 0 0 0 3px #fff, 8px 10px 0 3px #000; }
+.comic-ficha-ler:active { transform: translate(4px, 5px); box-shadow: 0 0 0 3px #fff, 2px 3px 0 3px #000; }
+.comic-ficha-comeco, .comic-fly-virar { min-height: 44px; padding: 4px 14px; font: 700 1rem/1.2 var(--font-body); color: #fff; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.comic-fly-virar { position: absolute; translate: -50% 0; }
+.comic-fly-seta { position: absolute; translate: 0 -50%; width: 48px; height: 64px; padding: 0 0 6px; font: 400 3rem/1 var(--font-heading); color: #fff; background: none; border: 0; text-shadow: 3px 3px 0 #000; cursor: pointer; }
+.comic-fly-seta:hover { color: var(--caution); }
+.comic-fly-close { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff; background: #000; color: #fff; font-size: 1.1rem; cursor: pointer; }
+.comic-fly :is(button):focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+/* a leitura começa: o fundo vira o do leitor e a página cresce até o lugar dela */
+.comic-fly-leitor {
+    position: absolute; inset: 0; z-index: 2;
+    background: radial-gradient(rgba(0, 0, 0, 0.28) 15%, transparent 16%) 0 0 / 20px 20px, radial-gradient(rgba(0, 0, 0, 0.28) 15%, transparent 16%) 10px 10px / 20px 20px, var(--orange-deep);
+    opacity: 0; transition: opacity 0.36s ease; pointer-events: none;
 }
-.comic-fly.is-inspecting .comic-fly-close { opacity: 1; pointer-events: auto; }
-.comic-fly { touch-action: none; }
-.comic-fly-flash { position: absolute; inset: 0; background: var(--orange-deep); opacity: 0; pointer-events: none; }
+.comic-fly[data-comic="degustador"] .comic-fly-leitor { background: url('../assets/web/212d754fac15d818-1024.webp') center bottom / cover no-repeat, var(--purple-deep); }
+.comic-fly.is-lendo .comic-fly-leitor { opacity: 1; }
+.comic-fly .comic-fly-folha, #folha-entrada { position: fixed; z-index: 3; display: block; max-width: none; object-fit: fill; background: var(--paper); border: var(--stroke) solid var(--ink); transform-origin: 0 0; }
+@media (max-width: 819px) and (orientation: portrait) {
+    .comic-ficha { top: auto; translate: 0 30px; align-items: center; gap: 8px; padding: 0 20px max(18px, env(safe-area-inset-bottom)); text-align: center; }
+    .comic-fly.is-inspecting .comic-ficha { translate: 0 0; }
+    .comic-ficha-titulo { font-size: clamp(1.6rem, 8vw, 2.3rem); }
+    .comic-ficha-ler { width: 100%; max-width: 420px; margin-top: 6px; }
+}
 .is-flying-source { visibility: hidden; }
 
-/* Leitor: continuação da entrada, sem a transição de macarronada */
-body.enter-from-comic .reader-viewport { animation: reader-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes reader-enter {
-    from { opacity: 0; transform: scale(1.12); }
-    to { opacity: 1; transform: none; }
-}
+/* Leitor: a folha que veio da home cobre a página até a imagem de verdade aparecer */
+#folha-entrada { z-index: 40; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s linear 0.26s; pointer-events: none; }
+#folha-entrada.is-pronta { opacity: 0; }
+.reader-mode .reader-viewport, .reader-mode .tira-topo { transition: opacity 0.25s ease; }
+body.enter-from-comic .reader-viewport, body.enter-from-comic .tira-topo { opacity: 0; }
 
 /* =============================================== Janela de jogo (easter eggs)
    js/flappy.js: janela em tela cheia aberta pelo logo da home. */
@@ -1888,38 +1398,8 @@ body.game-dialog-open { overflow: hidden; }
     .cacada-analogico__pino { width: 44px; height: 44px; }
 }
 
-/* Estante no tema do Degustador: luz roxa, lombadas pretas e roxas, detalhes MP5K */
-.theme-degustador .bookcase {
-    background:
-        radial-gradient(ellipse at 50% -10%, rgba(170, 90, 255, 0.35), transparent 60%),
-        url('../assets/web/41ca47aa51656830-512.webp') 0 0 / 256px 256px repeat,
-        linear-gradient(#2a1238, #140818);
-    border-color: var(--purple);
-    box-shadow: 6px 6px 0 var(--purple), inset 0 0 60px rgba(0, 0, 0, 0.8);
-}
-.theme-degustador .book-spine { background: url('../assets/web/fe2b5291881c22db-128.webp') center / 100% 100% no-repeat, linear-gradient(90deg, #1a0a26, #4b1f7a 45%, #22102f); }
-.theme-degustador .shelf-plank::before { display: none; }
-.theme-degustador .shelf-plank::after {
-    top: 0;
-    height: 44px;
-    border: 0;
-    background: url('../assets/web/b5387edc48af6b97-1024.webp') 0 0 / auto 100% repeat-x, linear-gradient(#6b3914, #3a1f0a);
-}
-.theme-degustador .book-spine span { color: var(--mp5k); }
-.theme-degustador .book-back { background: #2a1238; }
-.theme-degustador .book-badge.is-new { background: var(--mp5k); }
-.theme-degustador .book-caption small { color: var(--mp5k); }
-.theme-degustador .shelf-label {
-    padding: 6px 30px;
-    color: #1a0033;
-    background: url('../assets/web/3ad4b9524221f15a-512.webp') center / 100% 100% no-repeat, linear-gradient(#c9a6ff, #8a2be2);
-    border: 0;
-}
-.theme-degustador .comic-fly-flash { background: var(--purple-deep); }
-
 /* Capa fora do 9:16 (js/site.js fitCover): inteira, com a própria capa desfocada atrás */
 .cover-letterbox { background: #111; }
-.hero-cover-wrapper.cover-letterbox { position: relative; }
 .cover-letterbox::before {
     content: '';
     position: absolute;
@@ -1928,94 +1408,7 @@ body.game-dialog-open { overflow: hidden; }
     filter: blur(10px) brightness(0.5) saturate(1.2);
 }
 .book-front.cover-letterbox > img,
-.hero-cover-wrapper.cover-letterbox > img,
 .comic-fly .cover-letterbox > img { position: relative; z-index: 1; object-fit: contain; object-position: center; }
-
-/* =============================================================== ZeZoVerso
-   zezoverso.html: spin-offs e o Superkid. Tema cósmico (roxo, rosa e ciano). */
-/* Arte do ZeZoVerso (assets/zezoverso/, tarefa 04 do Codex): cada imagem fica por cima do visual antigo, que continua de reserva. */
-body.theme-zezoverso {
-    background:
-        url('../assets/web/bdad64c88c02c9d8-1920.webp') center top / cover no-repeat fixed,
-        radial-gradient(circle at 20% 10%, #3a1a6b 0%, #120a2a 45%, #07041a 100%) fixed;
-    color: #fff;
-}
-/* nebulosa: camada fixa por cima do fundo, bem sutil, que anda devagar */
-body.theme-zezoverso::before {
-    content: '';
-    position: fixed;
-    inset: -4%;
-    z-index: 0;
-    background: url('../assets/web/2775ff9fee342b79-1920.webp') center / cover no-repeat;
-    opacity: 0.2;
-    pointer-events: none;
-    animation: zezo-nebulosa 90s ease-in-out infinite alternate;
-}
-@keyframes zezo-nebulosa { from { transform: translate3d(-1.5%, 0, 0) scale(1); } to { transform: translate3d(1.5%, -1%, 0) scale(1.06); } }
-body.theme-zezoverso > * { position: relative; z-index: 1; }
-.theme-zezoverso .section-title { color: #fff; text-shadow: 3px 3px 0 #000, 0 0 16px rgba(255, 79, 216, 0.7); }
-.theme-zezoverso .back-link { border-color: #ff4fd8; box-shadow: 2px 2px 0 #ff4fd8; }
-.zezoverso-title { padding: 0 0 18px; line-height: 0; text-align: center; }
-.zezoverso-header { display: block; width: min(94vw, 720px); height: auto; margin-inline: auto; filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.35)); }
-.theme-zezoverso .section { scroll-margin-top: 16px; }
-.theme-zezoverso .characters-roster .character-name { color: var(--text); }
-
-/* divisor ornamental embaixo de cada título de seção */
-.theme-zezoverso .section-title::after {
-    content: '';
-    display: block;
-    width: min(100%, 600px);
-    height: 48px;
-    margin: 4px auto 0;
-    background: url('../assets/web/de7a10f5b1755ba9-1200.webp') center / contain no-repeat;
-}
-/* buraco negro ao lado do letreiro (só em telas largas) */
-.zezoverso-title { position: relative; }
-@media (min-width: 900px) {
-    .zezoverso-title::before {
-        content: '';
-        position: absolute;
-        left: calc(50% - 570px);
-        top: -10px;
-        width: 150px;
-        height: 150px;
-        background: url('../assets/web/4daf9a61eadcd431-512.webp') center / contain no-repeat;
-        animation: zezo-portal 40s linear infinite;
-        pointer-events: none;
-    }
-}
-@keyframes zezo-portal { to { transform: rotate(360deg); } }
-/* estante cósmica: parede de cristal, prateleira, lombadas e plaquinha */
-.theme-zezoverso .bookcase {
-    background:
-        radial-gradient(ellipse at 50% -10%, rgba(120, 220, 255, 0.18), transparent 60%),
-        url('../assets/web/8eb1dec1bfbd39c0-512.webp') 0 0 / 256px 256px repeat,
-        linear-gradient(#1b1038, #0b0620);
-    border-color: #ff4fd8;
-    box-shadow: 6px 6px 0 #00e5ff, inset 0 0 60px rgba(0, 0, 0, 0.8);
-}
-.theme-zezoverso .shelf-plank::before { display: none; }
-.theme-zezoverso .shelf-plank::after {
-    top: 0;
-    height: 44px;
-    border: 0;
-    background: url('../assets/web/6e80580eb47158ae-1024.webp') 0 0 / auto 100% repeat-x, linear-gradient(#a0602a, #6b3914);
-}
-.theme-zezoverso .book-spine {
-    background: url('../assets/web/880e3f4b98906bc5-128.webp') center / 100% 100% no-repeat, linear-gradient(90deg, #26104a, #5a2a9a 45%, #26104a);
-}
-.theme-zezoverso .book-spine span { color: #ffe36a; text-shadow: 1px 1px 0 #000, 0 0 6px rgba(255, 79, 216, 0.8); }
-.theme-zezoverso .book-back { background: #1b1038; }
-.theme-zezoverso .book-badge.is-new { background: #00e5ff; color: #000; }
-.theme-zezoverso .book-caption small { color: #00e5ff; }
-.theme-zezoverso .shelf-label {
-    padding: 6px 30px;
-    color: #fff;
-    text-shadow: 1px 1px 0 #000;
-    background: url('../assets/web/c7d2a709fa45fcef-512.webp') center / 100% 100% no-repeat, linear-gradient(#f4d98a, #c99a3c);
-    border: 0;
-}
-
 
 /* ============================ Conta: medalhão, balão de fala e Ficha do Leitor
    js/auth-widget.js. Nada de "menu": o botão é um medalhão de personagem, entrar
@@ -3734,9 +3127,8 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
 .musica-area.musica-tocando { border-color: #ffd600; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 214, 0, 0.9); animation: musica-pulso 0.9s ease-in-out infinite alternate; }
 @keyframes musica-pulso { from { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 10px rgba(255, 214, 0, 0.5); } to { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.55), 0 0 28px rgba(255, 214, 0, 1); } }
 
-/* Discografia (fim do capítulo e abaixo das fichas do ZeZoVerso) */
+/* Discografia (fim do capítulo) */
 .discografia { width: 100%; max-width: 760px; margin: 8px auto 40px; padding: 16px; color: var(--ink); text-align: center; background: var(--halftone), var(--paper); border: var(--stroke-thick); border-radius: var(--radius); box-shadow: var(--pop); }
-.theme-zezoverso .discografia { background: rgba(10, 6, 30, 0.82); color: #fff; border-color: #ff4fd8; box-shadow: 6px 6px 0 #00e5ff; }
 .discografia-titulo { margin: 0 0 14px; font-family: var(--font-heading); letter-spacing: 1px; }
 .discografia-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 .disco-faixa { position: relative; display: grid; gap: 8px; justify-items: center; padding: 10px; border: 2px solid var(--ink); border-radius: 10px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
@@ -3746,59 +3138,6 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
 .disco-tocar:hover, .disco-tocar:focus-visible { filter: brightness(1.08); outline: none; transform: translateY(-1px); }
 .disco-tocar.musica-tocando { background: #ff4fd8; }
 .disco-progresso { --progresso: 0%; position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: linear-gradient(90deg, #ff4fd8 var(--progresso), transparent var(--progresso)); }
-
-/* ------------------------------------------------ estante italiana (assets/estante/, tarefa 09 do Codex)
-   Cada peça só vale se o arquivo existir (js/shelf.js põe .tem-arte / .tem-mesa / .tem-prato); sem ela, o visual antigo continua. */
-.bookcase[data-colecao="serie"] .book-spine.tem-arte {
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-.bookcase[data-colecao="serie"] .book-spine.tem-arte span {
-    color: #fff;
-    -webkit-text-stroke: 2px #000;
-    paint-order: stroke fill;
-    text-shadow: none;
-}
-
-/* Mesa: tampo + toalha xadrez (tile 1024×256, tampo nos 64 px de cima) a 75% */
-.bookcase[data-colecao="serie"].tem-mesa .shelf-plank {
-    top: calc(var(--book-h) - 40px);
-    height: 192px;
-    background: url('../assets/estante/mesa-toalha.png') 0 0 / auto 192px repeat-x;
-}
-.bookcase[data-colecao="serie"].tem-mesa .shelf-plank::before,
-.bookcase[data-colecao="serie"].tem-mesa .shelf-plank::after { display: none; }
-.bookcase[data-colecao="serie"].tem-mesa .shelf-row { margin-bottom: 36px; }
-/* A legenda vira um cartão em cima da toalha */
-.bookcase[data-colecao="serie"].tem-mesa .book-caption {
-    position: relative;
-    margin: 78px -6px 0;
-    padding: 6px 8px;
-    background: rgba(255, 251, 240, 0.94);
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    text-align: center;
-    color: var(--ink);
-}
-.bookcase[data-colecao="serie"].tem-mesa .book-caption h3 { color: var(--ink); text-shadow: none; }
-.bookcase[data-colecao="serie"].tem-mesa .book-caption small { color: #b3480c; }
-.bookcase[data-colecao="serie"].tem-mesa .shelf-label { display: none; }
-
-/* Prato embaixo do gibi: apoio em 52,34% da altura do prato, que tem 1,5x a largura do gibi e 1/3 de altura */
-.bookcase[data-colecao="serie"].tem-prato .shelf-book::before {
-    left: -25%;
-    width: 150%;
-    height: calc(var(--book-w) * 0.5);
-    top: calc(var(--book-h) - var(--book-w) * 0.5 * 0.5234);
-    background: url('../assets/estante/prato.png') center / 100% 100% no-repeat;
-    /* Plano (sem eixo Z): assim a paralaxe do mouse, que move o ponto de fuga, não arrasta o prato */
-    transform: translateY(6px);
-}
-/* Quem vai para a frente é o gibi, para os cantos inclinados não afundarem no prato */
-.bookcase[data-colecao="serie"].tem-prato .book {
-    transform: translateZ(calc(var(--lift, 0px) + 70px)) rotateX(var(--rx, -5deg)) rotateY(var(--ry, 16deg)) scale(0.96);
-}
 
 /* Fundo do site: rabiscos tom sobre tom (tile 1024×1024 sobre #E65100) por baixo das bolinhas */
 body.enzo-page {
@@ -3962,25 +3301,6 @@ body.enzo-page {
     outline: 2px dashed rgba(20, 16, 20, 0.45);
     outline-offset: -5px;
 }
-.theme-degustador .hero-kicker { color: #fff; background-color: #7b2cbf; text-shadow: 1px 1px 0 var(--ink); outline-color: rgba(255, 255, 255, 0.5); }
-.theme-degustador .hero .btn { color: #fff; background-color: #7b2cbf; text-shadow: 2px 2px 0 var(--ink); box-shadow: 4px 4px 0 var(--ink), 0 0 22px rgba(160, 90, 255, 0.55); }
-.theme-degustador .hero .btn:hover { background-color: #9244e0; }
-.theme-zezoverso .hero-kicker { color: var(--ink); background-color: #00e5ff; outline-color: rgba(20, 16, 20, 0.5); }
-.theme-zezoverso .hero .btn { color: var(--ink); background-color: #00e5ff; box-shadow: 4px 4px 0 #ff4fd8, 0 0 22px rgba(0, 229, 255, 0.5); }
-.theme-zezoverso .hero .btn:hover { background-color: #6ff3ff; }
-/* legendas das estantes dos spin-offs: dossiê (Degustador) e placa holográfica (zezoverso) */
-.theme-degustador .book-caption, .theme-zezoverso .book-caption { margin-inline: -4px; padding: 6px 8px 4px; text-align: center; border-radius: 6px; }
-.theme-degustador .book-caption {
-    background: linear-gradient(#2d1450, #1a0a2e);
-    border: 2px solid var(--ink);
-    border-top: 6px solid #ff8a1e;
-    box-shadow: 3px 3px 0 var(--ink);
-}
-.theme-zezoverso .book-caption {
-    background: linear-gradient(rgba(14, 10, 52, 0.9), rgba(6, 4, 28, 0.9));
-    border: 2px solid #00e5ff;
-    box-shadow: 0 0 14px rgba(0, 229, 255, 0.4), inset 0 0 12px rgba(255, 79, 216, 0.18);
-}
 /* arte pronta (tarefa 14): placa da galeria, legendas, botões e etiquetas por tema */
 .estatua-placa {
     display: grid; align-content: center; width: 100%; max-width: none; aspect-ratio: 480 / 140; margin: 6px 0 0; padding: 9.4% 14% 0;
@@ -3988,22 +3308,11 @@ body.enzo-page {
     text-shadow: 1px 1px 0 #1c1204; background: url('../assets/ui/galeria-placa.png') center / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none;
     filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.35));
 }
-.bookcase[data-colecao="serie"].tem-mesa .book-caption,
-.theme-degustador .book-caption, .theme-zezoverso .book-caption {
-    margin-inline: -10px; padding: 8px 10px; border: 22px solid transparent; border-radius: 0; box-shadow: none; background: none;
-}
-.bookcase[data-colecao="serie"].tem-mesa .book-caption { border-image: url('../assets/ui/legenda-serie.png') 56 fill / 22px stretch; }
-.theme-degustador .book-caption { border-image: url('../assets/ui/legenda-degustador.png') 56 fill / 22px stretch; }
-.theme-zezoverso .book-caption { border-image: url('../assets/ui/legenda-zezoverso.png') 56 fill / 22px stretch; }
 .hero .btn, .hero-banner .btn { border: 16px solid transparent; border-radius: 0; padding: 2px 14px; background: none; box-shadow: none; overflow: visible; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.3)); }
 .hero .btn::after, .hero-banner .btn::after { display: none; }
 .hero .btn { border-image: url('../assets/ui/botao-hero-serie.png') 48 fill / 16px stretch; color: var(--ink); text-shadow: none; }
-.theme-degustador .hero .btn, .theme-degustador .hero-banner .btn { border-image: url('../assets/ui/botao-hero-degustador.png') 48 fill / 16px stretch; color: #fff; text-shadow: 2px 2px 0 var(--ink); background: none; }
-.theme-zezoverso .hero .btn, .theme-zezoverso .hero-banner .btn { border-image: url('../assets/ui/botao-hero-zezoverso.png') 48 fill / 16px stretch; color: var(--ink); background: none; }
 .hero .btn:hover, .hero-banner .btn:hover { background: none; filter: brightness(1.12) drop-shadow(0 4px 3px rgba(0, 0, 0, 0.3)); }
 .hero-kicker { padding: 14px 40px; min-width: 200px; text-align: center; background: url('../assets/ui/tag-novo-serie.png') center / 100% 100% no-repeat; border: 0; outline: 0; box-shadow: none; transform: none; color: var(--ink); text-shadow: none; }
-.theme-degustador .hero-kicker { background: url('../assets/ui/tag-novo-degustador.png') center / 100% 100% no-repeat; color: #fff; text-shadow: 1px 1px 0 var(--ink); }
-.theme-zezoverso .hero-kicker { background: url('../assets/ui/tag-novo-zezoverso.png') center / 100% 100% no-repeat; color: #aef6ff; text-shadow: 0 0 6px #00e5ff; }
 /* celular: o controle de volume e a barra da Discoteca ganham área de toque */
 @media (max-width: 520px) {
     .vinil-player-linha { grid-template-columns: auto 1fr; }
@@ -4011,13 +3320,8 @@ body.enzo-page {
     .vinil-barra, .vinil-volume { min-height: 24px; }
 }
 
-@media (max-width: 600px) {
-    .comic-fly-tools { bottom: 112px; }
-    .comic-fly-hint { font-size: 0.8rem; }
-}
-
-/* Os temas (body.theme-zezoverso > *, body.theme-degustador > *) forçavam position: relative em todo filho
-   do body e quebravam o voo do gibi nessas páginas (o palco ficava sem tamanho, no fim da página). */
+/* O tema do leitor (body.theme-degustador > *) forçava position: relative em todo filho
+   do body e quebrava o voo do gibi (o palco ficava sem tamanho, no fim da página). */
 body > div.comic-fly { position: fixed; inset: 0; z-index: 99990; }
 
 .jogos-placar { width: auto; margin: 18px auto 0; padding-inline: 22px; }

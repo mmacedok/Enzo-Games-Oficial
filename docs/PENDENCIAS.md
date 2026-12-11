@@ -6,7 +6,7 @@
 > item (ex.: `> Henrique: deixa para depois`); o Claude segue isso na próxima atualização.
 > Testes que faltam rodar ficam em [`TESTES-PENDENTES.md`](TESTES-PENDENTES.md) (não repetidos aqui).
 >
-> Última atualização: **2026-10-28**.
+> Última atualização: **2026-12-10**.
 
 **Legenda:**
 - **Quem:**
@@ -20,7 +20,8 @@
 
 ## 🔴 Agora (prioridade alta)
 
-
+- [ ] **Home nova (logo, destaque e estante), no branch `site-edicao`, sem commit:** 🧑 olhar e aprovar; testar num celular
+  de verdade; depois commit e publicação quando o Henrique pedir.
 - [ ] **Cartas complementares (Resenha) — motor pronto, faltam as cartas** (branch `tcg-anexos`, REGRAS_VERSAO 12,
   ver `docs/BATALHA-CHANGELOG.md`). Falta: 🧑 decidir quantas cabem atrás de um lutador (hoje 1) e se o visual
   (carta deitada aparecendo dos lados) está bom; 🧑 dizer quais cartas são Resenha (Itallo de Viego, Pedra Mole...)
@@ -90,6 +91,14 @@
 ---
 
 ## ✅ Feito recentemente
+
+- [x] **2026-12-10 — Home nova:** três logos animados sorteados ao abrir e a cada clique, com a conquista "Três Caras do Enzo";
+  destaque com o gibi aberto em 3D (páginas 1 e 2 nítidas, 3 fora de foco); estante única com todas as coleções, cada parte
+  com seu tema. `degustador.html` e `zezoverso.html` viraram redirecionamentos para a parte certa da estante.
+- [x] **2026-12-10 — Estante e abertura do gibi:** 30 lombadas, madeira, letreiros e enfeites novos (Codex, prompts em
+  `docs/arte-*-prompts.md`); o puxador de metal embaixo de cada gibi (ou arrastar) guarda de lado à esquerda e mostra de frente,
+  mexendo só na tábua dele. Clicar num gibi abre a mesa com ficha e "Ler agora"; a página cresce até virar
+  a do leitor. O destaque vai direto para a leitura, e a casinha do leitor volta para o gibi na estante.
 - 2026-12-07: Placar do Estilingue Torado salvo na conta, com ranking no jogo, no "Placar global" do site e na ficha do leitor. Placar jogado sem login fica só no aparelho (não entra no ranking).
 - 2026-12-07: Estilingue Torado (10 fases) publicado em `/estilingue/`, com cartão em "Jogos do Enzo Games". Mapa de fases estilo Mario (arte pintada) publicado. Falta: testar num celular de verdade e jogar as 10 fases.
 - 2026-11-13: Caça-bugs com 4 agentes Gemini: 28 bugs corrigidos (Batalha, Caçada, Surfer, API, leitor, admin) e 22 testes novos; detalhes em `docs/caca-bugs/`.
