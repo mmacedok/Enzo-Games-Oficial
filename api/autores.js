@@ -87,15 +87,17 @@ const rotas = [
     {
         metodo: 'GET', caminho: '/api/admin/autores', autor: true,
         async executar(ctx) {
+            const meus = await soMeus(ctx);   // o Autor só recebe os capítulos dele
             const linhas = await ctx.db.query(
                 `SELECT a.comic_id, a.chapter_id, a.papel, u.id, u.display_name FROM capitulo_autores a JOIN users u ON u.id = a.user_id
                   ORDER BY a.ordem, a.criado_em, u.id`);
             const porCapitulo = new Map();
             for (const l of linhas) {
                 const c = `${l.comic_id}/${l.chapter_id}`;
+                if (meus && !meus.has(c)) continue;
                 porCapitulo.set(c, [...(porCapitulo.get(c) || []), { id: l.id, name: l.display_name, papel: l.papel || '' }]);
             }
-            const pessoas = await ctx.db.query("SELECT id, display_name FROM users WHERE autor AND role <> 'banned' ORDER BY display_name, id");
+            const pessoas = meus ? [] : await ctx.db.query("SELECT id, display_name FROM users WHERE autor AND role <> 'banned' ORDER BY display_name, id");
             return {
                 creditos: [...porCapitulo].map(([c, autores]) => ({ c, autores })),
                 pessoas: pessoas.map((p) => ({ id: p.id, name: p.display_name })),

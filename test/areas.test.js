@@ -70,6 +70,7 @@ test('áreas: a resposta da senha e o que vem depois só saem quando o leitor ac
     let ultimo;
     for (let i = 0; i < 22; i++) ultimo = await tentar('chute', 1);
     assert.equal(ultimo.status, 429);
+    assert.equal((await tentar('macarrao frio', 1)).status, 429, 'depois do limite nem a certa passa: quem chuta não descobre');
 });
 
 test('áreas: data, público e capítulo escondido', async (t) => {
@@ -97,6 +98,7 @@ test('áreas: a trilha é da página inteira, vai até a página escolhida e nã
     assert.deepEqual([area.caixa, area.gatilho], [{ x: 0, y: 0, l: 100, a: 100 }, 'aparecer']);
     assert.deepEqual(area.acoes, [{ ...trilha, atraso: 0, repetir: true, ate: 5 }]);
     assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [{ ...trilha, ate: 1 }] }))).dados.area.acoes[0].ate, 3, 'não termina antes de começar');
+    assert.equal((await dono.chamar('POST', '/api/admin/areas', { ...base({ acoes: [{ ...trilha, ate: -1 }] }), pagina: -1 })).dados.area.acoes[0].ate, -1, 'só na capa');
     assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [trilha, { tipo: 'vibrar' }] }))).status, 400);
     assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [{ tipo: 'sorteio', opcoes: [{ acoes: [trilha] }, { acoes: [] }] }] }))).status, 400);
 });

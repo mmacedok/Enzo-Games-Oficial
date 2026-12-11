@@ -57,7 +57,7 @@ function endereco(v, onde) {
 const ACOES = {
     som: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.8), repetir: a.repetir === true, esperar: a.esperar === true, aoRepetir: umDe(a.aoRepetir, ['parar', 'reiniciar', 'sobrepor']) }),
     musica: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.5), repetir: a.repetir !== false }),
-    trilha: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.7), repetir: a.repetir !== false, ate: Math.round(numero(a.ate, 0, 500, 0)) }),
+    trilha: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.7), repetir: a.repetir !== false, ate: Math.round(numero(a.ate, -1, 500, -1)) }),
     'parar-som': () => ({}),
     imagem: (a, o) => ({
         arquivo: arquivo(a.arquivo, 'imagem', o), modo: umDe(a.modo, ['janela', 'na-area', 'tela-cheia']),
@@ -169,11 +169,15 @@ const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, ''
 
 // Freio da senha: 20 erros por área e endereço a cada 10 minutos (em memória, por processo).
 const erros = new Map();
-function frear(chave, agora) {
+function barrarExcesso(chave, agora) {
+    const t = erros.get(chave);
+    if (t && agora - t.desde <= 600000 && t.n >= 20) throw new HttpError(429, 'muitas tentativas: espere uns minutos');
+}
+function contarErro(chave, agora) {
     if (erros.size > 5000) erros.clear();
     const t = erros.get(chave);
     if (!t || agora - t.desde > 600000) erros.set(chave, { desde: agora, n: 1 });
-    else if (++t.n > 20) throw new HttpError(429, 'muitas tentativas: espere uns minutos');
+    else t.n++;
 }
 
 const INSERIR = 'INSERT INTO areas (id, comic_id, chapter_id, pagina, caixa, nome, opcoes, acoes, ativo, inicia, termina, atualizado_em, criado_em, criado_por)';
@@ -210,8 +214,10 @@ const rotas = [
             if (!area || !valeAgora(area, ctx) || !(await capituloAberto(ctx, area.comicId, area.chapterId))) throw new HttpError(404, 'área não encontrada');
             const senha = Number.isInteger(passo) ? area.acoes[passo] : null;
             if (senha?.tipo !== 'senha') throw new HttpError(400, 'passo inválido');
+            const quem = `${id}|${ctx.request.headers.get('cf-connecting-ip') || ctx.usuario?.id || ''}`;
+            barrarExcesso(quem, ctx.agora());   // antes de comparar: depois do limite, nem a resposta certa passa
             if (semAcento(resposta) !== semAcento(senha.resposta)) {
-                frear(`${id}|${ctx.request.headers.get('cf-connecting-ip') || ctx.usuario?.id || ''}`, ctx.agora());
+                contarErro(quem, ctx.agora());
                 return { certo: false, acoes: [] };
             }
             return { certo: true, acoes: ateASenha(area.acoes.slice(passo + 1), passo + 1) };

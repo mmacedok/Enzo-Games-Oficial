@@ -46,6 +46,10 @@ test('autor: mexe só nos capítulos dele', async (t) => {
     await creditar('1', [{ id: ana.id }]);
     const a = (caminho, corpo) => ana.chamar(corpo === undefined ? 'GET' : 'POST', caminho, corpo).then((r) => r.status);
 
+    await dono.chamar('POST', `/api/admin/users/${dono.id}/autor`, { autor: true });
+    await creditar('2', [{ id: dono.id }]);
+    const lista = (await ana.chamar('GET', '/api/admin/autores')).dados;
+    assert.deepEqual([lista.creditos.map((c) => c.c), lista.pessoas], [['degustador/1'], []], 'só os créditos dela');
     assert.equal(await a('/api/admin/areas', area('degustador', '1')), 200);
     assert.equal(await a('/api/admin/areas', area('degustador', '2')), 403);
     const doDono = (await dono.chamar('POST', '/api/admin/areas', area('degustador', '2'))).dados.area;
@@ -87,6 +91,8 @@ test('autor: publica gibi novo (e já sai creditado); não entra no gibi dos out
     assert.deepEqual(r.map((x) => x.id), [ana.id]);
     assert.equal(await publicar({ gibi: 'Gata Nova', capitulo: 2 }), 200, 'capítulo novo do próprio gibi');
     assert.equal(await publicar({ gibi: 'degustador', capitulo: 3 }), 403, 'gibi dos outros');
+    assert.equal(await publicar({ gibi: 'nao-existe', titulo: 'Degustador da Noite', capitulo: 1, substituir: true }), 403, 'nem dando o nome de um gibi que já existe');
+    assert.equal(await publicar({ gibi: 'capitulo-7', titulo: 'Capítulo 7', capitulo: 1 }), 400, 'nem o nome de um capítulo da série');
     assert.equal(await publicar({ tipo: 'serie', capitulo: 99 }), 403, 'série principal');
     await creditar('1', [{ id: ana.id }]);
     assert.equal(await publicar({ gibi: 'degustador', capitulo: 3 }), 200, 'já é autora do gibi');

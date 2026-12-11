@@ -249,7 +249,7 @@
                     return el('article', 'carta', [
                         el('div', 'carta-topo', [el('span', 'pessoa', [avatar(c.autor), el('b', '', c.autor.name)]), el('span', 'suave', [onde, ` · ${dataHora(c.em)}`])]),
                         textoDe(c),
-                        el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', estado.admin ? botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)) : '', botao('Apagar', () => apagar(c), 'btn perigo')]),
+                        !estado.admin && c.autorAdmin ? el('p', 'suave', 'Carta de administrador: só outro administrador mexe.') : el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', estado.admin ? botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)) : '', botao('Apagar', () => apagar(c), 'btn perigo')]),
                     ]);
                 }) : [el('p', 'vazio', e.q ? 'Nenhuma carta com isso.' : 'Nenhuma carta ainda.')]),
                 el('div', 'rodape-tab', [el('span', ''), el('span', '', [e.pagina > 1 ? botao('‹ Mais novas', () => { e.pagina--; carregar(); }) : '', d.maisPaginas ? botao('Mais antigas ›', () => { e.pagina++; carregar(); }) : ''])]));

@@ -167,20 +167,23 @@ async function prepararItem(backend, manifesto, item) {
         manifesto.dados.comics[chave] = novo;
     } else {
         const comics = manifesto.dados.comics;
-        let chave = Object.keys(comics).find((k) => k === item.gibi || comics[k].id === item.gibi || slug(k) === slug(item.gibi) || slug(comics[k].title || '') === slug(item.gibi));
+        const acharGibi = (nome) => nome && Object.keys(comics).find((k) => k === nome || comics[k].id === nome || slug(k) === slug(nome) || slug(comics[k].title || '') === slug(nome));
+        let chave = acharGibi(item.gibi) || acharGibi(item.titulo);
         let nomePasta = await pastaDoSpin(backend, chave || item.gibi);
         if (!chave) {
-            gibiNovo = true;
+            gibiNovo = !nomePasta;   // pasta que já existe nunca conta como gibi novo (conferirAutor)
             // gibi novo: entra no fim da fila dos spin-offs
             if (!item.titulo && !item.gibi) throw new HttpError(400, 'informe o nome do gibi novo');
             const titulo = (item.titulo || item.gibi).trim();
             chave = slug(titulo);
-            if (!chave) throw new HttpError(400, 'nome de gibi inválido');
+            if (!chave || comics[chave]) throw new HttpError(400, 'nome de gibi inválido');
             const ordens = Object.values(comics).filter((c) => c.featured === false).map((c) => c.order || 0);
             comics[chave] = { id: chave, title: titulo, description: (item.descricao || titulo).trim(), order: Math.max(100, ...ordens) + 10, featured: false, chapters: {} };
         }
         nomePasta ||= (item.titulo || item.gibi).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]+/g, '').trim();
         if (!nomePasta || /^\.+$/.test(nomePasta)) throw new HttpError(400, 'nome de gibi inválido');
+        if (/^capitulo-\d+$/.test(chave)) throw new HttpError(400, 'esse nome é da série principal');
+        if (gibiNovo && await pastaDoSpin(backend, nomePasta)) throw new HttpError(409, 'já existe um gibi com esse nome: escolha outro ou use o que já existe');
         pasta = `assets/Spin Offs/${nomePasta}/${nomeCapitulo(n)}`;
         const gibi = comics[chave];
         comicId = gibi.id || chave;

@@ -268,7 +268,7 @@
         const ja = janelas.get(id);
         if (ja) {
             focar(ja);
-            if (ctx) { ja.ctx = ctx; ja.rodar(); }
+            if (ctx) ja.rodar(ctx);
             return;
         }
         const area = $('janelas');
@@ -317,7 +317,9 @@
             visivel: () => no.isConnected && !no.classList.contains('mini') && !document.hidden,
             focada: () => no.classList.contains('foco'),
         };
-        j.rodar = () => {
+        j.rodar = async (novo = j.ctx) => {
+            if (await j.sair?.() === false || !no.isConnected) return;   // o programa ainda tem o que salvar
+            j.ctx = novo;
             j.limpar.splice(0).forEach((f) => f());
             j.sair = null;
             j.jan.titulo(''); status.replaceChildren();

@@ -6,7 +6,7 @@
 > item (ex.: `> Henrique: deixa para depois`); o Claude segue isso na próxima atualização.
 > Testes que faltam rodar ficam em [`TESTES-PENDENTES.md`](TESTES-PENDENTES.md) (não repetidos aqui).
 >
-> Última atualização: **2026-12-10**.
+> Última atualização: **2026-12-11**.
 
 **Legenda:**
 - **Quem:**
@@ -20,10 +20,9 @@
 
 ## 🔴 Agora (prioridade alta)
 
-- [ ] **Painel dos anos 90 pronto no branch `painel-90`, fora do ar.** 🧑 dizer quando publicar (merge no `main` + push). Depois de
-  publicar: 🧑 dar a função Autor a quem desenha (Contas → perfil → "Tornar autor") e o crédito de cada capítulo já publicado (Gibis →
-  capítulo → Autores); sem isso o fim do capítulo sai sem autor. 🧑 decidir se o moderador também pode banir (hoje só administrador).
-
+- [ ] **Autores no site no ar** (painel publicado em 2026-12-11). 🧑 em Contas → perfil → "Tornar autor", no Henrique e no Rafa; depois em
+  Gibis → "Dar crédito em vários gibis de uma vez": série principal, Torado, Superkid, Hatsune Neves e Felipe Robozão = Henrique; o resto
+  ("Marcar os sem autor") = Rafa. Sem isso o fim do capítulo sai sem autor. 🧑 decidir se o moderador também pode banir (hoje só administrador).
 
 - [ ] **Cartas complementares (Resenha) — motor pronto, faltam as cartas** (branch `tcg-anexos`, REGRAS_VERSAO 12,
   ver `docs/BATALHA-CHANGELOG.md`). Falta: 🧑 decidir quantas cabem atrás de um lutador (hoje 1) e se o visual
@@ -94,7 +93,8 @@
 ---
 
 ## ✅ Feito recentemente
-- 2026-12-10: **Enzo OS de escritório dos anos 90** (branch `painel-90`): áreas interativas em qualquer página (som, música, imagem, vídeo, link, senha, escolha, efeitos...), biblioteca Sons e imagens, Monitor do site inteiro (com ou sem login), Cartas e Placares; funções Administrador, Moderador e Autor com selo público e quadro "Quem fez este capítulo". Contrato em `docs/PAINEL-90.md`.
+- 2026-12-11: **Painel dos anos 90 publicado**, com trilha sonora por página (efeito Doppler), teste das áreas no leitor de verdade, envio de arquivo direto na área e crédito em vários gibis de uma vez. Na revisão, 12 defeitos corrigidos (entre eles: autor podia gravar em gibi alheio pelo nome).
+- 2026-12-10: **Enzo OS de escritório dos anos 90**: áreas interativas em qualquer página (som, música, imagem, vídeo, link, senha, escolha, efeitos...), biblioteca Sons e imagens, Monitor do site inteiro (com ou sem login), Cartas e Placares; funções Administrador, Moderador e Autor com selo público e quadro "Quem fez este capítulo". Contrato em `docs/PAINEL-90.md`.
 - 2026-12-07: Placar do Estilingue Torado salvo na conta, com ranking no jogo, no "Placar global" do site e na ficha do leitor. Placar jogado sem login fica só no aparelho (não entra no ranking).
 - 2026-12-07: Estilingue Torado (10 fases) publicado em `/estilingue/`, com cartão em "Jogos do Enzo Games". Mapa de fases estilo Mario (arte pintada) publicado. Falta: testar num celular de verdade e jogar as 10 fases.
 - 2026-11-13: Caça-bugs com 4 agentes Gemini: 28 bugs corrigidos (Batalha, Caçada, Surfer, API, leitor, admin) e 22 testes novos; detalhes em `docs/caca-bugs/`.

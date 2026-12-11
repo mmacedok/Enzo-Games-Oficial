@@ -116,7 +116,7 @@
         const nomeCap = (l) => nomeCapitulo(base, l.comicId, l.chapterId);
         const soMeus = !estado.admin && !estado.mod;   // autor: só os capítulos dele, sem o resto do site
         let aba = ctx?.capitulo || soMeus ? 'gibis' : ctx?.aba || 'resumo', capitulo = ctx?.capitulo || null, painel = null, pedido = 0, relogio = 0, planilha = null;
-        jan.aoFechar(() => clearInterval(relogio));
+        jan.aoFechar(() => { pedido++; clearInterval(relogio); });
 
         const ler = (rota, extra = {}) => api(`/api/admin/monitor/${rota}?${new URLSearchParams({ dias: opcoes.dias, ...(opcoes.semEquipe ? { semEquipe: 1 } : {}), ...extra })}`);
         const csv = (nome, colunas, linhas) => { planilha = () => window.OsProgramas.baixarCsv(nome, colunas, linhas); bCsv.disabled = !linhas.length; };
@@ -257,8 +257,9 @@
                     } else if (!lista.children.length) lista.append(el('li', 'vazio', 'Ninguém fez nada ainda. Deixe aberto: aparece aqui na hora.'));
                 } catch (x) { jan.status(`Sem conexão: ${x.message}`); } finally { ocupado = false; }
             };
+            const meu = pedido;
             await novos();
-            relogio = setInterval(novos, 5000);
+            if (meu === pedido) relogio = setInterval(novos, 5000);   // trocou de aba ou fechou enquanto carregava
             return [lista];
         }
 

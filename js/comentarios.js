@@ -175,7 +175,7 @@
             const remover = () => { li.remove(); contar(-1); };
             const apagar = async () => { await pedir(`/api/comments/${c.id}/delete`, {}); remover(); };
 
-            if (admin) {
+            if (admin && (podeBanir || c.isMe || !c.autorAdmin)) {   // carta de administrador: o moderador não mexe
                 // Faixa do admin, em cima da carta.
                 const faixa = el('div', 'carta-admin');
                 faixa.setAttribute('aria-label', 'Moderação');

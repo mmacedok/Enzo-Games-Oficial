@@ -109,9 +109,10 @@
     function sumir(audio) {
         if (!audio) return;
         audio.desistiu = true;
-        const passo = audio.volume / 12;
+        const cheio = audio.volume;
+        let restam = 12;   // conta os passos: no iPhone o volume não muda, mas o som para do mesmo jeito
         const t = setInterval(() => {
-            if (audio.volume <= passo) { clearInterval(t); audio.pause(); } else audio.volume -= passo;
+            if (--restam <= 0) { clearInterval(t); audio.pause(); } else audio.volume = (cheio * restam) / 12;
         }, 40);
     }
 
@@ -171,7 +172,10 @@
     /** Começa a tocar. Barrado pelo navegador: espera um toque (`presa`); arquivo que não abre: desiste até a página voltar. */
     function iniciar(t) {
         t.abrindo = true;
-        t.audio.play().then(() => { t.presa = false; }, (erro) => {
+        t.audio.play().then(() => {
+            t.presa = false;
+            if (t.longe > 0) { t.audio.pause(); t.audio.currentTime = 0; }   // só foi liberada: começa quando a página chegar
+        }, (erro) => {
             if (erro.name === 'NotAllowedError') t.presa = true;
             else if (erro.name !== 'AbortError') { t.acabou = true; t.presa = false; }
         }).finally(() => { t.abrindo = false; acordar(); });
@@ -240,13 +244,15 @@
         window.EnzoRastro?.registrar('area', { comicId: t.area.comicId, chapterId: t.area.chapterId, n: t.area.pagina, alvo: t.area.id });
     }
 
-    /** O navegador só deixa tocar depois de um toque; no iPhone cada <audio> precisa começar dentro dele. */
+    /** O navegador só deixa tocar depois de um toque; no Safari (todo iPhone) cada <audio> precisa começar dentro dele. */
+    const SAFARI = /Apple/.test(navigator.vendor);
     let liberadoEm = 0;
     function liberar(e) {
         if (!trilhas.length || (mesa.state === 'running' && !trilhas.some((t) => t.presa))) return;
-        liberadoEm = e.timeStamp;
+        if (mudo && !botaoSom?.contains(e.target)) return;
+        if (!mudo) liberadoEm = e.timeStamp;
         mesa.resume().then(acordar, () => {});
-        for (const t of trilhas) if (t.audio.paused && !t.abrindo) iniciar(t);
+        for (const t of trilhas) if (t.audio.paused && !t.abrindo && (SAFARI || t.presa || !(t.longe > 0))) iniciar(t);
     }
     for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, liberar, true);
     document.addEventListener('scroll', acordar, { capture: true, passive: true });
@@ -278,7 +284,7 @@
     function largarTrilhas() {
         cancelAnimationFrame(quadro);
         quadro = 0;
-        for (const t of trilhas) { t.audio.pause(); t.audio.removeAttribute('src'); t.ganho.disconnect(); }
+        for (const t of trilhas) { t.audio.pause(); t.audio.removeAttribute('src'); t.audio.load(); t.ganho.disconnect(); }
         trilhas = [];
         if (botaoSom) botaoSom.hidden = true;
     }

@@ -115,7 +115,7 @@
 
         // ---------------------------------------------------------- salvar (sozinho, pouco depois de cada mudança)
         const doServidor = (a) => ({ ...a, chave: a.chave ?? ++chaves, estado: 'salva' });
-        const limpa = ({ chave, estado, erro, relogio, ...a }) => a;
+        const limpa = ({ chave, estado, erro, relogio, salvando, removida, ...a }) => a;
         const daPagina = () => areas.filter((a) => a.pagina === pagina && !ehTrilha(a));
         const trilhasEm = (p) => areas.filter((a) => ehTrilha(a) && a.pagina <= p && p <= a.acoes[0].ate);
         const atual = () => areas.find((a) => a.chave === sel) || null;
@@ -133,22 +133,27 @@
             situacao();
         }
         async function salvar(a) {
+            const { comicId, chapterId } = cap;   // o de agora: a resposta pode chegar com outro capítulo aberto
             clearTimeout(a.relogio);
-            if (a.estado === 'salva' || a.estado === 'indo' || !areas.includes(a)) return;
+            while (a.salvando) await a.salvando;   // um envio por vez: dois ao mesmo tempo criariam a área em dobro
+            if (a.estado === 'salva' || a.removida) return;
             if (!a.acoes.length) { a.estado = 'erro'; a.erro = 'escolha o que acontece'; marcarCaixas(); situacao(); return; }
+            a.salvando = mandar(a, comicId, chapterId);
+            await a.salvando;
+            if (areas.includes(a)) { marcarCaixas(); desenharMiniaturas(); situacao(); }
+        }
+        async function mandar(a, comicId, chapterId) {
             a.estado = 'indo';
             const velho = a.id;
             try {
-                const r = await api('/api/admin/areas', { ...limpa(a), comicId: cap.comicId, chapterId: cap.chapterId });
+                const r = await api('/api/admin/areas', { ...limpa(a), comicId, chapterId });
                 a.id = r.area.id;
-                if (!areas.includes(a)) { await api(`/api/admin/areas/${a.id}/apagar`, {}).catch(() => {}); return; }   // apagada enquanto salvava
+                if (a.removida) await api(`/api/admin/areas/${a.id}/apagar`, {}).catch(() => {});   // apagada enquanto salvava
                 if (a.estado === 'indo') { a.estado = 'salva'; a.erro = ''; }
             } catch (x) {
-                if (x.status === 404 && velho) { delete a.id; a.estado = 'mudou'; await salvar(a); return; }   // apagada em outro lugar: cria de novo
+                if (x.status === 404 && velho && !a.removida) { delete a.id; await mandar(a, comicId, chapterId); return; }   // apagada em outro lugar: cria de novo
                 if (a.estado === 'indo') { a.estado = 'erro'; a.erro = x.message; }
-            }
-            marcarCaixas(); desenharMiniaturas(); situacao();
-            if (a.estado === 'mudou') mudou(a);
+            } finally { a.salvando = null; }
         }
         async function descarregar() { await Promise.all(areas.filter((a) => a.estado !== 'salva').map(salvar)); }
         async function podeSair() {
@@ -157,6 +162,7 @@
             return !ruins.length || Boolean(await confirmar(`${ruins.length === 1 ? 'Uma área não foi salva' : `${ruins.length} áreas não foram salvas`}: ${ruins[0].erro || 'sem conexão'}.\nSair mesmo assim?`, 'Sair sem salvar', 'Falta salvar'));
         }
         jan.antesDeFechar(podeSair);
+        jan.aoFechar(() => areas.forEach((a) => clearTimeout(a.relogio)));
 
         // ---------------------------------------------------------- desfazer
         /** Roda `fn` (que muda `areas`) e guarda o antes e o depois das áreas `quais` (chaves). */
@@ -189,9 +195,10 @@
         }
         function tirar(a) {
             clearTimeout(a.relogio);
+            a.removida = true;
             areas = areas.filter((x) => x !== a);
             if (sel === a.chave) sel = null;
-            if (a.id && a.estado !== 'indo') api(`/api/admin/areas/${a.id}/apagar`, {}).catch((x) => { if (x.status !== 404) U().alertar(x.message); });
+            if (a.id && !a.salvando) api(`/api/admin/areas/${a.id}/apagar`, {}).catch((x) => { if (x.status !== 404) U().alertar(x.message); });
         }
         function criar(caixa, resto = {}) {
             const a = { ...PADRAO, acoes: [], ...clonar(resto), pagina, caixa, chave: ++chaves };
@@ -597,6 +604,7 @@
             const i = itens.find((x) => `${x.comicId}/${x.chapterId}` === id);
             if (!i) { corpo.replaceChildren(el('p', 'vazio', meus ? 'Você ainda não é autor de nenhum capítulo. Publique um, ou peça a um administrador para te creditar.' : 'Nenhum capítulo no site ainda.')); return; }
             const r = await api(`/api/admin/areas?${new URLSearchParams({ comic: i.comicId, capitulo: i.chapterId })}`);
+            areas.forEach((a) => clearTimeout(a.relogio));
             areas = r.areas.map(doServidor);
             passado.length = 0; futuro.length = 0;
             const locais = ctx?.arquivos && ctx.comicId === i.comicId && ctx.chapterId === i.chapterId ? ctx.arquivos : null;
