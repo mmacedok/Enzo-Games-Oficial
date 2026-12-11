@@ -158,7 +158,7 @@
     // pela distância que cresce (um atraso variável), com o tom do efeito Doppler. Web Audio porque o iPhone não deixa
     // a página mudar o volume de um <audio>.
     const DISTANCIA = 0.07;       // segundos de atraso com a página quase fora da tela: quanto maior, mais o tom muda
-    let trilhas = [];             // { area, acao, primeira, ultima, audio, atraso, filtro, ganho, perto, parou, calada, acabou }
+    let trilhas = [];             // { area, acao, primeira, ultima, audio, atraso, filtro, ganho, perto, parou, calada, acabou, presa }
     let mesa = null;              // AudioContext
     let quadro = 0;
     let botaoSom = null;
@@ -168,6 +168,14 @@
     const limitar = (v) => Math.min(1, Math.max(0, v));
     const outraMusica = () => Boolean((fundo && !fundo.paused) || (window.EnzoMusicas && !window.EnzoMusicas.audio.paused)
         || document.querySelector('#areas-camada :is(video, iframe)'));
+    /** Começa a tocar. Barrado pelo navegador: espera um toque (`presa`); arquivo que não abre: desiste até a página voltar. */
+    function iniciar(t) {
+        t.abrindo = true;
+        t.audio.play().then(() => { t.presa = false; }, (erro) => {
+            if (erro.name === 'NotAllowedError') t.presa = true;
+            else if (erro.name !== 'AbortError') { t.acabou = true; t.presa = false; }
+        }).finally(() => { t.abrindo = false; acordar(); });
+    }
     const acordar = () => { if (trilhas.length) quadro ||= requestAnimationFrame(ouvir); };
 
     function criarTrilha(area, paginas) {
@@ -205,11 +213,8 @@
             if (!perto) t.calada = t.acabou = false;
             else if (t.calada || t.acabou) { /* espera a página sair e voltar */ } else maior = Math.max(maior, perto);
             if (t.longe < tela.height * 2 && audio.preload === 'none') audio.preload = 'auto';
-            const toca = perto > 0 && !calar && !t.calada && !t.acabou && mesa.state === 'running';
-            if (toca && audio.paused && !t.abrindo) {
-                t.abrindo = true;
-                audio.play().catch(() => {}).finally(() => { t.abrindo = false; });
-            }
+            const toca = perto > 0 && !calar && !t.calada && !t.acabou && !t.presa && mesa.state === 'running';
+            if (toca && audio.paused && !t.abrindo) iniciar(t);
             const alvo = toca ? perto : 0;
             if (Math.abs(alvo - t.perto) > 0.003 || (alvo === 0) !== (t.perto === 0)) {
                 const agora = mesa.currentTime;
@@ -218,7 +223,7 @@
                 t.atraso.delayTime.setTargetAtTime(DISTANCIA * (1 - perto), agora, 0.2);
                 t.perto = alvo;
             }
-            if (toca) { t.parou = 0; contar(t); }
+            if (toca) { t.parou = 0; if (!audio.paused) contar(t); }
             else if (!audio.paused && !t.abrindo) {
                 t.parou ||= performance.now();
                 if (performance.now() - t.parou > 500) audio.pause();   // o volume já chegou a zero
@@ -238,10 +243,10 @@
     /** O navegador só deixa tocar depois de um toque; no iPhone cada <audio> precisa começar dentro dele. */
     let liberadoEm = 0;
     function liberar(e) {
-        if (!trilhas.length || mesa.state === 'running') return;
+        if (!trilhas.length || (mesa.state === 'running' && !trilhas.some((t) => t.presa))) return;
         liberadoEm = e.timeStamp;
         mesa.resume().then(acordar, () => {});
-        for (const t of trilhas) if (t.audio.paused && !t.abrindo) { t.abrindo = true; t.audio.play().catch(() => {}).finally(() => { t.abrindo = false; acordar(); }); }
+        for (const t of trilhas) if (t.audio.paused && !t.abrindo) iniciar(t);
     }
     for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, liberar, true);
     document.addEventListener('scroll', acordar, { capture: true, passive: true });
@@ -263,7 +268,7 @@
             });
             document.body.append(botaoSom);
         }
-        const estado = mudo ? 'mudo' : mesa.state === 'running' ? 'ligado' : 'espera';
+        const estado = mudo ? 'mudo' : mesa.state === 'running' && !trilhas.some((t) => t.presa) ? 'ligado' : 'espera';
         const texto = { mudo: 'Trilha desligada', espera: 'Toque para ouvir a trilha', ligado: palco.teste ? `Trilha: ${Math.round(perto * 100)}%` : 'Trilha ligada' }[estado];
         botaoSom.hidden = false;
         if (botaoSom.dataset.estado !== estado) botaoSom.dataset.estado = estado;
