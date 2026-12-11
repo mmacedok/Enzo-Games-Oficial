@@ -1,7 +1,7 @@
 // ============================================================================
 // Funções da equipe. Quem está em ADMIN_EMAILS é o "dono" (sempre administrador, ninguém muda).
 //   Administrador (users.cargo = 'admin')      tudo; só o dono dá ou tira
-//   Moderador     (users.cargo = 'moderador')  cartas dos leitores (tarja e apagar), leitores, Monitor, lançamentos,
+//   Moderador     (users.cargo = 'moderador')  cartas dos leitores (tarja e apagar), banir leitores, Monitor, lançamentos,
 //                                              e lê capítulos escondidos (?previa=1)
 //   Autor         (users.autor)                publica capítulos e mexe só nos que têm o crédito dele: páginas, áreas
 //                                              interativas, lançamento e números (api/autores.js)
@@ -23,4 +23,8 @@ const selosDe = (config, usuario) => [
     ...(ehAutor(usuario) ? ['autor'] : []),
 ];
 
-module.exports = { CARGOS, ehDono, ehAdmin, ehModerador, ehAutor, cargoDe, selosDe };
+/** Administrador bane quem não é administrador; moderador, só quem não tem função nenhuma na equipe. Ninguém bane a si mesmo. */
+const podeBanir = (config, quem, alvo) => Boolean(quem) && quem.id !== alvo.id && !ehAdmin(config, alvo)
+    && (ehAdmin(config, quem) || (ehModerador(config, quem) && selosDe(config, alvo).length === 0));
+
+module.exports = { CARGOS, podeBanir, ehDono, ehAdmin, ehModerador, ehAutor, cargoDe, selosDe };

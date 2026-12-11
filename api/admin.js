@@ -37,10 +37,10 @@ function lerAdmins(valor) {
     return new Set(String(valor || '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
 }
 
-const { CARGOS, ehDono, ehAdmin, ehModerador, ehAutor, cargoDe } = require('./cargos.js');
+const { CARGOS, podeBanir, ehDono, ehAdmin, ehModerador, ehAutor, cargoDe } = require('./cargos.js');
 
 // Ações do admin_log que o moderador pode ver.
-const ACOES_DO_MODERADOR = ['publish', 'schedule', 'unpublish', 'upload', 'comment-rm', 'comment-censor'];
+const ACOES_DO_MODERADOR = ['publish', 'schedule', 'unpublish', 'upload', 'comment-rm', 'comment-censor', 'ban', 'unban'];
 
 async function exigirUsuario(ctx, id) {
     const [usuario] = await ctx.db.query('SELECT id, display_name, email, role, cargo, autor FROM users WHERE id = $1', [exigirUuid(id, 'conta não encontrada')]);
@@ -251,13 +251,14 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: new RegExp(`^/api/admin/users/${SEGMENTO}/role$`), admin: true,
+        metodo: 'POST', caminho: new RegExp(`^/api/admin/users/${SEGMENTO}/role$`), moderador: true,
         async executar(ctx) {
             const alvo = await exigirUsuario(ctx, ctx.params[0]);
             const { role } = await ctx.corpo();
             if (role !== 'player' && role !== 'banned') throw new HttpError(400, "role deve ser 'player' ou 'banned'");
             if (alvo.id === ctx.usuario.id) throw new HttpError(400, 'você não pode banir a própria conta');
             if (role === 'banned' && ehAdmin(ctx.config, alvo)) throw new HttpError(400, 'não dá para banir outro admin');
+            if (!podeBanir(ctx.config, ctx.usuario, alvo) && !ehAdmin(ctx.config, ctx.usuario)) throw new HttpError(403, 'só um administrador bane alguém da equipe');
             await ctx.db.query('UPDATE users SET role = $2 WHERE id = $1', [alvo.id, role]);
             if (role === 'banned') await ctx.db.query('DELETE FROM sessions WHERE user_id = $1', [alvo.id]);
             if (alvo.role !== role) await registrar(ctx, role === 'banned' ? 'ban' : 'unban', alvo.id);

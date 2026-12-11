@@ -93,7 +93,7 @@
         const base = `/api/comments?comic=${encodeURIComponent(comicId)}&chapter=${encodeURIComponent(chapterId)}`;
         let quantos = 0;
         let ultimo = null;   // cursor "<em>:<id>" da última carta carregada
-        let admin = false, podeBanir = false;   // admin = cuida das cartas (administrador ou moderador)
+        let admin = false;   // admin = cuida das cartas (administrador ou moderador)
 
         const contar = (delta = 0) => {
             quantos = Math.max(0, quantos + delta);
@@ -175,7 +175,7 @@
             const remover = () => { li.remove(); contar(-1); };
             const apagar = async () => { await pedir(`/api/comments/${c.id}/delete`, {}); remover(); };
 
-            if (admin && (podeBanir || c.isMe || !c.autorAdmin)) {   // carta de administrador: o moderador não mexe
+            if (c.podeMexer) {   // carta de administrador: o moderador não mexe
                 // Faixa do admin, em cima da carta.
                 const faixa = el('div', 'carta-admin');
                 faixa.setAttribute('aria-label', 'Moderação');
@@ -185,7 +185,7 @@
                 const bCensurar = botaoEl('carta-acao', '▇ Censurar');
                 bCensurar.addEventListener('click', () => censurar(c, li, () => texto, (novo) => { texto = novo; }));
                 faixa.append(bApagar, bCensurar);
-                if (podeBanir && !c.isMe && !c.autorAdmin) {
+                if (c.podeBanir) {
                     const bBanir = botaoEl('carta-acao carta-acao--banir', ' Banir');
                     bBanir.prepend(window.siteIcon?.('banir', '⛔') ?? '⛔');
                     comConfirmacao(bBanir, `Banir ${c.autor.name}?`, async () => {
@@ -261,7 +261,7 @@
             try {
                 const dados = await pedir(maisAntigas && ultimo ? `${base}&antes=${ultimo}` : base);
                 if (id !== pedidoId) return;
-                ({ admin, podeBanir } = dados);
+                ({ admin } = dados);
                 if (!maisAntigas) { ultimo = null; lista.replaceChildren(); quantos = dados.total; contar(); }
                 for (const c of dados.comments) lista.appendChild(carta(c));
                 const ultima = dados.comments[dados.comments.length - 1];

@@ -144,7 +144,7 @@
             botao('Abrir perfil', () => window.EnzoOS.abrirPerfil(m.id))])) : [el('p', 'vazio', 'Ninguém na equipe ainda.')]),
         cartao('O que cada função pode', el('dl', 'funcoes', [
             el('dt', '', 'Administrador'), el('dd', '', 'Tudo: publicar, contas, banir, dar conquistas e funções. Só o dono cria ou tira administrador.'),
-            el('dt', '', 'Moderador'), el('dd', '', 'Cartas dos leitores (tarja e apagar), leitores, Monitor do site inteiro, publicar e agendar capítulos já enviados.'),
+            el('dt', '', 'Moderador'), el('dd', '', 'Cartas dos leitores (tarja e apagar), banir leitores (menos quem é da equipe), Monitor do site inteiro, publicar e agendar capítulos já enviados.'),
             el('dt', '', 'Autor'), el('dd', '', 'Publica gibis e mexe só nos capítulos em que tem crédito: páginas, áreas interativas, lançamento e números deles.'),
         ])),
         el('p', 'suave', 'Para dar ou tirar uma função, abra o perfil da pessoa no programa Contas. O selo aparece para todo mundo no site. O crédito de cada capítulo fica em Gibis.'));
@@ -239,6 +239,10 @@
             if (!await confirmar(`Apagar a carta de ${c.autor.name}?`, 'Apagar')) return;
             try { await api(`/api/comments/${c.id}/delete`, {}); carregar(); } catch (x) { alertar(x.message); }
         }
+        async function banir(c) {
+            if (!c.banido && !await confirmar(`Banir ${c.autor.name}? A conta sai do site agora e as cartas dela somem para os leitores.`, 'Banir')) return;
+            try { await api(`/api/admin/users/${c.autor.id}/role`, { role: c.banido ? 'player' : 'banned' }); carregar(); } catch (x) { alertar(x.message); }
+        }
         async function carregar() {
             carregando(lista);
             try {
@@ -247,9 +251,9 @@
                 lista.replaceChildren(...(d.cartas.length ? d.cartas.map((c) => {
                     const onde = Object.assign(el('a', '', nomeCapitulo(base, c.comicId, c.chapterId)), { href: `reader.html?${new URLSearchParams({ comic: c.comicId, chapter: c.chapterId, previa: 1 })}`, target: '_blank', rel: 'noopener' });
                     return el('article', 'carta', [
-                        el('div', 'carta-topo', [el('span', 'pessoa', [avatar(c.autor), el('b', '', c.autor.name)]), el('span', 'suave', [onde, ` · ${dataHora(c.em)}`])]),
+                        el('div', 'carta-topo', [el('span', 'pessoa', [avatar(c.autor), el('b', '', c.autor.name), c.banido ? el('span', 'selo-cargo ruim', 'banida') : '']), el('span', 'suave', [onde, ` · ${dataHora(c.em)}`])]),
                         textoDe(c),
-                        !estado.admin && c.autorAdmin ? el('p', 'suave', 'Carta de administrador: só outro administrador mexe.') : el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', estado.admin ? botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)) : '', botao('Apagar', () => apagar(c), 'btn perigo')]),
+                        !c.podeMexer ? el('p', 'suave', 'Carta de administrador: só outro administrador mexe.') : el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', estado.admin ? botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)) : '', c.podeBanir ? botao(c.banido ? 'Desbanir' : 'Banir', () => banir(c)) : '', botao('Apagar', () => apagar(c), 'btn perigo')]),
                     ]);
                 }) : [el('p', 'vazio', e.q ? 'Nenhuma carta com isso.' : 'Nenhuma carta ainda.')]),
                 el('div', 'rodape-tab', [el('span', ''), el('span', '', [e.pagina > 1 ? botao('‹ Mais novas', () => { e.pagina--; carregar(); }) : '', d.maisPaginas ? botao('Mais antigas ›', () => { e.pagina++; carregar(); }) : ''])]));

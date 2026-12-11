@@ -109,8 +109,15 @@ test('moderador: cuida das cartas, menos a de administrador; selos aparecem para
     assert.equal((await mod.chamar('POST', `/api/admin/comments/${doLeitor}/censor`, { trechos: [[0, 8]] })).status, 200);
     assert.equal((await mod.chamar('POST', `/api/admin/comments/${doDono}/censor`, { trechos: [[0, 5]] })).status, 403);
     assert.equal((await mod.chamar('POST', `/api/comments/${doDono}/delete`, {})).status, 403);
+    const banir = async (quem, alvo, role = 'banned') => (await quem.chamar('POST', `/api/admin/users/${alvo.id}/role`, { role })).status;
+    assert.equal(await banir(ana, leitor), 404, 'autor não bane');
+    assert.deepEqual([await banir(mod, ana), await banir(mod, dono), await banir(mod, mod)], [403, 400, 400], 'ninguém da equipe');
+    const naLista = async () => (await mod.chamar('GET', '/api/admin/cartas')).dados.cartas.map((c) => [c.autor.id, c.podeMexer, c.podeBanir, c.banido]);
+    assert.equal(await banir(mod, leitor), 200);
+    assert.deepEqual((await naLista()).sort(), [[leitor.id, true, true, true], [mod.id, true, false, false], [ana.id, true, false, false], [dono.id, false, false, false]].sort());
+    assert.equal(await banir(mod, leitor, 'player'), 200);
+    assert.ok((await mod.chamar('GET', '/api/admin/log')).dados.log.some((l) => l.acao === 'ban' || l.action === 'ban'));
     assert.equal((await mod.chamar('POST', `/api/comments/${doLeitor}/delete`, {})).status, 200);
-    assert.equal((await mod.chamar('POST', `/api/admin/users/${leitor.id}/role`, { role: 'banned' })).status, 404, 'banir é só do administrador');
     const selos = Object.fromEntries((await visitante.chamar('GET', '/api/comments?comic=degustador&chapter=1')).dados.comments.map((c) => [c.autor.id, c.autor.selos]));
     assert.deepEqual(selos, { [dono.id]: ['admin'], [ana.id]: ['autor'], [mod.id]: ['moderador'] });
     const leitores = Object.fromEntries((await visitante.chamar('GET', '/api/readers')).dados.readers.map((l) => [l.id, l.selos]));

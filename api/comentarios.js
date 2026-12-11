@@ -17,7 +17,7 @@ const path = require('node:path');
 const { HttpError } = require('./http.js');
 const { nomePublico } = require('./auth.js');
 const { ehAdmin, ehModerador, registrar } = require('./admin.js');
-const { selosDe } = require('./cargos.js');
+const { selosDe, podeBanir } = require('./cargos.js');
 const { UUID, ID, CONTROLE_TEXTO, LINK } = require('./validacao.js');
 
 const TEXTO_MAX = 500;
@@ -119,12 +119,17 @@ function comentario(ctx, l, admin) {
         isMe: eu,
         podeApagar: eu || admin,
     };
-    if (admin) Object.assign(c, { texto: l.texto, trechos, autorAdmin: ehAdmin(ctx.config, l) });
+    if (admin) {
+        Object.assign(c, {
+            texto: l.texto, trechos, podeMexer: !protegida(ctx, l), banido: l.role === 'banned',
+            podeBanir: podeBanir(ctx.config, ctx.usuario, { ...l, id: l.user_id }),
+        });
+    }
     return c;
 }
 
 // ------------------------------------------------------------ consultas
-const CAMPOS = `c.id, c.user_id, c.texto, c.censuras, c.created_at, u.display_name, u.avatar_url, u.email, u.cargo, u.autor`;
+const CAMPOS = `c.id, c.user_id, c.texto, c.censuras, c.created_at, u.display_name, u.avatar_url, u.email, u.cargo, u.autor, u.role`;
 
 /** Cuida das cartas: administrador ou moderador. */
 const ehCuidador = (ctx) => ehAdmin(ctx.config, ctx.usuario) || ehModerador(ctx.config, ctx.usuario);
@@ -141,8 +146,9 @@ async function buscar(ctx, id) {
 }
 
 /** O moderador não mexe na carta de um administrador. */
+const protegida = (ctx, l) => l.user_id !== ctx.usuario.id && ehAdmin(ctx.config, l) && !ehAdmin(ctx.config, ctx.usuario);
 function protegerAdmin(ctx, l) {
-    if (l.user_id !== ctx.usuario.id && ehAdmin(ctx.config, l) && !ehAdmin(ctx.config, ctx.usuario)) throw new HttpError(403, 'só um administrador mexe na carta de outro administrador');
+    if (protegida(ctx, l)) throw new HttpError(403, 'só um administrador mexe na carta de outro administrador');
 }
 
 const rotas = [
@@ -180,7 +186,7 @@ const rotas = [
                 comments: linhas.slice(0, POR_PAGINA).map((l) => comentario(ctx, l, admin)),
                 total,
                 maisAntigos: linhas.length > POR_PAGINA,
-                admin, podeBanir: ehAdmin(ctx.config, ctx.usuario),
+                admin,
             };
         },
     },

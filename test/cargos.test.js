@@ -48,7 +48,7 @@ test('cargos: o dono dá moderador; o moderador só vê lançamentos e mexe nele
     assert.equal((await ana.chamar('POST', '/api/admin/lancamentos', lanc)).status, 200, 'moderador publica');
     await dono.chamar('POST', `/api/admin/users/${leitor.id}/role`, { role: 'banned' });
     const log = (await ana.chamar('GET', '/api/admin/log')).dados.log;
-    assert.deepEqual([...new Set(log.map((l) => l.acao))], ['publish'], 'o moderador não vê ban/cargo');
+    assert.deepEqual([...new Set(log.map((l) => l.acao))].sort(), ['ban', 'publish'], 'o moderador não vê cargo');
     assert.ok((await dono.chamar('GET', '/api/admin/log')).dados.log.some((l) => l.acao === 'ban'));
 
     for (const [m, c, corpo] of [

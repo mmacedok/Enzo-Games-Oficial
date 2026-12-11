@@ -101,7 +101,7 @@ Todo mundo é contado, com ou sem login. Visitante = id aleatório do aparelho. 
 | Função | Onde fica | O que abre |
 |---|---|---|
 | Administrador | `users.cargo = 'admin'` (o dono vem de `ADMIN_EMAILS`) | tudo; só o dono cria ou tira administrador |
-| Moderador | `users.cargo = 'moderador'` | cartas (tarja e apagar, menos as de administrador), leitores, Monitor do site, lançamentos, histórico disso |
+| Moderador | `users.cargo = 'moderador'` | cartas (tarja e apagar, menos as de administrador), banir e desbanir leitores (nunca alguém da equipe), leitores, Monitor do site, lançamentos, histórico disso |
 | Autor | `users.autor` (junto com qualquer cargo) | publicar; páginas, áreas, lançamento e números **só dos capítulos em que tem crédito** |
 
 - Rotas: `admin`, `moderador` e `autor` na definição da rota (api/handler.js). Quem confere o capítulo é
