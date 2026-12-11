@@ -1413,7 +1413,7 @@ body.game-dialog-open { overflow: hidden; }
 /* ============================ Conta: medalhão, balão de fala e Ficha do Leitor
    js/auth-widget.js. Nada de "menu": o botão é um medalhão de personagem, entrar
    é um balão de fala e a conta abre como uma página de gibi com quadros. */
-.site-header { position: relative; }
+.site-header { position: relative; overflow-x: clip; }   /* o logo de macarrão é mais largo que a tela do celular */
 .conta { position: absolute; top: 18px; right: 20px; z-index: 30; }
 .conta[hidden] { display: none; }
 
