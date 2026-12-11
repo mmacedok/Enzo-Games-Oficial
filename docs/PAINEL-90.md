@@ -85,3 +85,21 @@ Todo mundo é contado, com ou sem login. Visitante = id aleatório do aparelho. 
 - `js/rastro.js` (todas as páginas públicas): `window.EnzoRastro.registrar(tipo, { comicId, chapterId, n, alvo, valor })`.
 - `eventos` (bruto, 90 dias) e `eventos_dia` (contagem por dia, para sempre).
 - `GET /api/admin/monitor/resumo|gibis|capitulo|acoes|aovivo|erros` (equipe), com `?dias=1|7|30|90` e `semEquipe=1`; `aovivo?depois=<id>` traz só o que é novo.
+
+## 3. Funções, selos e autores
+
+| Função | Onde fica | O que abre |
+|---|---|---|
+| Administrador | `users.cargo = 'admin'` (o dono vem de `ADMIN_EMAILS`) | tudo; só o dono cria ou tira administrador |
+| Moderador | `users.cargo = 'moderador'` | cartas (tarja e apagar, menos as de administrador), leitores, Monitor do site, lançamentos, histórico disso |
+| Autor | `users.autor` (junto com qualquer cargo) | publicar; páginas, áreas, lançamento e números **só dos capítulos em que tem crédito** |
+
+- Rotas: `admin`, `moderador` e `autor` na definição da rota (api/handler.js). Quem confere o capítulo é
+  `exigirAutoria` / `soMeus` (api/autores.js). Toda rota nova com `autor: true` precisa de uma das duas.
+- Publicar (Autor): gibi novo; capítulo novo de gibi em que já tem crédito (a série principal conta como um
+  gibi); substituir só o que é dele. O crédito de quem publicou entra sozinho.
+- `POST /api/admin/users/:id/autor` `{ autor }` e `.../cargo` `{ cargo }` (administrador, no Perfil).
+- `GET /api/site/autores?comic=&capitulo=` público, `GET /api/admin/autores` e `POST /api/admin/autores`
+  `{ comic, capitulo, autores: [{ id, papel }] }` (administrador, em Gibis).
+- Selo público: a API manda `selos: ['admin' | 'moderador', 'autor']` em cartas, leitores, ficha, rankings e
+  placar da Batalha; o desenho é `window.siteSelos(selos, curto)` (js/site.js). O quadro do fim do capítulo é js/autores.js.

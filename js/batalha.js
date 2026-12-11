@@ -741,8 +741,10 @@
         const janela = el('dialog', 'bt-regras bt-placar');
         const corpo = el('div', 'bt-placar-corpo', 'Carregando...');
         const linha = (l, classe = '') => {
+            const nome = el('td', 'bt-placar-nome', l.nome), selos = window.siteSelos(l.selos, true);
+            if (selos) nome.append(selos);
             const tr = el('tr', `${l.eu ? 'bt-placar-eu ' : ''}${classe}`.trim());
-            tr.append(el('td', 'bt-placar-pos', `${l.posicao}º`), el('td', 'bt-placar-nome', l.nome),
+            tr.append(el('td', 'bt-placar-pos', `${l.posicao}º`), nome,
                 el('td', '', String(l.vitorias)), el('td', '', String(l.derrotas)), el('td', '', String(l.empates)));
             return tr;
         };

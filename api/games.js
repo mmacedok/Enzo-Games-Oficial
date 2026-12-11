@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const { HttpError } = require('./http.js');
 const { ESTILINGUE, jogoValido, validarPontuacao } = require('./anti-cheat.js');
 const { nomePublico } = require('./auth.js');
+const { selosDe } = require('./cargos.js');
 const { creditarPartida } = require('./baralho.js');
 
 const HORA = 60 * 60 * 1000;
@@ -23,21 +24,22 @@ function exigirJogo(gameId) {
 }
 
 /** Ranking: a melhor partida verificada de cada jogador; empate = quem chegou antes. */
-async function ranking(db, gameId, usuarioId = null) {
-    const linhas = await db.query(
+async function ranking(ctx, gameId) {
+    const usuarioId = ctx.usuario?.id ?? null;
+    const linhas = await ctx.db.query(
         `WITH melhor AS (
              SELECT DISTINCT ON (s.user_id) s.user_id, s.score, s.created_at
                FROM game_scores s JOIN users u ON u.id = s.user_id
               WHERE s.game_id = $1 AND s.verified AND u.role <> 'banned'
               ORDER BY s.user_id, s.score DESC, s.created_at ASC
          ), posicoes AS (
-             SELECT m.user_id, m.score, u.display_name,
+             SELECT m.user_id, m.score, u.display_name, u.email, u.cargo, u.autor,
                     ROW_NUMBER() OVER (ORDER BY m.score DESC, m.created_at ASC) AS posicao
                FROM melhor m JOIN users u ON u.id = m.user_id
          )
          SELECT * FROM posicoes WHERE posicao <= $2 OR user_id = $3 ORDER BY posicao`,
         [gameId, TOPO, usuarioId]);
-    const linha = (l) => ({ id: l.user_id, position: Number(l.posicao), name: nomePublico(l.display_name), score: Number(l.score), isMe: l.user_id === usuarioId });
+    const linha = (l) => ({ id: l.user_id, position: Number(l.posicao), name: nomePublico(l.display_name), selos: selosDe(ctx.config, l), score: Number(l.score), isMe: l.user_id === usuarioId });
     const eu = linhas.find((l) => l.user_id === usuarioId);
     return {
         gameId,
@@ -126,13 +128,13 @@ const rotas = [
             }
             const fase = gameId.startsWith(`${ESTILINGUE}-`);
             const total = fase ? await somarEstilingue(ctx, duracao) : undefined;
-            const { me } = await ranking(ctx.db, fase ? ESTILINGUE : gameId, ctx.usuario.id);
+            const { me } = await ranking(ctx, fase ? ESTILINGUE : gameId);
             return { accepted: true, score, best: Math.max(anterior, score), newRecord: score > anterior, position: me?.position ?? null, credits, total };
         },
     },
     {
         metodo: 'GET', caminho: /^\/api\/games\/leaderboard\/([a-z0-9-]{1,40})$/,
-        executar: (ctx) => ranking(ctx.db, exigirJogo(ctx.params[0]), ctx.usuario?.id ?? null),
+        executar: (ctx) => ranking(ctx, exigirJogo(ctx.params[0])),
     },
 ];
 

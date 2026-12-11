@@ -18,7 +18,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { HttpError } = require('./http.js');
-const { registrar } = require('./admin.js');
+const { registrar, ehAdmin, ehAutor } = require('./admin.js');
+const { capitulosDe, creditar } = require('./autores.js');
 
 const MAX_ARQUIVO = 15 * 1024 * 1024;
 const MAX_PAGINAS = 80;
@@ -150,15 +151,15 @@ async function pastaDoSpin(backend, alvo) {
     return pastas.map((p) => p.split('/').pop()).find((nome) => slug(nome) === slug(alvo)) || null;
 }
 
-/** Prepara os arquivos de UM capítulo e acerta o manifesto. Devolve { arquivos, resumo }. */
+/** Prepara os arquivos de UM capítulo e acerta o manifesto. Devolve { arquivos, resumo, comicId, chapterId, serie, gibiNovo, existia }. */
 async function prepararItem(backend, manifesto, item) {
     validarItem(item);
     const n = String(Number(item.capitulo));
     const hidden = item.escondido === true;
-    let pasta;
+    let pasta, comicId, gibiNovo = false;
     if (item.tipo === 'serie') {
         pasta = `assets/${nomeCapitulo(n)}`;
-        const chave = `capitulo-${n}`;
+        const chave = comicId = `capitulo-${n}`;
         const atual = manifesto.dados.comics[chave] || {};
         const novo = { ...atual };
         if (item.descricao) novo.description = item.descricao.trim();
@@ -169,6 +170,7 @@ async function prepararItem(backend, manifesto, item) {
         let chave = Object.keys(comics).find((k) => k === item.gibi || comics[k].id === item.gibi || slug(k) === slug(item.gibi) || slug(comics[k].title || '') === slug(item.gibi));
         let nomePasta = await pastaDoSpin(backend, chave || item.gibi);
         if (!chave) {
+            gibiNovo = true;
             // gibi novo: entra no fim da fila dos spin-offs
             if (!item.titulo && !item.gibi) throw new HttpError(400, 'informe o nome do gibi novo');
             const titulo = (item.titulo || item.gibi).trim();
@@ -181,6 +183,7 @@ async function prepararItem(backend, manifesto, item) {
         if (!nomePasta || /^\.+$/.test(nomePasta)) throw new HttpError(400, 'nome de gibi inválido');
         pasta = `assets/Spin Offs/${nomePasta}/${nomeCapitulo(n)}`;
         const gibi = comics[chave];
+        comicId = gibi.id || chave;
         gibi.chapters ??= {};
         const cap = { ...(gibi.chapters[n] || {}) };
         cap.title = (item.tituloCapitulo || cap.title || `Capítulo ${n}`).trim();
@@ -196,17 +199,43 @@ async function prepararItem(backend, manifesto, item) {
     item.paginas.forEach((p, i) => arquivos.push({ path: `${pasta}/Paginas/PAG${i + 1}.${p.ext}`, sha: p.sha }));
     const novos = new Set(arquivos.map((a) => a.path));
     for (const velho of existentes) if (!novos.has(velho)) arquivos.push({ path: velho, apagar: true });
-    return { arquivos, resumo: `${item.tipo === 'serie' ? 'Capítulo' : item.gibi + ' cap.'} ${n}: capa e ${item.paginas.length} páginas${hidden ? ' (escondido)' : ''}` };
+    const chapterId = item.tipo === 'serie' ? `${comicId}-unico` : n;
+    return { arquivos, comicId, chapterId, gibiNovo, existia: existentes.length > 0, serie: item.tipo === 'serie', resumo: `${item.tipo === 'serie' ? 'Capítulo' : item.gibi + ' cap.'} ${n}: capa e ${item.paginas.length} páginas${hidden ? ' (escondido)' : ''}` };
+}
+
+/**
+ * O que um Autor (sem ser admin) pode publicar: gibi novo dele; capítulo novo de um gibi em que já tem crédito (a série
+ * principal conta como um gibi só); e substituir só capítulo em que tem crédito.
+ */
+async function conferirAutor(ctx, feitos) {
+    if (ehAdmin(ctx.config, ctx.usuario)) return;
+    const meus = await capitulosDe(ctx);
+    const novos = new Set(feitos.filter((f) => f.gibiNovo).map((f) => f.comicId));
+    for (const f of feitos) {
+        if (novos.has(f.comicId) || meus.has(`${f.comicId}/${f.chapterId}`)) continue;
+        if (f.existia) throw new HttpError(403, 'você só substitui capítulos em que aparece como autor');
+        const doGibi = f.serie ? (c) => /^capitulo-\d+\//.test(c) : (c) => c.startsWith(`${f.comicId}/`);
+        if (![...meus].some(doGibi)) throw new HttpError(403, 'você ainda não é autor deste gibi: peça a um administrador para te creditar em um capítulo dele');
+    }
+}
+
+/** Capítulo ("gibi/capítulo") dono de uma imagem de assets/. */
+function capituloDaImagem(caminho, comics) {
+    const serie = caminho.match(/^assets\/Capitulo (\d+)\//i);
+    if (serie) return `capitulo-${Number(serie[1])}/capitulo-${Number(serie[1])}-unico`;
+    const [, pasta, n] = caminho.match(/^assets\/Spin Offs\/([^/]+)\/Capitulo (\d+)\//i);
+    const chave = slug(pasta);
+    return `${comics[chave]?.id || chave}/${Number(n)}`;
 }
 
 const rotas = [
     {
-        metodo: 'GET', caminho: '/api/admin/upload/estado', admin: true,
+        metodo: 'GET', caminho: '/api/admin/upload/estado', autor: true,
         async executar(ctx) { return { configurado: Boolean(ctx.upload), modo: ctx.upload?.modo || null }; },
     },
     {
         // Corpo = bytes da imagem (sem JSON). `bruto` pede ao handler uma checagem de origem própria (cabeçalho X-Enzo-Upload).
-        metodo: 'POST', caminho: '/api/admin/upload/arquivo', admin: true, bruto: true,
+        metodo: 'POST', caminho: '/api/admin/upload/arquivo', autor: true, bruto: true,
         async executar(ctx) {
             if (!ctx.upload) throw new HttpError(503, 'upload não configurado (falta GITHUB_TOKEN)');
             const buf = Buffer.from(await ctx.request.arrayBuffer());
@@ -218,7 +247,7 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: '/api/admin/upload/publicar', admin: true,
+        metodo: 'POST', caminho: '/api/admin/upload/publicar', autor: true,
         async executar(ctx) {
             if (!ctx.upload) throw new HttpError(503, 'upload não configurado (falta GITHUB_TOKEN)');
             const { lote } = await ctx.corpo();
@@ -228,6 +257,7 @@ const rotas = [
             const manifesto = abrirManifesto(bruto);
             const arquivos = [];
             const resumos = [];
+            const feitos = [];
             const vistos = new Set();
             for (const item of lote) {
                 const cap = /^\d{1,3}$/.test(String(item?.capitulo)) ? String(Number(item.capitulo)) : item?.capitulo;
@@ -237,22 +267,28 @@ const rotas = [
                 const r = await prepararItem(ctx.upload, manifesto, item);
                 arquivos.push(...r.arquivos);
                 resumos.push(r.resumo);
+                feitos.push(r);
             }
+            await conferirAutor(ctx, feitos);
             arquivos.push({ path: MANIFESTO, texto: manifesto.serializar() });
             const mensagem = `Upload pelo terminal: ${resumos.join('; ')}`;
             const feito = await ctx.upload.commit({ mensagem, arquivos });
             await registrar(ctx, 'upload', null, resumos.join('; '));
+            if (ehAutor(ctx.usuario)) await creditar(ctx, feitos.filter((f) => !f.existia));
             return { ok: true, commit: feito.commit, resumos, modo: ctx.upload.modo };
         },
     },
     {
         // Troca páginas ou capas que já existem (programa Gibis do Enzo OS). O caminho tem de ser de uma imagem de
         // capítulo (assets/Capitulo N/... ou assets/Spin Offs/<gibi>/Capitulo N/...) que exista de verdade na pasta.
-        metodo: 'POST', caminho: '/api/admin/gibis/trocar', admin: true,
+        metodo: 'POST', caminho: '/api/admin/gibis/trocar', autor: true,
         async executar(ctx) {
             if (!ctx.upload) throw new HttpError(503, 'upload não configurado (falta GITHUB_TOKEN)');
             const { trocas } = await ctx.corpo();
             if (!Array.isArray(trocas) || !trocas.length || trocas.length > 60) throw new HttpError(400, 'envie de 1 a 60 trocas por vez');
+            // O Autor só troca imagens dos capítulos dele.
+            const meus = ehAdmin(ctx.config, ctx.usuario) ? null : await capitulosDe(ctx);
+            const comics = meus ? JSON.parse(await ctx.upload.ler(MANIFESTO) || '{}').comics || {} : {};
             const arquivos = [];
             const vistos = new Set();
             const dirs = new Map();
@@ -261,6 +297,7 @@ const rotas = [
                 if (!/^[0-9a-f]{40}$/.test(String(t.sha)) || !EXTENSOES.includes(t.ext)) throw new HttpError(400, 'imagem nova inválida');
                 if (vistos.has(t.path)) throw new HttpError(400, 'a mesma imagem aparece duas vezes');
                 vistos.add(t.path);
+                if (meus && !meus.has(capituloDaImagem(t.path, comics))) throw new HttpError(403, 'você só troca páginas dos capítulos em que aparece como autor');
                 const dir = t.path.slice(0, t.path.lastIndexOf('/'));
                 if (!dirs.has(dir)) dirs.set(dir, await ctx.upload.listar(dir));
                 if (!dirs.get(dir).includes(t.path)) throw new HttpError(404, `a imagem não existe: ${t.path.split('/').slice(-3).join('/')}`);

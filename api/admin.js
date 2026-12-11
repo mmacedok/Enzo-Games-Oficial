@@ -37,13 +37,13 @@ function lerAdmins(valor) {
     return new Set(String(valor || '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
 }
 
-const { CARGOS, ehDono, ehAdmin, ehModerador, cargoDe } = require('./cargos.js');
+const { CARGOS, ehDono, ehAdmin, ehModerador, ehAutor, cargoDe } = require('./cargos.js');
 
 // Ações do admin_log que o moderador pode ver.
-const ACOES_DO_MODERADOR = ['publish', 'schedule', 'unpublish', 'upload'];
+const ACOES_DO_MODERADOR = ['publish', 'schedule', 'unpublish', 'upload', 'comment-rm', 'comment-censor'];
 
 async function exigirUsuario(ctx, id) {
-    const [usuario] = await ctx.db.query('SELECT id, display_name, email, role, cargo FROM users WHERE id = $1', [exigirUuid(id, 'conta não encontrada')]);
+    const [usuario] = await ctx.db.query('SELECT id, display_name, email, role, cargo, autor FROM users WHERE id = $1', [exigirUuid(id, 'conta não encontrada')]);
     if (!usuario) throw new HttpError(404, 'conta não encontrada');
     return usuario;
 }
@@ -54,7 +54,7 @@ async function registrar(ctx, acao, alvo, detalhe = null) {
         [crypto.randomUUID(), ctx.usuario.id, acao, alvo, detalhe === null ? null : String(detalhe).slice(0, 200), ctx.agora()]);
 }
 
-/** `so`: lista de ações permitidas (o moderador só vê as de lançamento); null = todas. */
+/** `so`: lista de ações permitidas (ver ACOES_DO_MODERADOR); null = todas. */
 async function ultimasAcoes(db, limite, so = null) {
     const linhas = await db.query(
         `SELECT l.acao, l.alvo, l.detalhe, l.created_at, a.display_name AS admin, u.display_name AS alvo_nome
@@ -92,9 +92,10 @@ const rotas = [
                 .filter((l) => l.aviso && (l.estado === 'no-ar' || (l.estado === 'agendado' && Number(l.publicar_em) <= agora)))
                 .map((l) => ({ c: `${l.comic_id}/${l.chapter_id}`, em: Number(l.estado === 'agendado' ? l.publicar_em : l.publicado_em) }))
                 .filter((a) => agora - a.em < 7 * 24 * 60 * 60 * 1000);
-            // Capítulos que ESTE leitor (logado) vê antes da hora, por acesso antecipado dado pelo admin.
+            // Capítulos que ESTE leitor (logado) vê antes da hora: acesso antecipado dado pelo admin ou crédito de autor.
             const meus = ctx.usuario
-                ? (await ctx.db.query('SELECT comic_id, chapter_id FROM lancamentos_acesso WHERE user_id = $1', [ctx.usuario.id])).map((l) => `${l.comic_id}/${l.chapter_id}`)
+                ? (await ctx.db.query(`SELECT comic_id, chapter_id FROM lancamentos_acesso WHERE user_id = $1
+                    UNION SELECT comic_id, chapter_id FROM capitulo_autores WHERE user_id = $1 AND $2::boolean`, [ctx.usuario.id, ehAutor(ctx.usuario)])).map((l) => `${l.comic_id}/${l.chapter_id}`)
                 : [];
             return { ids: linhas.map((l) => l.comic_id), capitulos, avisos, meus, agora };
         },
@@ -139,7 +140,7 @@ const rotas = [
             const busca = String(ctx.url.searchParams.get('q') || '').trim().slice(0, 80);
             const filtro = busca ? `%${busca.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
             const linhas = await ctx.db.query(
-                `SELECT u.id, u.display_name, u.nome_google, u.nome_editado, u.email, u.role, u.cargo, u.avatar_url, u.fala, u.censura_liberada, u.created_at, u.last_login_at,
+                `SELECT u.id, u.display_name, u.nome_google, u.nome_editado, u.email, u.role, u.cargo, u.autor, u.avatar_url, u.fala, u.censura_liberada, u.created_at, u.last_login_at,
                         COALESCE(a.conquistas, 0) AS conquistas, COALESCE(a.secretos, 0) AS secretos,
                         COALESCE(s.partidas, 0) AS partidas
                    FROM users u
@@ -158,7 +159,7 @@ const rotas = [
                     fala: l.fala || null, censuraLiberada: l.censura_liberada === true,
                     criadoEm: Number(l.created_at), ultimoLogin: Number(l.last_login_at),
                     conquistas: Number(l.conquistas), secretos: Number(l.secretos), partidas: Number(l.partidas),
-                    admin: ehAdmin(ctx.config, l), cargo: cargoDe(ctx.config, l),
+                    admin: ehAdmin(ctx.config, l), cargo: cargoDe(ctx.config, l), autor: ehAutor(l),
                 })),
                 pagina,
                 maisPaginas: linhas.length > POR_PAGINA,
@@ -197,7 +198,7 @@ const rotas = [
                 email: u.email, role: u.role, avatarUrl: u.avatar_url || null,
                 fala: u.fala || null, censuraLiberada: u.censura_liberada === true,
                 criadoEm: Number(u.created_at), ultimoLogin: Number(u.last_login_at),
-                admin: ehAdmin(ctx.config, u), cargo: cargoDe(ctx.config, u), sessoes: Number(sessoes),
+                admin: ehAdmin(ctx.config, u), cargo: cargoDe(ctx.config, u), autor: ehAutor(u), sessoes: Number(sessoes),
                 achievements: conquistas.map((c) => ({ id: c.achievement_id, em: Number(c.unlocked_at) })),
                 scores: partidas.map(partida),
                 baralho,
@@ -416,24 +417,24 @@ const novo = String(nome ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/
         },
     },
     {
-        // O moderador também lê, mas só o que é de lançamento (publicar, agendar, esconder, upload).
+        // O moderador também lê, mas só o que é do trabalho dele (lançamentos e cartas).
         metodo: 'GET', caminho: '/api/admin/log', moderador: true,
         executar: async (ctx) => ({ log: await ultimasAcoes(ctx.db, 100, ehAdmin(ctx.config, ctx.usuario) ? null : ACOES_DO_MODERADOR) }),
     },
     {
-        // Equipe: dono (ADMIN_EMAILS), admins e moderadores.
+        // Equipe: dono (ADMIN_EMAILS), administradores, moderadores e autores.
         metodo: 'GET', caminho: '/api/admin/equipe', admin: true,
         async executar(ctx) {
             const emails = [...ctx.config.admins];
             const linhas = await ctx.db.query(
-                `SELECT id, display_name, email, avatar_url, cargo, last_login_at FROM users
-                  WHERE cargo IS NOT NULL OR lower(email) = ANY(string_to_array($1, ','))
+                `SELECT id, display_name, email, avatar_url, cargo, autor, last_login_at FROM users
+                  WHERE cargo IS NOT NULL OR autor OR lower(email) = ANY(string_to_array($1, ','))
                   ORDER BY display_name, id`, [emails.join(',')]);
             return {
                 equipe: linhas.map((l) => ({
                     id: l.id, name: l.display_name, email: l.email, avatarUrl: l.avatar_url || null,
-                    cargo: cargoDe(ctx.config, l), ultimoLogin: Number(l.last_login_at),
-                })).filter((m) => m.cargo),
+                    cargo: cargoDe(ctx.config, l), autor: ehAutor(l), ultimoLogin: Number(l.last_login_at),
+                })).filter((m) => m.cargo || m.autor),
                 souDono: ehDono(ctx.config, ctx.usuario),
             };
         },
@@ -457,7 +458,22 @@ const novo = String(nome ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/
             return { cargo };
         },
     },
+    {
+        // Dá ou tira a função Autor (vale junto com qualquer cargo, inclusive para o dono e a própria conta).
+        metodo: 'POST', caminho: new RegExp(`^/api/admin/users/${SEGMENTO}/autor$`), admin: true,
+        async executar(ctx) {
+            const alvo = await exigirUsuario(ctx, ctx.params[0]);
+            const { autor } = await ctx.corpo();
+            if (typeof autor !== 'boolean') throw new HttpError(400, 'autor deve ser true ou false');
+            if (autor && alvo.role === 'banned') throw new HttpError(400, 'conta banida não pode ser autora');
+            if (ehAutor(alvo) !== autor) {
+                await ctx.db.query('UPDATE users SET autor = $2 WHERE id = $1', [alvo.id, autor]);
+                await registrar(ctx, autor ? 'autor-on' : 'autor-off', alvo.id);
+            }
+            return { autor };
+        },
+    },
 
 ];
 
-module.exports = { rotas, lerAdmins, ehAdmin, ehDono, ehModerador, cargoDe, exigirUsuario, registrar };
+module.exports = { rotas, lerAdmins, ehAdmin, ehDono, ehModerador, ehAutor, cargoDe, exigirUsuario, registrar };

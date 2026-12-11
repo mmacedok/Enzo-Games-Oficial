@@ -14,6 +14,7 @@
 // Leitura: equipe. Parâmetros: ?dias=1|7|30|90 e ?semEquipe=1 (tira as contas da equipe).
 // ============================================================================
 const { HttpError } = require('./http.js');
+const { soMeus } = require('./autores.js');
 const { ID, UUID, CONTROLE } = require('./validacao.js');
 
 const TIPOS = new Set(['pagina', 'tempo', 'capitulo', 'folha', 'fim', 'area', 'clique', 'jogo', 'musica', 'busca', 'compartilhar', 'saida', 'erro', 'outro']);
@@ -104,7 +105,7 @@ function periodo(ctx) {
 
 /** $1 = início, $2 = fim, $3 = e-mails dos donos, ou null para contar a equipe também. */
 const FILTRO = `e.created_at >= $1::bigint AND e.created_at < $2::bigint AND ($3::text IS NULL OR e.user_id IS NULL OR e.user_id NOT IN (
-    SELECT id FROM users WHERE cargo IS NOT NULL OR LOWER(email) = ANY(string_to_array($3::text, ','))))`;
+    SELECT id FROM users WHERE cargo IS NOT NULL OR autor OR LOWER(email) = ANY(string_to_array($3::text, ','))))`;
 
 const TOTAIS = `SELECT COUNT(DISTINCT e.visitante) AS visitantes, COUNT(DISTINCT e.sessao) AS sessoes, COUNT(DISTINCT e.user_id) AS contas,
         COUNT(*) FILTER (WHERE e.tipo = 'pagina') AS paginas, COUNT(*) FILTER (WHERE e.tipo = 'capitulo') AS capitulos,
@@ -182,8 +183,9 @@ const rotas = [
         },
     },
     {
-        metodo: 'GET', caminho: '/api/admin/monitor/gibis', moderador: true,
+        metodo: 'GET', caminho: '/api/admin/monitor/gibis', moderador: true, autor: true,
         async executar(ctx) {
+            const meus = await soMeus(ctx, { moderador: true });   // o Autor só vê os números dos capítulos dele
             const p = periodo(ctx);
             const [linhas, sempre, comLogin, areas, agora] = await Promise.all([
                 ctx.db.query(
@@ -207,14 +209,16 @@ const rotas = [
             for (const l of sempre) de(l).sempre = N(l.n);
             for (const l of comLogin) de(l).comLogin = N(l.n);   // contagem antiga (api/leituras.js), só de quem tem conta
             for (const l of areas) de(l).areas = N(l.n);
-            return { agora: ctx.agora(), dias: p.dias, online: agora, capitulos: [...caps.values()] };
+            return { agora: ctx.agora(), dias: p.dias, online: agora, capitulos: [...caps.values()].filter((c) => !meus || meus.has(`${c.comicId}/${c.chapterId}`)) };
         },
     },
     {
-        metodo: 'GET', caminho: '/api/admin/monitor/capitulo', moderador: true,
+        metodo: 'GET', caminho: '/api/admin/monitor/capitulo', moderador: true, autor: true,
         async executar(ctx) {
             const comic = ctx.url.searchParams.get('comic') || '', cap = ctx.url.searchParams.get('capitulo') || '';
             if (!ID.test(comic) || !ID.test(cap)) throw new HttpError(400, 'capítulo inválido');
+            const meus = await soMeus(ctx, { moderador: true });
+            if (meus && !meus.has(`${comic}/${cap}`)) throw new HttpError(403, 'você só vê os números dos seus capítulos');
             const p = periodo(ctx);
             const alvo = [p.inicio, p.fim, p.donos, comic, cap];
             const daqui = `${FILTRO} AND e.comic_id = $4 AND e.chapter_id = $5`;

@@ -16,7 +16,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { HttpError } = require('./http.js');
 const { nomePublico } = require('./auth.js');
-const { ehAdmin, registrar } = require('./admin.js');
+const { ehAdmin, ehModerador, registrar } = require('./admin.js');
+const { selosDe } = require('./cargos.js');
 const { UUID, ID, CONTROLE_TEXTO, LINK } = require('./validacao.js');
 
 const TEXTO_MAX = 500;
@@ -111,19 +112,22 @@ function comentario(ctx, l, admin) {
     const eu = ctx.usuario?.id === l.user_id;
     const c = {
         id: l.id,
-        autor: { id: l.user_id, name: nomePublico(l.display_name), avatarUrl: l.avatar_url || null },
+        autor: { id: l.user_id, name: nomePublico(l.display_name), avatarUrl: l.avatar_url || null, selos: selosDe(ctx.config, l) },
         pedacos: pedacos(l.texto, trechos),
         censurado: trechos.length > 0,
         em: Number(l.created_at),
         isMe: eu,
         podeApagar: eu || admin,
     };
-    if (admin) Object.assign(c, { texto: l.texto, trechos, autorAdmin: ehAdmin(ctx.config, { email: l.email }) });
+    if (admin) Object.assign(c, { texto: l.texto, trechos, autorAdmin: ehAdmin(ctx.config, l) });
     return c;
 }
 
 // ------------------------------------------------------------ consultas
-const CAMPOS = `c.id, c.user_id, c.texto, c.censuras, c.created_at, u.display_name, u.avatar_url, u.email`;
+const CAMPOS = `c.id, c.user_id, c.texto, c.censuras, c.created_at, u.display_name, u.avatar_url, u.email, u.cargo, u.autor`;
+
+/** Cuida das cartas: administrador ou moderador. */
+const ehCuidador = (ctx) => ehAdmin(ctx.config, ctx.usuario) || ehModerador(ctx.config, ctx.usuario);
 
 const FILTROS = `c.comic_id = $1 AND c.chapter_id = $2 AND c.apagado_em IS NULL AND u.role <> 'banned'`;
 
@@ -134,6 +138,11 @@ async function buscar(ctx, id) {
           WHERE c.id = $1 AND c.apagado_em IS NULL`, [id]);
     if (!l) throw new HttpError(404, 'comentário não encontrado');
     return l;
+}
+
+/** O moderador não mexe na carta de um administrador. */
+function protegerAdmin(ctx, l) {
+    if (l.user_id !== ctx.usuario.id && ehAdmin(ctx.config, l) && !ehAdmin(ctx.config, ctx.usuario)) throw new HttpError(403, 'só um administrador mexe na carta de outro administrador');
 }
 
 const rotas = [
@@ -147,7 +156,7 @@ const rotas = [
             const em = Number.parseInt(emTexto, 10);
             const antes = Number.isSafeInteger(em) ? em : null;
             const antesId = UUID.test(idTexto || '') ? idTexto : null;
-            const admin = ehAdmin(ctx.config, ctx.usuario);
+            const admin = ehCuidador(ctx);
             const linhas = await ctx.db.query(
                 `SELECT * FROM (
                      SELECT ${CAMPOS}, c.comic_id, c.chapter_id, COUNT(*) OVER () AS total
@@ -171,7 +180,7 @@ const rotas = [
                 comments: linhas.slice(0, POR_PAGINA).map((l) => comentario(ctx, l, admin)),
                 total,
                 maisAntigos: linhas.length > POR_PAGINA,
-                admin,
+                admin, podeBanir: ehAdmin(ctx.config, ctx.usuario),
             };
         },
     },
@@ -203,15 +212,16 @@ const rotas = [
                 throw new HttpError(429, `limite de ${POR_DIA} cartas por dia`);
             }
             const l = await buscar(ctx, id);
-            return { comment: comentario(ctx, l, ehAdmin(ctx.config, ctx.usuario)) };
+            return { comment: comentario(ctx, l, ehCuidador(ctx)) };
         },
     },
     {
         metodo: 'POST', caminho: /^\/api\/comments\/([^/]{1,64})\/delete$/, login: true,
         async executar(ctx) {
             const l = await buscar(ctx, ctx.params[0]);
-            const admin = ehAdmin(ctx.config, ctx.usuario);
+            const admin = ehCuidador(ctx);
             if (l.user_id !== ctx.usuario.id && !admin) throw new HttpError(403, 'só quem escreveu pode apagar');
+            protegerAdmin(ctx, l);
             await ctx.db.query('UPDATE comments SET apagado_em = $2, apagado_por = $3 WHERE id = $1',
                 [l.id, ctx.agora(), ctx.usuario.id]);
             if (l.user_id !== ctx.usuario.id) await registrar(ctx, 'comment-rm', l.user_id, `${l.comic_id}/${l.chapter_id}: ${l.texto}`);
@@ -219,7 +229,7 @@ const rotas = [
         },
     },
     {
-        metodo: 'GET', caminho: '/api/admin/cartas', admin: true,
+        metodo: 'GET', caminho: '/api/admin/cartas', moderador: true,
         async executar(ctx) {
             const busca = (ctx.url.searchParams.get('q') || '').trim().slice(0, 80).toLowerCase();
             const pagina = Math.min(1000, Math.max(1, Number.parseInt(ctx.url.searchParams.get('pagina'), 10) || 1));
@@ -237,9 +247,10 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: /^\/api\/admin\/comments\/([^/]{1,64})\/censor$/, admin: true,
+        metodo: 'POST', caminho: /^\/api\/admin\/comments\/([^/]{1,64})\/censor$/, moderador: true,
         async executar(ctx) {
             const l = await buscar(ctx, ctx.params[0]);
+            protegerAdmin(ctx, l);
             const trechos = normalizarTrechos((await ctx.corpo()).trechos, l.texto.length);
             await ctx.db.query('UPDATE comments SET censuras = $2 WHERE id = $1',
                 [l.id, trechos.length ? JSON.stringify(trechos) : null]);

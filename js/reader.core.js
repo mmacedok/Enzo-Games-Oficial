@@ -343,8 +343,10 @@
         const lastPage = pages[pages.length - 1];
         const nextCard = buildNextChapterCard();
         const letters = window.EnzoComentarios?.criar({ comicId: state.comic.id, chapterId: chapter.id });
+        const autores = window.EnzoAutores?.criar(state.comic.id, chapter.id);   // quem fez (js/autores.js)
         const disco = window.EnzoMusicas?.criarDiscografia(state.comic.id);   // músicas do gibi, completas
         if (!lastPage || !letters) {
+            if (autores) ui.imageContainer.appendChild(autores);
             if (nextCard) ui.imageContainer.appendChild(nextCard);
             if (disco) ui.imageContainer.appendChild(disco);
             return;
@@ -352,7 +354,7 @@
         const end = document.createElement('div');
         end.className = 'fim-capitulo';
         lastPage.replaceWith(end);
-        end.append(lastPage, ...(nextCard ? [nextCard] : []), ...(disco ? [disco] : []), letters);
+        end.append(lastPage, ...(autores ? [autores] : []), ...(nextCard ? [nextCard] : []), ...(disco ? [disco] : []), letters);
     }
 
     /** Cartas ao lado da página quando cabem (empurra as páginas um pouco para a esquerda se precisar). */

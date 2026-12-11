@@ -21,6 +21,8 @@ module.exports = [
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS censura_liberada BOOLEAN NOT NULL DEFAULT FALSE',
     // cargo da equipe: 'moderador' | 'admin' (o dono vem de ADMIN_EMAILS; ver api/cargos.js)
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS cargo TEXT',
+    // função Autor: publica gibis e mexe nos capítulos em que tem crédito (capitulo_autores)
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS autor BOOLEAN NOT NULL DEFAULT FALSE',
     // nome que a equipe escolheu para a conta (o login do Google não sobrescreve); nome_google guarda o original
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS nome_google TEXT',
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS nome_editado BOOLEAN NOT NULL DEFAULT FALSE',
@@ -347,6 +349,17 @@ module.exports = [
         atualizado_em BIGINT NOT NULL
     )`,
     'CREATE INDEX IF NOT EXISTS idx_areas_capitulo ON areas(comic_id, chapter_id, pagina)',
+    // Quem fez cada capítulo (api/autores.js). papel = "Roteiro", "Arte"... (texto livre, opcional).
+    `CREATE TABLE IF NOT EXISTS capitulo_autores (
+        comic_id TEXT NOT NULL,
+        chapter_id TEXT NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        papel TEXT,
+        ordem INTEGER NOT NULL DEFAULT 0,
+        criado_em BIGINT NOT NULL,
+        PRIMARY KEY (comic_id, chapter_id, user_id)
+    )`,
+    'CREATE INDEX IF NOT EXISTS idx_capitulo_autores_user ON capitulo_autores(user_id)',
     // Monitor (api/eventos.js): tudo o que se faz no site, com ou sem login. Bruto por 90 dias, sem IP.
     `CREATE TABLE IF NOT EXISTS eventos (
         id BIGSERIAL PRIMARY KEY,

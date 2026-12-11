@@ -12,7 +12,7 @@
 const crypto = require('node:crypto');
 const { HttpError } = require('./http.js');
 const { registrar } = require('./admin.js');
-const { ehAdmin, ehModerador } = require('./cargos.js');
+const { capituloAberto, exigirAutoria, soMeus } = require('./autores.js');
 const { ID, UUID, CONTROLE, CONTROLE_TEXTO, exigirUuid } = require('./validacao.js');
 const Conquistas = require('../js/conquistas.js');
 
@@ -153,16 +153,6 @@ function ateASenha(acoes, base = 0) {
     return [...acoes.slice(0, i), { ...senha, passo: base + i }];
 }
 
-/** Capítulo escondido ou agendado (no banco) só entrega as áreas para a equipe e para quem tem acesso antecipado. */
-async function capituloAberto(ctx, comicId, chapterId) {
-    const [l] = await ctx.db.query('SELECT estado, publicar_em FROM lancamentos WHERE comic_id = $1 AND chapter_id = $2', [comicId, chapterId]);
-    if (!l || l.estado === 'no-ar' || (l.estado === 'agendado' && Number(l.publicar_em) <= ctx.agora())) return true;
-    if (!ctx.usuario) return false;
-    if (ehAdmin(ctx.config, ctx.usuario) || ehModerador(ctx.config, ctx.usuario)) return true;
-    const acesso = await ctx.db.query('SELECT 1 AS x FROM lancamentos_acesso WHERE comic_id = $1 AND chapter_id = $2 AND user_id = $3', [comicId, chapterId, ctx.usuario.id]);
-    return acesso.length > 0;
-}
-
 const valeAgora = (area, ctx) => area.ativo
     && (!area.inicia || area.inicia <= ctx.agora()) && (!area.termina || area.termina > ctx.agora())
     && (area.publico === 'todos' || (area.publico === 'logados') === Boolean(ctx.usuario));
@@ -180,6 +170,13 @@ function frear(chave, agora) {
 
 const INSERIR = 'INSERT INTO areas (id, comic_id, chapter_id, pagina, caixa, nome, opcoes, acoes, ativo, inicia, termina, atualizado_em, criado_em, criado_por)';
 const DO_CAPITULO = 'SELECT * FROM areas WHERE comic_id = $1 AND chapter_id = $2';
+
+/** A área tem de existir, e num capítulo em que a conta pode mexer. */
+async function exigirAreaMinha(ctx, id) {
+    const [l] = await ctx.db.query('SELECT comic_id, chapter_id FROM areas WHERE id = $1', [exigirUuid(id, 'área não encontrada')]);
+    if (!l) throw new HttpError(404, 'área não encontrada (foi apagada?)');
+    await exigirAutoria(ctx, l.comic_id, l.chapter_id);
+}
 
 const rotas = [
     {
@@ -213,24 +210,30 @@ const rotas = [
         },
     },
     {
-        metodo: 'GET', caminho: '/api/admin/areas', admin: true,
+        metodo: 'GET', caminho: '/api/admin/areas', autor: true,
         async executar(ctx) {
             const comic = ctx.url.searchParams.get('comic'), capitulo = ctx.url.searchParams.get('capitulo');
-            if (comic && capitulo) return { areas: (await ctx.db.query(`${DO_CAPITULO} ORDER BY pagina, criado_em, id`, [comic, capitulo])).map(daLinha) };
+            if (comic && capitulo) {
+                await exigirAutoria(ctx, comic, capitulo);
+                return { areas: (await ctx.db.query(`${DO_CAPITULO} ORDER BY pagina, criado_em, id`, [comic, capitulo])).map(daLinha) };
+            }
+            const meus = await soMeus(ctx);
             const linhas = await ctx.db.query('SELECT comic_id, chapter_id, COUNT(*) AS total, COUNT(*) FILTER (WHERE ativo) AS ativas FROM areas GROUP BY comic_id, chapter_id');
-            return { resumo: linhas.map((l) => ({ comicId: l.comic_id, chapterId: l.chapter_id, total: Number(l.total), ativas: Number(l.ativas) })) };
+            return { resumo: linhas.filter((l) => !meus || meus.has(`${l.comic_id}/${l.chapter_id}`)).map((l) => ({ comicId: l.comic_id, chapterId: l.chapter_id, total: Number(l.total), ativas: Number(l.ativas) })) };
         },
     },
     {
-        metodo: 'POST', caminho: '/api/admin/areas', admin: true,
+        metodo: 'POST', caminho: '/api/admin/areas', autor: true,
         async executar(ctx) {
             const corpo = await ctx.corpo();
             const a = limparArea(corpo);
             const campos = [a.comicId, a.chapterId, a.pagina, JSON.stringify(a.caixa), a.nome, JSON.stringify(a.opcoes), JSON.stringify(a.acoes), a.ativo, a.inicia, a.termina, ctx.agora()];
+            await exigirAutoria(ctx, a.comicId, a.chapterId);
             if (corpo.id) {
+                await exigirAreaMinha(ctx, String(corpo.id));
                 const [linha] = await ctx.db.query(
                     `UPDATE areas SET comic_id = $1, chapter_id = $2, pagina = $3, caixa = $4, nome = $5, opcoes = $6, acoes = $7, ativo = $8,
-                            inicia = $9, termina = $10, atualizado_em = $11 WHERE id = $12 RETURNING *`, [...campos, exigirUuid(String(corpo.id), 'área não encontrada')]);
+                            inicia = $9, termina = $10, atualizado_em = $11 WHERE id = $12 RETURNING *`, [...campos, corpo.id]);
                 if (!linha) throw new HttpError(404, 'área não encontrada (foi apagada?)');
                 return { area: daLinha(linha) };
             }
@@ -245,9 +248,10 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: /^\/api\/admin\/areas\/([^/]{1,64})\/apagar$/, admin: true,
+        metodo: 'POST', caminho: /^\/api\/admin\/areas\/([^/]{1,64})\/apagar$/, autor: true,
         async executar(ctx) {
-            const [l] = await ctx.db.query('DELETE FROM areas WHERE id = $1 RETURNING comic_id, chapter_id, pagina, nome', [exigirUuid(ctx.params[0], 'área não encontrada')]);
+            await exigirAreaMinha(ctx, ctx.params[0]);
+            const [l] = await ctx.db.query('DELETE FROM areas WHERE id = $1 RETURNING comic_id, chapter_id, pagina, nome', [ctx.params[0]]);
             if (!l) throw new HttpError(404, 'área não encontrada');
             await registrar(ctx, 'area-rm', null, `${l.comic_id}/${l.chapter_id} pág. ${Number(l.pagina) + 1}: ${l.nome}`);
             return { ok: true };

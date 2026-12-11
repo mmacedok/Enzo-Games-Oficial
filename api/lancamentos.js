@@ -14,6 +14,8 @@
 const { HttpError } = require('./http.js');
 const { UUID } = require('./validacao.js');
 const { registrar } = require('./admin.js');
+const { ehModerador } = require('./cargos.js');
+const { exigirAutoria } = require('./autores.js');
 
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const ACOES = ['publicar', 'agendar', 'esconder'];
@@ -60,10 +62,11 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: '/api/admin/lancamentos', moderador: true,
+        metodo: 'POST', caminho: '/api/admin/lancamentos', moderador: true, autor: true,
         async executar(ctx) {
             const { comic, capitulo, acao, em, avisar } = await ctx.corpo();
             exigirCapitulo(comic, capitulo);
+            if (!ehModerador(ctx.config, ctx.usuario)) await exigirAutoria(ctx, comic, capitulo);
             if (!ACOES.includes(acao)) throw new HttpError(400, 'ação inválida (publicar, agendar ou esconder)');
             if (avisar !== undefined && typeof avisar !== 'boolean') throw new HttpError(400, 'avisar deve ser true ou false');
             const agora = ctx.agora();

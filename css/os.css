@@ -150,6 +150,15 @@ input[type="range"] { accent-color: var(--selecao); }
 .barrinha { display: inline-block; width: 90px; height: 10px; background: var(--linha); vertical-align: middle; }
 .barrinha i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--dado) 0 6px, transparent 6px 8px); }
 .selo-cargo { display: inline-block; padding: 0 6px; border: 1px solid currentColor; background: var(--papel); color: var(--dado); font-size: 12px; }
+.selo-cargo--admin, .selo-cargo--dono { border-color: #000; background: #c8102e; color: #fff; }
+.selo-cargo--moderador { border-color: #000; background: #1559b7; color: #fff; }
+.selo-cargo--autor { border-color: #000; background: #ffe14d; color: #111; }
+.funcoes { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0; }
+.funcoes dt { font-weight: 700; }
+.funcoes dd { margin: 0; }
+.creditos { display: grid; gap: 6px; }
+.credito { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.credito b { min-width: 150px; }
 .selo-cargo.ruim { color: var(--ruim); }
 .selo-cargo.bom { color: var(--bom); }
 .ficha { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 12px; }

@@ -10,6 +10,7 @@ const Baralho = require('../js/baralho-dados.js');
 const { HttpError } = require('./http.js');
 const { classificacao } = require('./tcg.js');
 const { nomePublico } = require('./auth.js');
+const { selosDe } = require('./cargos.js');
 const { CONTROLE, LINK, exigirUuid } = require('./validacao.js');
 
 const POR_PAGINA = 60;
@@ -38,7 +39,7 @@ const rotas = [
             const pagina = Math.max(0, Math.min(1000, Number.parseInt(ctx.url.searchParams.get('pagina'), 10) || 0));
             const linhas = await ctx.db.query(
                 `${NUMERADOS}
-                 SELECT u.id, u.display_name, u.fala, u.avatar_url, n.numero AS numero,
+                 SELECT u.id, u.display_name, u.fala, u.avatar_url, u.email, u.cargo, u.autor, n.numero AS numero,
                         (SELECT COUNT(*) FROM user_achievements a
                           WHERE a.user_id = u.id AND a.achievement_id NOT LIKE 'enzo-secreto-%') AS conquistas,
                         (SELECT COUNT(*) FROM user_achievements a
@@ -54,6 +55,7 @@ const rotas = [
                     name: nomePublico(l.display_name),
                     fala: l.fala || null,
                     avatarUrl: l.avatar_url || null,
+                    selos: selosDe(ctx.config, l),
                     numero: Number(l.numero),
                     conquistas: Number(l.conquistas),
                     secretos: Number(l.secretos),
@@ -70,7 +72,7 @@ const rotas = [
             const id = exigirUuid(ctx.params[0], 'leitor não encontrado');
             const [leitor] = await ctx.db.query(
                 `${NUMERADOS}
-                 SELECT u.id, u.display_name, u.fala, u.avatar_url, u.created_at, n.numero AS numero
+                 SELECT u.id, u.display_name, u.fala, u.avatar_url, u.email, u.cargo, u.autor, u.created_at, n.numero AS numero
                    FROM users u JOIN numerados n ON n.id = u.id
                   WHERE u.id = $1 AND u.role <> 'banned'`, [id]);
             if (!leitor) throw new HttpError(404, 'leitor não encontrado');
@@ -91,6 +93,7 @@ const rotas = [
                 name: nomePublico(leitor.display_name),
                 fala: leitor.fala || null,
                 avatarUrl: leitor.avatar_url || null,
+                selos: selosDe(ctx.config, leitor),
                 numero: Number(leitor.numero),
                 desde: Number(leitor.created_at),
                 achievements: conquistas.map((c) => c.achievement_id),

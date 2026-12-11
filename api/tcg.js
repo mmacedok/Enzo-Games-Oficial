@@ -25,6 +25,7 @@ const crypto = require('node:crypto');
 const { HttpError } = require('./http.js');
 const { CONTROLE, LINK, exigirUuid } = require('./validacao.js');
 const { nomePublico } = require('./auth.js');
+const { selosDe } = require('./cargos.js');
 const R = require('../js/tcg-regras.js');
 const { DECKS_PRONTOS } = require('../js/tcg-cartas.js');
 const Baralho = require('../js/baralho-dados.js');
@@ -238,10 +239,10 @@ async function classificacao(db) {
              UNION ALL SELECT jogador_a, 0, 0, 1 FROM tcg_resultados WHERE vencedor IS NULL AND jogador_a IS NOT NULL
              UNION ALL SELECT jogador_b, 0, 0, 1 FROM tcg_resultados WHERE vencedor IS NULL AND jogador_b IS NOT NULL
          ), t AS (
-             SELECT r.id, u.display_name, SUM(r.v) AS vitorias, SUM(r.d) AS derrotas, SUM(r.e) AS empates
+             SELECT r.id, u.display_name, u.email, u.cargo, u.autor, SUM(r.v) AS vitorias, SUM(r.d) AS derrotas, SUM(r.e) AS empates
                FROM r JOIN users u ON u.id = r.id
               WHERE u.role <> 'banned'
-              GROUP BY r.id, u.display_name
+              GROUP BY r.id, u.display_name, u.email, u.cargo, u.autor
          )
          SELECT *, RANK() OVER (ORDER BY vitorias DESC, derrotas ASC) AS posicao FROM t
           ORDER BY posicao, display_name`);
@@ -250,7 +251,7 @@ async function classificacao(db) {
 async function placar(ctx) {
     const linhas = await classificacao(ctx.db);
     const linha = (l) => ({
-        nome: l.display_name, vitorias: Number(l.vitorias), derrotas: Number(l.derrotas),
+        nome: l.display_name, selos: selosDe(ctx.config, l), vitorias: Number(l.vitorias), derrotas: Number(l.derrotas),
         empates: Number(l.empates), posicao: Number(l.posicao),
     });
     const eu = ctx.usuario ? linhas.find((l) => l.id === ctx.usuario.id) : null;

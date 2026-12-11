@@ -1,7 +1,7 @@
 // ============================================================================
 // Programas "Lançamentos" e "Perfil" do Enzo OS (antes eram telas do terminal antigo).
 //   Lançamentos: publicar, agendar ou esconder cada capítulo; acesso antecipado por leitor (js/lancamentos.js, api/lancamentos.js).
-//   Perfil: a ficha de uma conta (nome editável, cargo, banir, censura, fala, conquistas, leituras, partidas).
+//   Perfil: a ficha de uma conta (nome editável, funções, banir, censura, fala, conquistas, leituras, partidas).
 //           Cartas e baralho continuam no Terminal. API: /api/admin/users/:id/*.
 // Todo texto vindo do banco entra com textContent.
 // ============================================================================
@@ -23,21 +23,23 @@
     }
 
     // ---------------------------------------------------------------- Lançamentos
-    async function lancamentos(corpo, mod) {
+    /** admin = também dá acesso antecipado. O Autor só vê os capítulos dele. */
+    async function lancamentos(corpo, admin) {
         const { el, botao, api, n } = U();
         const Lc = L();
         corpo.replaceChildren(el('p', 'vazio', 'carregando…'));
-        const [catalogo, dados, doBanco] = await Promise.all([
+        const [catalogo, dados, doBanco, meus] = await Promise.all([
             fetch('data/database.json', { cache: 'no-store' }).then((r) => r.json()),
             fetch('/api/site/revelados', { cache: 'no-store' }).then((r) => r.json()),
-            mod ? { acessos: [] } : api('/api/admin/lancamentos/acessos'),
+            admin ? api('/api/admin/lancamentos/acessos') : { acessos: [] },
+            window.EnzoOS.meusCapitulos({ moderador: true }),
         ]);
         const idx = Lc.indexar({ ...dados, meus: [] });   // o que os leitores em geral veem
         const porCap = new Map();
         for (const a of doBanco.acessos) porCap.set(a.c, [...(porCap.get(a.c) || []), a.usuario]);
         const itens = [];
         for (const comic of catalogo.comics) {
-            for (const cap of comic.chapters || []) itens.push({ comic, cap, ...Lc.situacao(comic, cap, idx), ordem: Number(comic.order) || 0 });
+            for (const cap of comic.chapters || []) if (!meus || meus.has(`${comic.id}/${cap.id}`)) itens.push({ comic, cap, ...Lc.situacao(comic, cap, idx), ordem: Number(comic.order) || 0 });
         }
         const peso = { escondido: 0, agendado: 1, 'no-ar': 2 };
         itens.sort((a, b) => (peso[a.estado] - peso[b.estado]) || (b.ordem - a.ordem) || (Number(b.cap.id) || 0) - (Number(a.cap.id) || 0));
@@ -52,7 +54,7 @@
         const resumo = el('p', 'suave', `${conta('escondido')} escondidos · ${conta('agendado')} agendados · ${conta('no-ar')} no ar · horário sempre de Fortaleza. Publicar muda o site na hora, sem deploy.`);
         corpo.replaceChildren(resumo, filtros, lista);
 
-        const recarregar = () => lancamentos(corpo, mod);
+        const recarregar = () => lancamentos(corpo, admin);
         const aplicar = async (item, c, texto) => {
             await api('/api/admin/lancamentos', { comic: item.comic.id, capitulo: item.cap.id, ...c });
             await recarregar();
@@ -158,7 +160,7 @@
             else {
                 acoes.append(botao('publicar agora', () => painelPublicar(c, item)), botao(item.estado === 'agendado' ? 'mudar horário' : 'agendar…', () => painelAgendar(c, item)));
                 if (item.estado === 'agendado') acoes.append(botao('cancelar agendamento', () => aplicar(item, { acao: 'esconder' }, `${nome(item)}: agendamento cancelado, segue escondido.`).catch(falha)));
-                if (!mod) acoes.append(botao('acesso antecipado', () => painelAcesso(c, item, linhaAcesso)));
+                if (admin) acoes.append(botao('acesso antecipado', () => painelAcesso(c, item, linhaAcesso)));
                 acoes.append(ver);
             }
             c.append(el('div', 'lanc-topo', [img, texto]), acoes);
@@ -189,7 +191,7 @@
         else foto.textContent = (d.name || '?').trim().charAt(0).toUpperCase();
         const banida = d.role === 'banned';
         const selos = el('div', 'ferramentas');
-        if (d.cargo) selos.append(el('span', 'selo-cargo', d.cargo));
+        selos.append(...U().selosDe(d));
         if (banida) selos.append(el('span', 'selo-cargo ruim', 'banida'));
         if (d.censuraLiberada) selos.append(el('span', 'selo-cargo bom', 'censura liberada'));
         const ficha = el('div', 'ficha', [foto, el('div', '', [
@@ -207,13 +209,17 @@
             el('div', 'ferramentas', [campoNome, salvarNome, ...(d.nomeEditado ? [botao('Voltar ao original', agir('nome', { nome: '' }, 'Voltou ao nome do Google.'))] : [])]),
             el('p', 'suave', 'O e-mail e o nome original do Google ficam guardados e o login não desfaz a sua troca. Vale para comentários, rankings e a ficha do leitor.')]);
 
-        // cargo e conta
+        // funções e conta
         const sel = el('select', 'campo');
-        [['', 'sem cargo'], ['moderador', 'moderador'], ['admin', 'admin']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sel.append(o); });
+        [['', 'Leitor'], ['moderador', 'Moderador'], ['admin', 'Administrador'], ...(d.cargo === 'dono' ? [['dono', 'Dono']] : [])].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; sel.append(o); });
         sel.value = d.cargo || '';
+        sel.setAttribute('aria-label', 'Função');
+        sel.disabled = d.cargo === 'dono';
+        const bFuncao = botao('Aplicar', () => agir('cargo', { cargo: sel.value || null }, 'Função atualizada.')());
+        bFuncao.disabled = sel.disabled;
         const falaCampo = el('input', 'campo'); falaCampo.value = d.fala || ''; falaCampo.maxLength = 120; falaCampo.placeholder = 'vazio = fala sorteada do Enzo'; falaCampo.setAttribute('aria-label', 'Fala do balão');
         const conta = el('section', 'cartao', [el('h3', '', 'Conta'),
-            el('div', 'ferramentas', [el('span', 'suave', 'Cargo'), sel, botao('Aplicar cargo', () => agir('cargo', { cargo: sel.value || null }, 'Cargo atualizado.')())]),
+            el('div', 'ferramentas', [el('span', 'suave', 'Função'), sel, bFuncao, botao(d.autor ? 'Tirar de autor' : 'Tornar autor', agir('autor', { autor: !d.autor }, d.autor ? 'Não é mais autor: o crédito nos capítulos continua, o acesso não.' : 'Agora é autor. Dê o crédito nos capítulos em Gibis.'), d.autor ? 'btn on' : 'btn')]),
             el('div', 'ferramentas', [
                 botao(banida ? 'Desbanir' : 'Banir', agir('role', { role: banida ? 'player' : 'banned' }, banida ? 'Conta desbanida.' : 'Conta banida.', banida ? null : `Banir ${d.name}? As sessões dela caem agora.`)),
                 botao('Derrubar sessões', agir('kick', {}, (r) => `${r.sessoes} sessão(ões) derrubada(s).`, `Derrubar as sessões de ${d.name}?`)),

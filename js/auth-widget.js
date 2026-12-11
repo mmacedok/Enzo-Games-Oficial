@@ -15,7 +15,7 @@
     const CONQUISTAS_LOCAIS = 'enzo-conquistas';
     const MEDALHAS = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
-    const estado = { disponivel: false, loginAtivo: false, clientId: null, usuario: null, admin: false, moderador: false, dados: null };
+    const estado = { disponivel: false, loginAtivo: false, clientId: null, usuario: null, admin: false, moderador: false, autor: false, selos: [], dados: null };
     const ouvintes = new Set();
     const avisar = () => { for (const fn of ouvintes) { try { fn(api); } catch (erro) { console.error(erro); } } };
 
@@ -68,16 +68,20 @@
         return null;
     }
 
+    /** Guarda as funções da conta na equipe (resposta do login ou do /api/auth/me; null = saiu). */
+    function funcoes(d) {
+        Object.assign(estado, { admin: d?.admin === true, moderador: d?.cargo === 'moderador', autor: d?.autor === true, selos: d?.selos || [] });
+    }
+
     async function carregarConta(euPedido) {
         let eu = await (euPedido || pedir('/api/auth/me'));
         if (!eu.dados?.loggedIn) {
             const volta = await restaurarSessao();
-            if (volta) eu = { dados: { loggedIn: true, user: volta.user, admin: volta.admin, cargo: volta.cargo } };
+            if (volta) eu = { dados: { loggedIn: true, ...volta } };
         }
-        if (!eu.dados?.loggedIn) { avisarVisita(); estado.usuario = null; estado.admin = false; estado.moderador = false; estado.dados = null; return; }
+        if (!eu.dados?.loggedIn) { avisarVisita(); estado.usuario = null; funcoes(null); estado.dados = null; return; }
         estado.usuario = eu.dados.user;
-        estado.admin = eu.dados.admin === true;
-        estado.moderador = eu.dados.cargo === 'moderador';
+        funcoes(eu.dados);
         gravarLocal('enzoJaLogou', '1');
         const sync = await pedir('/api/user/sync');
         estado.dados = sync.ok ? sync.dados : null;
@@ -127,8 +131,7 @@
         const login = await pedir('/api/auth/google', { credential });
         if (!login.ok) { mostrarErroLogin(login.dados?.error || 'Não deu para entrar agora. Tente de novo.'); return; }
         estado.usuario = login.dados.user;
-        estado.admin = login.dados.admin === true;
-        estado.moderador = login.dados.cargo === 'moderador';
+        funcoes(login.dados);
         gravarLocal('enzoJaLogou', '1');
         if (login.dados.lembrar) gravarLocal('enzoLembrar', login.dados.lembrar);
         const sync = await pedir('/api/user/sync-guest', dadosDoConvidado());
@@ -145,8 +148,7 @@
         gravarLocal('enzoLembrar', '');
         window.google?.accounts.id.disableAutoSelect();
         estado.usuario = null;
-        estado.admin = false;
-        estado.moderador = false;
+        funcoes(null);
         estado.dados = null;
         numeroProprio = null;
         batalhaProprio = null;
@@ -279,6 +281,7 @@
             name: estado.usuario.name,
             firstName: estado.usuario.firstName,
             avatarUrl: estado.usuario.avatarUrl,
+            selos: estado.selos,
             fala: estado.usuario.fala,
             numero: numeroProprio,
             achievements: estado.dados?.achievements || [],
@@ -345,7 +348,8 @@
 
     function quadroDoLeitor(perfil) {
         const retrato = avatar({ firstName: perfil.firstName || perfil.name, avatarUrl: perfil.avatarUrl }, 'ficha-retrato');
-        return quadro('quadro--leitor', '', retrato, balaoDaFala(perfil), el('p', 'ficha-nome', perfil.name));
+        const selos = window.siteSelos(perfil.selos);
+        return quadro('quadro--leitor', '', retrato, balaoDaFala(perfil), el('p', 'ficha-nome', perfil.name), ...(selos ? [selos] : []));
     }
 
     function quadroDeRecordes(perfil) {
@@ -484,7 +488,8 @@
                 const secretos = el('span', '');
                 secretos.append(icone('enzo-secreto', '🐱'), ` ${leitor.secretos}/${C?.SECRETOS ?? 0}`);
                 numeros.append(conquistas, secretos);
-                card.append(topo, fala, numeros);
+                const daEquipe = window.siteSelos(leitor.selos);
+                card.append(topo, ...(daEquipe ? [daEquipe] : []), fala, numeros);
                 card.setAttribute('aria-label', `Ver a ficha de ${leitor.name}`);
                 card.addEventListener('click', () => mostrarVista({ leitorId: leitor.id }));
                 const item = el('li');
@@ -542,9 +547,9 @@
             const sair = botaoEl('ficha-sair', 'Sair da conta');
             sair.addEventListener('click', () => { ficha.close(); sair.disabled = true; sairDaConta(); });
             rodape.append(el('p', 'pagina-continua', 'Continua na próxima edição...'), sair);
-            // Só admin vê o atalho; o painel confere de novo no servidor.
-            if (estado.admin || estado.moderador) {
-                const terminal = el('a', 'ficha-terminal', '>_ terminal');
+            // Só a equipe vê o atalho; o painel confere de novo no servidor.
+            if (estado.admin || estado.moderador || estado.autor) {
+                const terminal = el('a', 'ficha-terminal', 'Painel da equipe');
                 terminal.href = 'admin.html';
                 rodape.appendChild(terminal);
             }
@@ -659,7 +664,9 @@
         const nome = botaoEl('ranking-nome', item.isMe ? `${item.name} (você)` : item.name);
         nome.title = `Ver a ficha de ${item.name}`;
         nome.addEventListener('click', () => { dialogoRanking.close(); abrirFicha(item.isMe ? 'minha' : { leitorId: item.id }); });
-        linha.append(posicao, nome, el('strong', 'ranking-pontos', item.score.toLocaleString('pt-BR')));
+        const quem = el('span', 'ranking-quem'), selos = window.siteSelos(item.selos, true);
+        quem.append(nome, ...(selos ? [selos] : []));
+        linha.append(posicao, quem, el('strong', 'ranking-pontos', item.score.toLocaleString('pt-BR')));
         return linha;
     }
 

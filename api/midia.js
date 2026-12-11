@@ -8,7 +8,7 @@
 //   POST /api/admin/midia/apagar      { path }   (recusa se alguma área usa)
 // ============================================================================
 const { HttpError } = require('./http.js');
-const { registrar } = require('./admin.js');
+const { ehAdmin, registrar } = require('./admin.js');
 const { slug, extensaoDe } = require('./upload.js');
 
 const PASTA = 'assets/interacoes';
@@ -43,7 +43,7 @@ async function usos(ctx, caminhos) {
 
 const rotas = [
     {
-        metodo: 'GET', caminho: '/api/admin/midia', admin: true,
+        metodo: 'GET', caminho: '/api/admin/midia', autor: true,
         async executar(ctx) {
             if (!ctx.upload) return { arquivos: [], configurado: false, modo: null };
             const audio = await ctx.upload.listar('assets/audio');
@@ -51,13 +51,13 @@ const rotas = [
             const caminhos = [...audio, ...listas.flat()].filter((p) => Object.hasOwn(TIPOS, extDe(p)));
             const n = await usos(ctx, caminhos);
             return {
-                arquivos: caminhos.map((p) => ({ path: p, tipo: TIPOS[extDe(p)], nome: nomeDe(p), emUso: n.get(p), podeApagar: p.startsWith(`${PASTA}/`) })),
+                arquivos: caminhos.map((p) => ({ path: p, tipo: TIPOS[extDe(p)], nome: nomeDe(p), emUso: n.get(p), podeApagar: ehAdmin(ctx.config, ctx.usuario) && p.startsWith(`${PASTA}/`) })),
                 configurado: true, modo: ctx.upload.modo,
             };
         },
     },
     {
-        metodo: 'POST', caminho: '/api/admin/midia/arquivo', admin: true, bruto: true,
+        metodo: 'POST', caminho: '/api/admin/midia/arquivo', autor: true, bruto: true,
         async executar(ctx) {
             const destino = exigirDestino(ctx);
             const buf = Buffer.from(await ctx.request.arrayBuffer());
@@ -69,7 +69,7 @@ const rotas = [
         },
     },
     {
-        metodo: 'POST', caminho: '/api/admin/midia/publicar', admin: true,
+        metodo: 'POST', caminho: '/api/admin/midia/publicar', autor: true,
         async executar(ctx) {
             const destino = exigirDestino(ctx);
             const { arquivos } = await ctx.corpo();

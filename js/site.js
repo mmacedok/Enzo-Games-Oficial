@@ -63,6 +63,29 @@
         return span;
     };
 
+    // Selos da equipe (api/cargos.js): aparecem ao lado do nome em cartas, fichas, rankings e no fim do capítulo.
+    const SELOS = {
+        admin: ['Administrador', 'M2 14 1 4l4 4 3-6 3 6 4-4-1 10z'],
+        moderador: ['Moderador', 'M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z'],
+        autor: ['Autor', 'M1 15l1.5-5L11 1.5 14.5 5 6 13.5zM2.5 10 6 13.5'],
+    };
+    /** selos: ['admin' | 'moderador', 'autor']. `curto` = só o desenho (listas apertadas). Devolve null se não há selo. */
+    window.siteSelos = (selos, curto = false) => {
+        const validos = (selos || []).filter((s) => SELOS[s]);
+        if (!validos.length) return null;
+        const grupo = document.createElement('span');
+        grupo.className = 'selos';
+        for (const s of validos) {
+            const [nome, desenho] = SELOS[s];
+            const selo = document.createElement('span');
+            selo.className = `selo-equipe selo-equipe--${s}${curto ? ' selo-equipe--curto' : ''}`;
+            selo.title = nome;
+            selo.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${desenho}"/></svg><span>${nome}</span>`;
+            grupo.append(selo);
+        }
+        return grupo;
+    };
+
     /** Empilha os avisos: cada um sobe acima dos anteriores (--toast-offset no CSS). */
     function stackToasts() {
         let offset = 0;

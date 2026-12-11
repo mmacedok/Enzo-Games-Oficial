@@ -4,7 +4,7 @@
 // O reader.core.js põe a seção ao lado da última página (computador) ou
 // embaixo do botão "Ler próximo" (celular). Carrega só quando aparece na tela.
 // Admin vê em cada carta: Apagar, Censurar (clicar nas palavras) e Banir.
-// A API nunca manda a palavra censurada para quem não é admin; aqui o texto
+// A API nunca manda a palavra censurada para quem não cuida das cartas (administrador ou moderador); aqui o texto
 // entra sempre com textContent.
 // ============================================================================
 (() => {
@@ -93,7 +93,7 @@
         const base = `/api/comments?comic=${encodeURIComponent(comicId)}&chapter=${encodeURIComponent(chapterId)}`;
         let quantos = 0;
         let ultimo = null;   // cursor "<em>:<id>" da última carta carregada
-        let admin = false;
+        let admin = false, podeBanir = false;   // admin = cuida das cartas (administrador ou moderador)
 
         const contar = (delta = 0) => {
             quantos = Math.max(0, quantos + delta);
@@ -166,7 +166,8 @@
             const data = el('time', 'carta-data', quando(c.em));
             data.dateTime = new Date(c.em).toISOString();
             data.title = new Date(c.em).toLocaleString('pt-BR');
-            cabeca.append(quem, data);
+            const selos = window.siteSelos(c.autor.selos);
+            cabeca.append(quem, ...(selos ? [selos] : []), data);
 
             let texto = balao(c.pedacos);
             li.append(cabeca, texto);
@@ -184,7 +185,7 @@
                 const bCensurar = botaoEl('carta-acao', '▇ Censurar');
                 bCensurar.addEventListener('click', () => censurar(c, li, () => texto, (novo) => { texto = novo; }));
                 faixa.append(bApagar, bCensurar);
-                if (!c.isMe && !c.autorAdmin) {
+                if (podeBanir && !c.isMe && !c.autorAdmin) {
                     const bBanir = botaoEl('carta-acao carta-acao--banir', ' Banir');
                     bBanir.prepend(window.siteIcon?.('banir', '⛔') ?? '⛔');
                     comConfirmacao(bBanir, `Banir ${c.autor.name}?`, async () => {
@@ -260,7 +261,7 @@
             try {
                 const dados = await pedir(maisAntigas && ultimo ? `${base}&antes=${ultimo}` : base);
                 if (id !== pedidoId) return;
-                admin = dados.admin;
+                ({ admin, podeBanir } = dados);
                 if (!maisAntigas) { ultimo = null; lista.replaceChildren(); quantos = dados.total; contar(); }
                 for (const c of dados.comments) lista.appendChild(carta(c));
                 const ultima = dados.comments[dados.comments.length - 1];

@@ -7,7 +7,7 @@
 // ============================================================================
 const crypto = require('node:crypto');
 const { HttpError, montarCookie } = require('./http.js');
-const { ehAdmin, cargoDe } = require('./cargos.js');
+const { ehAdmin, ehAutor, cargoDe, selosDe } = require('./cargos.js');
 
 const COOKIE = 'sid';
 const DIA = 24 * 60 * 60 * 1000;
@@ -52,6 +52,9 @@ function usuarioPublico(usuario) {
         censuraLiberada: usuario.censura_liberada === true,
     };
 }
+
+/** Funções da conta na equipe (abre o link do painel; a API confere de novo em cada rota). */
+const daEquipe = (config, usuario) => ({ admin: ehAdmin(config, usuario), cargo: cargoDe(config, usuario), autor: ehAutor(usuario), selos: selosDe(config, usuario) });
 
 function cookieDaSessao(ctx, token, maxAge) {
     ctx.headers.append('Set-Cookie', montarCookie(COOKIE, token, { maxAge: maxAge / 1000, secure: ctx.cookieSeguro }));
@@ -137,15 +140,14 @@ const rotas = [
             return {
                 loggedIn: true, firstLogin: Number(usuario.created_at) === agora, user: usuarioPublico(usuario),
                 lembrar: await criarLembrete(ctx, usuario.id),
-                admin: ehAdmin(ctx.config, usuario), cargo: cargoDe(ctx.config, usuario),
+                ...daEquipe(ctx.config, usuario),
             };
         },
     },
     {
         metodo: 'GET', caminho: '/api/auth/me',
-        // admin: abre o link do painel (admin.html); a API confere de novo em cada rota.
         executar: (ctx) => (ctx.usuario
-            ? { loggedIn: true, user: usuarioPublico(ctx.usuario), admin: ehAdmin(ctx.config, ctx.usuario), cargo: cargoDe(ctx.config, ctx.usuario) }
+            ? { loggedIn: true, user: usuarioPublico(ctx.usuario), ...daEquipe(ctx.config, ctx.usuario) }
             : { loggedIn: false }),
     },
     {
@@ -171,7 +173,7 @@ const rotas = [
             ctx.acessoUsuario = linha.id;
             return {
                 loggedIn: true, user: usuarioPublico(linha), lembrar: await criarLembrete(ctx, linha.id),
-                admin: ehAdmin(ctx.config, linha), cargo: cargoDe(ctx.config, linha),
+                ...daEquipe(ctx.config, linha),
             };
         },
     },

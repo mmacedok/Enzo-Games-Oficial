@@ -482,6 +482,7 @@ test('os-equipe.js e os-gibis.js: capítulo ou gibi sem cover não requisita /un
     const { windowObj: wG, doc: dG } = envGibis;
     const palcoG = dG.createElement('div');
     wG.EnzoOS = {
+        meusCapitulos: async () => null,
         util: {
             el: (t, c, text) => {
                 const e = dG.createElement(t);
@@ -522,7 +523,7 @@ test('os-equipe.js e os-gibis.js: capítulo ou gibi sem cover não requisita /un
         formatar: () => '',
     };
     wE.EnzoOS = {
-        eu: () => ({ mod: false }),
+        meusCapitulos: async () => null,
         util: {
             el: (t, c, text) => {
                 const e = dE.createElement(t);

@@ -1,7 +1,7 @@
 // ============================================================================
 // Enzo OS (admin.html): o computador de escritório da equipe. Aqui ficam a área de trabalho, as janelas, os menus e a
 // lista de programas; o conteúdo de cada programa está em js/os-*.js.
-// Dono e admin veem tudo; moderador só os programas com `mod: true`. A API confere de novo em cada rota: esta página
+// Administrador vê tudo; moderador e autor, só os programas da função deles. A API confere de novo em cada rota: esta página
 // não protege nada. Todo texto vindo do banco entra com textContent.
 //
 // Programa: { id, nome, icone, w, h, grupo, mod?, oculto?, cru?, render(corpo, ctx, jan) }
@@ -75,6 +75,9 @@
         return el('div', 'rolo', t);
     }
     const cartao = (titulo, ...filhos) => el('section', 'cartao', [el('h3', '', titulo), ...filhos]);
+    /** Selos das funções de uma conta: { cargo, autor }. */
+    const selosDe = (p) => [p.cargo && FUNCOES[p.cargo], p.autor && 'Autor'].filter(Boolean).map((t) => el('span', `selo-cargo selo-cargo--${t === 'Autor' ? 'autor' : p.cargo}`, t));
+    const FUNCOES = { dono: 'Dono', admin: 'Administrador', moderador: 'Moderador' };
     const numeroCartao = (valor, rotulo) => el('div', 'visor', el('div', 'numero', [typeof valor === 'string' ? valor : n(valor), el('small', '', rotulo)]));
     const carregando = (corpo) => corpo.replaceChildren(el('p', 'vazio', 'Carregando…'));
     const falhou = (corpo, e) => corpo.replaceChildren(el('p', 'erro', `Não deu: ${e.message || e}`));
@@ -147,33 +150,41 @@
         return String(chapterId).startsWith(comicId) ? titulo.replace(/^Capítulo (\d+)$/, 'Enzo Games $1') : `${titulo} · cap. ${chapterId}`;
     }
 
-    const util = { el, botao, api, tabela, n, figura, quando, dataHora, avatar, pessoa, cartao, numeroCartao, carregando, falhou, busca, abas, dialogo, confirmar, alertar, catalogo, nomeCapitulo };
+    const util = { el, botao, api, tabela, n, figura, quando, dataHora, avatar, pessoa, cartao, numeroCartao, carregando, falhou, busca, abas, dialogo, confirmar, alertar, catalogo, nomeCapitulo, selosDe };
 
     // ---------------------------------------------------------------- programas
-    const estado = { eu: null, mod: false };
+    // admin vê tudo; moderador e autor veem os programas com `mod` e `autor` (a mesma pessoa pode ter as duas funções).
+    const estado = { eu: null, admin: false, mod: false, autor: false };
+    const podeAbrir = (a) => estado.admin || (estado.mod && a.mod) || (estado.autor && a.autor);
+    /** Capítulos em que a conta pode mexer: null = todos; senão um Set de "gibi/capítulo" (só os que têm o crédito dela). */
+    async function meusCapitulos({ moderador = false } = {}) {
+        if (estado.admin || (moderador && estado.mod)) return null;
+        const { creditos } = await api('/api/admin/autores');
+        return new Set(creditos.filter((c) => c.autores.some((a) => a.id === estado.eu.id)).map((c) => c.c));
+    }
     const P = () => window.OsProgramas;
     const APPS = [
-        { id: 'upload', nome: 'Publicar capítulo', icone: 'ic-upload', grupo: 'Publicar', w: 980, h: 660, render: (c) => window.OsGibis.upload(c) },
-        { id: 'areas', nome: 'Áreas interativas', icone: 'ic-areas', grupo: 'Publicar', w: 1120, h: 700, render: (c, ctx, jan) => window.OsAreas.editor(c, ctx, jan) },
-        { id: 'gibis', nome: 'Gibis', icone: 'ic-gibis', grupo: 'Publicar', w: 1000, h: 680, render: (c) => window.OsGibis.gibis(c) },
-        { id: 'midia', nome: 'Sons e imagens', icone: 'ic-midia', grupo: 'Publicar', w: 860, h: 600, render: (c, ctx, jan) => window.OsMidia.programa(c, jan) },
-        { id: 'lancamentos', nome: 'Lançamentos', icone: 'ic-lancamentos', grupo: 'Publicar', w: 960, h: 640, mod: true, render: (c) => window.OsEquipe.lancamentos(c, estado.mod) },
-        { id: 'monitor', nome: 'Monitor', icone: 'ic-monitor', grupo: 'Leitores', w: 1080, h: 700, mod: true, render: (c, ctx, jan) => window.OsMonitor.render(c, ctx, jan) },
-        { id: 'visao', nome: 'Visão geral', icone: 'ic-visao-geral', grupo: 'Leitores', w: 880, h: 620, mod: true, render: (c) => P().visao(c, estado) },
-        { id: 'cartas', nome: 'Cartas dos leitores', icone: 'ic-cartas', grupo: 'Leitores', w: 800, h: 620, render: (c, ctx, jan) => P().cartas(c, ctx, jan) },
+        { id: 'upload', nome: 'Publicar capítulo', icone: 'ic-upload', grupo: 'Publicar', w: 980, h: 660, autor: true, render: (c) => window.OsGibis.upload(c) },
+        { id: 'areas', nome: 'Áreas interativas', icone: 'ic-areas', grupo: 'Publicar', w: 1120, h: 700, autor: true, render: (c, ctx, jan) => window.OsAreas.editor(c, ctx, jan) },
+        { id: 'gibis', nome: 'Gibis', icone: 'ic-gibis', grupo: 'Publicar', w: 1000, h: 680, autor: true, render: (c) => window.OsGibis.gibis(c, estado.admin) },
+        { id: 'midia', nome: 'Sons e imagens', icone: 'ic-midia', grupo: 'Publicar', w: 860, h: 600, autor: true, render: (c, ctx, jan) => window.OsMidia.programa(c, jan) },
+        { id: 'lancamentos', nome: 'Lançamentos', icone: 'ic-lancamentos', grupo: 'Publicar', w: 960, h: 640, mod: true, autor: true, render: (c) => window.OsEquipe.lancamentos(c, estado.admin) },
+        { id: 'monitor', nome: 'Monitor', icone: 'ic-monitor', grupo: 'Leitores', w: 1080, h: 700, mod: true, autor: true, render: (c, ctx, jan) => window.OsMonitor.render(c, ctx, jan, estado) },
+        { id: 'visao', nome: 'Visão geral', icone: 'ic-visao-geral', grupo: 'Leitores', w: 880, h: 620, mod: true, autor: true, render: (c) => P().visao(c, estado) },
+        { id: 'cartas', nome: 'Cartas dos leitores', icone: 'ic-cartas', grupo: 'Leitores', w: 800, h: 620, mod: true, render: (c, ctx, jan) => P().cartas(c, estado, jan) },
         { id: 'leitores', nome: 'Leitores', icone: 'ic-leitores', grupo: 'Leitores', w: 900, h: 620, mod: true, render: (c) => P().leitores(c, estado) },
         { id: 'contas', nome: 'Contas', icone: 'ic-contas', grupo: 'Leitores', w: 900, h: 620, render: (c) => P().contas(c) },
         { id: 'placares', nome: 'Placares', icone: 'ic-jogos', grupo: 'Jogos', w: 860, h: 580, render: (c, ctx, jan) => P().placares(c, jan) },
         { id: 'partidas', nome: 'Batalha online', icone: 'ic-batalha', grupo: 'Jogos', w: 900, h: 600, render: (c) => P().partidas(c) },
-        { id: 'equipe', nome: 'Equipe e cargos', icone: 'ic-equipe', grupo: 'Sistema', w: 760, h: 520, render: (c) => P().equipe(c) },
+        { id: 'equipe', nome: 'Equipe e funções', icone: 'ic-equipe', grupo: 'Sistema', w: 760, h: 520, render: (c) => P().equipe(c) },
         { id: 'acessos', nome: 'Acessos', icone: 'ic-acessos', grupo: 'Sistema', w: 960, h: 600, render: (c) => P().acessos(c) },
         { id: 'historico', nome: 'Histórico', icone: 'ic-log', grupo: 'Sistema', w: 860, h: 580, mod: true, render: (c) => P().historico(c) },
         { id: 'terminal', nome: 'Terminal', icone: 'ic-terminal', grupo: 'Sistema', w: 900, h: 600, cru: true, render: (c, ctx) => Object.assign(el('iframe'), { src: ctx?.url || 'terminal.html', title: 'Linha de comando' }) },
-        { id: 'aparencia', nome: 'Aparência', icone: 'ic-aparencia', grupo: 'Sistema', w: 720, h: 560, mod: true, render: (c) => aparencia(c) },
+        { id: 'aparencia', nome: 'Aparência', icone: 'ic-aparencia', grupo: 'Sistema', w: 720, h: 560, mod: true, autor: true, render: (c) => aparencia(c) },
         { id: 'perfil', nome: 'Perfil', icone: 'ic-contas', w: 880, h: 640, oculto: true, render: (c, ctx) => window.OsEquipe.perfil(c, ctx.id) },
     ];
     const GRUPOS = ['Publicar', 'Leitores', 'Jogos', 'Sistema'];
-    const visiveis = () => APPS.filter((a) => !a.oculto && (!estado.mod || a.mod));
+    const visiveis = () => APPS.filter((a) => !a.oculto && podeAbrir(a));
 
     const abrirTerminal = (cmd = '') => abrir('terminal', { url: `terminal.html?t=${Date.now()}${cmd ? `#cmd=${encodeURIComponent(cmd)}` : ''}` });
     const abrirPerfil = (id) => abrir('perfil', { id });
@@ -253,7 +264,7 @@
 
     function abrir(id, ctx) {
         const app = APPS.find((a) => a.id === id);
-        if (!app || (estado.mod && !app.mod)) return;
+        if (!app || !podeAbrir(app)) return;
         const ja = janelas.get(id);
         if (ja) {
             focar(ja);
@@ -454,16 +465,16 @@
         } catch (x) { aviso('Sem conexão', `Não foi possível verificar a sua sessão: ${x.message}`, botao('Tentar de novo', () => location.reload())); return; }
         const voltar = Object.assign(el('a', 'btn', 'Ir para o site'), { href: 'index.html' });
         if (!eu.loggedIn) { aviso('Sem sessão', 'Entre na sua conta pelo site e depois volte aqui.', voltar); return; }
-        if (!eu.admin && eu.cargo !== 'moderador') { aviso('Acesso negado', 'Esta área é só para a equipe.', voltar); return; }
+        if (!eu.admin && eu.cargo !== 'moderador' && !eu.autor) { aviso('Acesso negado', 'Esta área é só para a equipe.', voltar); return; }
         estado.eu = eu.user;
-        estado.mod = eu.cargo === 'moderador';
+        Object.assign(estado, { admin: eu.admin, mod: eu.cargo === 'moderador', autor: eu.autor });
         montarMesa();
         $('online').addEventListener('click', () => abrir('monitor', { aba: 'aovivo' }));
-        contarOnline(); setInterval(contarOnline, 60000);
+        if (estado.admin || estado.mod) { contarOnline(); setInterval(contarOnline, 60000); }
         const pedido = new URLSearchParams(location.search).get('abrir');
         abrir(visiveis().some((a) => a.id === pedido) ? pedido : 'visao');
     }
 
-    window.EnzoOS = { abrir, abrirTerminal, abrirPerfil, menuEm, util };
+    window.EnzoOS = { abrir, meusCapitulos, abrirTerminal, abrirPerfil, menuEm, util };
     ligar();
 })();

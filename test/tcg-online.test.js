@@ -346,7 +346,7 @@ test('T10. Placar permanente: vitÃ³ria, derrota e empate por conta; visitante vÃ
         `INSERT INTO tcg_resultados (partida_id, vencedor, perdedor, decks, turnos, motivo, fim_em, jogador_a, jogador_b)
          VALUES ('empate-1', NULL, NULL, '[]', 30, 'limiteTurnos', 1, $1, $2)`, [ua.id, ub.id]);
     const pa = (await a('GET', '/api/tcg/placar')).dados;
-    assert.deepEqual(pa.meu, { nome: 'Ana', vitorias: 2, derrotas: 0, empates: 1, posicao: 1 });
+    assert.deepEqual(pa.meu, { nome: 'Ana', selos: [], vitorias: 2, derrotas: 0, empates: 1, posicao: 1 });
     assert.deepEqual(pa.top.map((l) => [l.nome, l.vitorias, l.derrotas, l.empates, l.eu]),
         [['Ana', 2, 0, 1, true], ['Beto', 0, 2, 1, false]]);
     const visitante = (await m.navegador()('GET', '/api/tcg/placar')).dados;

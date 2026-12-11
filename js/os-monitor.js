@@ -110,11 +110,12 @@
     const pontosDe = (serie, campo, dias) => serie.map((p) => ({ valor: p[campo], rotulo: dias === 1 ? `${hora(p.em)}h` : dia(p.em), longo: dias === 1 ? `às ${hora(p.em)}h` : `em ${dia(p.em)}` }));
 
     // ------------------------------------------------------------ programa
-    async function render(corpo, ctx, jan) {
+    async function render(corpo, ctx, jan, estado) {
         const { el, botao, api, n, tabela, cartao, carregando, falhou, quando, catalogo, nomeCapitulo, abas } = U();
         const base = await catalogo().catch(() => null);
         const nomeCap = (l) => nomeCapitulo(base, l.comicId, l.chapterId);
-        let aba = ctx?.capitulo ? 'gibis' : ctx?.aba || 'resumo', capitulo = ctx?.capitulo || null, painel = null, pedido = 0, relogio = 0, planilha = null;
+        const soMeus = !estado.admin && !estado.mod;   // autor: só os capítulos dele, sem o resto do site
+        let aba = ctx?.capitulo || soMeus ? 'gibis' : ctx?.aba || 'resumo', capitulo = ctx?.capitulo || null, painel = null, pedido = 0, relogio = 0, planilha = null;
         jan.aoFechar(() => clearInterval(relogio));
 
         const ler = (rota, extra = {}) => api(`/api/admin/monitor/${rota}?${new URLSearchParams({ dias: opcoes.dias, ...(opcoes.semEquipe ? { semEquipe: 1 } : {}), ...extra })}`);
@@ -156,11 +157,11 @@
         }
 
         async function gibis() {
-            const d = await ler('gibis');
-            // Entra o catálogo inteiro: capítulo que ninguém abriu também aparece, zerado.
+            const [d, meus] = await Promise.all([ler('gibis'), window.EnzoOS.meusCapitulos({ moderador: true })]);
+            // Entra o catálogo inteiro (ou só os capítulos do Autor): capítulo que ninguém abriu também aparece, zerado.
             const dados = new Map(d.capitulos.map((c) => [`${c.comicId}/${c.chapterId}`, c]));
             const zero = { aberturas: 0, visitantes: 0, contas: 0, terminaram: 0, cliquesAreas: 0, segundos: 0, ultima: 0, sempre: 0, comLogin: 0, areas: 0 };
-            for (const c of base?.comics || []) for (const k of c.chapters || []) { const id = `${c.id}/${k.id}`; if (!dados.has(id)) dados.set(id, { comicId: c.id, chapterId: String(k.id), ...zero }); }
+            for (const c of base?.comics || []) for (const k of c.chapters || []) { const id = `${c.id}/${k.id}`; if (!dados.has(id) && (!meus || meus.has(id))) dados.set(id, { comicId: c.id, chapterId: String(k.id), ...zero }); }
             const linhas = [...dados.values()].sort((a, b) => b.aberturas - a.aberturas || b.sempre + b.comLogin - a.sempre - a.comLogin);
             const soma = (k) => linhas.reduce((s, l) => s + l[k], 0);
             jan.status(`${n(linhas.length)} capítulos`, `${n(soma('aberturas'))} aberturas`, `${n(soma('terminaram'))} terminaram`);
@@ -283,7 +284,7 @@
                 if (meu === pedido) painel.replaceChildren(...nos);
             } catch (x) { if (meu === pedido) falhou(painel, x); }
         }
-        const a = abas([{ id: 'resumo', nome: 'Resumo' }, { id: 'gibis', nome: 'Gibis' }, { id: 'acoes', nome: 'Ações' }, { id: 'aovivo', nome: 'Ao vivo' }, { id: 'erros', nome: 'Erros' }],
+        const a = abas([{ id: 'resumo', nome: 'Resumo' }, { id: 'gibis', nome: 'Gibis' }, { id: 'acoes', nome: 'Ações' }, { id: 'aovivo', nome: 'Ao vivo' }, { id: 'erros', nome: 'Erros' }].filter((x) => !soMeus || x.id === 'gibis'),
             (id, p) => { if (aba !== id) capitulo = null; aba = id; painel = p; mostrar(); });
         corpo.replaceChildren(barra, a.no);
         a.ir(aba);

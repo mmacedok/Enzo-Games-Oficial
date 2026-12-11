@@ -2736,7 +2736,7 @@ button.ranking-nome:focus-visible { outline: 3px solid var(--focus); outline-off
 }
 .carta-medalhao img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .carta-medalhao .conta-inicial { font-size: 1.1rem; }
-.carta-cabeca { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.carta-cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
 .carta-autor { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .carta-nome { overflow: hidden; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
 .carta-autor:hover .carta-nome { text-decoration: underline; }
@@ -4021,3 +4021,41 @@ body.enzo-page {
 body > div.comic-fly { position: fixed; inset: 0; z-index: 99990; }
 
 .jogos-placar { width: auto; margin: 18px auto 0; padding-inline: 22px; }
+
+/* ------------------------------------------------------------------
+   Selos da equipe (window.siteSelos, js/site.js) e quem fez o capítulo (js/autores.js)
+   ------------------------------------------------------------------ */
+.selos { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+.selo-equipe { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 5px; border: 2px solid var(--ink); border-radius: 3px; background: #ffe14d; color: #111; font: 400 0.82rem/1.2 var(--font-heading); letter-spacing: 0.8px; text-transform: none; white-space: nowrap; }
+.selo-equipe svg { flex: none; width: 0.95em; height: 0.95em; fill: #fff; stroke: #111; stroke-width: 1.6; stroke-linejoin: round; }
+.selo-equipe--admin { background: #c8102e; color: #fff; }
+.selo-equipe--admin svg { fill: #ffe14d; }
+.selo-equipe--moderador { background: #1559b7; color: #fff; }
+.selo-equipe--curto { padding: 2px; }
+.selo-equipe--curto > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ranking-quem { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ranking-quem .selos { flex: none; }
+.bt-placar-nome .selos { margin-left: 6px; }
+.quadro--leitor .selos { grid-column: 2; }
+.quadro--leitor:has(.selos) .ficha-retrato { grid-row: 1 / 4; }
+
+.autores { box-sizing: border-box; width: calc(100% - 24px); max-width: 640px; margin: 34px auto 38px; padding: 0 18px 20px; color: var(--ink); background: var(--halftone), var(--caption); border: var(--stroke-thick); box-shadow: var(--pop-lg); text-align: left; }
+.autores[hidden] { display: none; }
+.autores-manchete { width: fit-content; margin: -16px 0 16px -6px; padding: 5px 14px; background: var(--ink); color: #fff; font: 400 1.35rem/1.1 var(--font-heading); letter-spacing: 1px; transform: rotate(-1.5deg); }
+.autores-lista { display: grid; gap: 16px; }
+.autor-cartao { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 18px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.autor-cartao:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
+.autor-retrato { position: relative; display: grid; place-items: center; width: 104px; height: 104px; overflow: hidden; border: var(--stroke-thick); border-radius: 50%; background: var(--halftone-forte), var(--orange-light); font: 400 3rem/1 var(--font-heading); box-sizing: border-box; transition: transform 0.15s var(--ease-pop); }
+.autor-retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.autor-cartao:hover .autor-retrato { transform: rotate(-4deg) scale(1.05); }
+.autor-cartao:hover .autor-nome { text-decoration: underline 3px; text-underline-offset: 4px; }
+.autor-texto { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.autor-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.autor-nome { font: 400 2.3rem/1 var(--font-heading); letter-spacing: 1px; overflow-wrap: anywhere; text-wrap: balance; }
+.autor-papel { font-weight: 700; }
+.autor-fala { max-width: 100%; box-sizing: border-box; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font-weight: 700; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+    .autor-cartao { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
+    .autor-retrato { width: 76px; height: 76px; }
+    .autor-nome { font-size: 1.8rem; }
+}

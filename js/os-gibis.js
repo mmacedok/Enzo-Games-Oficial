@@ -26,16 +26,55 @@
     }
 
     // ---------------------------------------------------------------- Gibis
-    async function gibis(corpo) {
+    /** Quadro "Autores" de um capítulo: o crédito que aparece para os leitores no fim do gibi. Só o administrador muda. */
+    function quadroAutores(c, k, dados, admin) {
+        const { el, botao, api, cartao, alertar } = window.EnzoOS.util;
+        const chave = `${c.id}/${k.id}`;
+        const linhas = el('div', 'creditos');
+        const estado = el('span', 'suave');
+        let lista = [...(dados.creditos.find((x) => x.c === chave)?.autores || [])];
+        const guardar = async () => {
+            estado.textContent = 'Salvando…';
+            try {
+                await api('/api/admin/autores', { comic: c.id, capitulo: String(k.id), autores: lista.map(({ id, papel }) => ({ id, papel })) });
+                dados.creditos = [...dados.creditos.filter((x) => x.c !== chave), { c: chave, autores: lista }];
+                estado.textContent = 'Salvo. Já aparece no fim do capítulo.';
+            } catch (x) { estado.textContent = ''; alertar(x.message); }
+        };
+        function desenhar() {
+            linhas.replaceChildren(...(lista.length ? lista.map((a) => {
+                if (!admin) return el('div', 'credito', [el('b', '', a.name), el('span', 'suave', a.papel)]);
+                const papel = Object.assign(el('input', 'campo'), { value: a.papel || '', maxLength: 40, placeholder: 'O que fez (Roteiro, Arte…)' });
+                papel.setAttribute('aria-label', `O que ${a.name} fez`);
+                papel.addEventListener('change', () => { lista = lista.map((x) => (x.id === a.id ? { ...x, papel: papel.value.trim() } : x)); guardar(); });
+                return el('div', 'credito', [el('b', '', a.name), papel, botao('Tirar', () => { lista = lista.filter((x) => x.id !== a.id); desenhar(); guardar(); })]);
+            }) : [el('p', 'suave', 'Ninguém creditado: o fim do capítulo sai sem autor.')]));
+            if (!admin) return;
+            const fora = dados.pessoas.filter((p) => !lista.some((a) => a.id === p.id));
+            if (!dados.pessoas.length) linhas.append(el('p', 'suave', 'Para creditar alguém, abra o perfil da pessoa em Contas e clique em "Tornar autor".'));
+            if (!fora.length) return;
+            const mais = el('select', 'campo');
+            mais.setAttribute('aria-label', 'Adicionar autor');
+            mais.append(new Option('Adicionar autor…', ''), ...fora.map((p) => new Option(p.name, p.id)));
+            mais.addEventListener('change', () => { lista = [...lista, { ...fora.find((p) => p.id === mais.value), papel: '' }]; desenhar(); guardar(); });
+            linhas.append(el('div', 'credito', mais));
+        }
+        desenhar();
+        return cartao('Autores', linhas, estado);
+    }
+
+    /** admin = também muda o crédito. O Autor só vê os capítulos dele. */
+    async function gibis(corpo, admin) {
         const U = window.EnzoOS.util;
         const { el, botao, api } = U;
-        const [estadoApi, base, imgs] = await Promise.all([
+        const [estadoApi, base, imgs, autores, meus] = await Promise.all([
             api('/api/admin/upload/estado'),
             fetch('data/database.json', { cache: 'no-store' }).then((r) => r.json()),
             fetch('data/images.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+            api('/api/admin/autores'), window.EnzoOS.meusCapitulos(),
         ]);
         imagens = imgs;
-        const comics = [...base.comics].sort((a, b) => (b.featured === a.featured ? (a.order || 0) - (b.order || 0) : a.featured ? -1 : 1));
+        const comics = base.comics.map((c) => (meus ? { ...c, chapters: (c.chapters || []).filter((k) => meus.has(`${c.id}/${k.id}`)) } : c)).filter((c) => !meus || c.chapters.length).sort((a, b) => (b.featured === a.featured ? (a.order || 0) - (b.order || 0) : a.featured ? -1 : 1));
         const msg = el('div', 'msg');
         const palco = el('div');
         corpo.replaceChildren(msg, palco);
@@ -58,7 +97,7 @@
                 card.addEventListener('click', () => { if (c.featured || capsDoGibi.length === 1) capitulo(c, capsDoGibi[0]); else capitulos(c); });
                 grade.append(card);
             });
-            palco.replaceChildren(el('p', 'suave', 'Escolha um gibi para ver as páginas e trocar qualquer imagem.'), grade);
+            palco.replaceChildren(el('p', 'suave', comics.length ? `Escolha um gibi para ver as páginas e trocar imagens${admin ? ', e para dizer quem fez' : ''}.` : 'Você ainda não é autor de nenhum capítulo. Publique um, ou peça a um administrador para te creditar.'), grade);
         }
 
         // ---- nível 2: capítulos de um spin-off
@@ -98,7 +137,7 @@
             const grade = el('div', 'paginas');
             const topo = el('div', 'ferramentas', [botao('← Voltar', voltar), el('b', '', `${c.title}${c.featured ? '' : ` · capítulo ${k.id}`}`), el('span', 'suave', `${itens.length} imagens`)]);
             const barra = el('div', 'ferramentas', [bPublicar, bLimpar]);
-            palco.replaceChildren(topo, barra, zona, grade);
+            palco.replaceChildren(topo, quadroAutores(c, k, autores, admin), barra, zona, grade);
 
             const urlDe = (file) => (file._url ??= URL.createObjectURL(file));
             function propor(item, file) {
@@ -216,7 +255,12 @@
             imprimir: (no) => palco.append(no),
             ok: (t) => dizer(t, 'ok'), erro: (t) => dizer(t, 'ruim'),
             apagado: (t) => { dica.textContent = t; },
-            abrirAreas: (alvo) => window.EnzoOS.abrir('areas', alvo),
+            abrirAreas: async (alvo) => {
+                // O Autor ganha o crédito (e o acesso às áreas) quando o capítulo é publicado.
+                const meus = await window.EnzoOS.meusCapitulos();
+                if (meus && !meus.has(`${alvo.comicId}/${alvo.chapterId}`)) { dizer('Publique o capítulo primeiro (pode marcar como escondido): as áreas abrem assim que ele tiver o seu nome.', 'ruim'); return; }
+                window.EnzoOS.abrir('areas', alvo);
+            },
         });
     }
 

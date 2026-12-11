@@ -22,30 +22,35 @@
     // ---------------------------------------------------------------- Visão geral
     async function visao(corpo, estado) {
         const { el, botao, api, n, tabela, cartao, numeroCartao, quando, catalogo, nomeCapitulo } = U();
-        const [base, resumo, gibis, geral] = await Promise.all([
-            catalogo().catch(() => null), api('/api/admin/monitor/resumo?dias=1&semEquipe=1'), api('/api/admin/monitor/gibis?dias=7&semEquipe=1'),
-            estado.mod ? null : api('/api/admin/overview'),
+        const doSite = estado.admin || estado.mod;   // quem só é autor vê os próprios capítulos, sem os números do site
+        const [base, resumo, gibis, geral, historia] = await Promise.all([
+            catalogo().catch(() => null), doSite ? api('/api/admin/monitor/resumo?dias=1&semEquipe=1') : null, api('/api/admin/monitor/gibis?dias=7&semEquipe=1'),
+            estado.admin ? api('/api/admin/overview') : null, estado.mod ? api('/api/admin/log') : null,
         ]);
-        const log = (geral || await api('/api/admin/log')).log.slice(0, 8);
+        const log = (geral || historia)?.log.slice(0, 8);
         const nome = (estado.eu.firstName || estado.eu.name || '').split(' ')[0];
-        const h = resumo.atual;
-        const numeros = [numeroCartao(resumo.online, 'no site agora'), numeroCartao(h.visitantes, 'visitantes hoje'), numeroCartao(h.capitulos, 'capítulos abertos hoje')];
+        const h = resumo?.atual;
+        const soma = (campo) => gibis.capitulos.reduce((s, c) => s + c[campo], 0);
+        const numeros = h
+            ? [numeroCartao(resumo.online, 'no site agora'), numeroCartao(h.visitantes, 'visitantes hoje'), numeroCartao(h.capitulos, 'capítulos abertos hoje')]
+            : [numeroCartao((await window.EnzoOS.meusCapitulos()).size, 'capítulos seus'), numeroCartao(soma('aberturas'), 'aberturas em 7 dias'), numeroCartao(soma('terminaram'), 'leram até o fim'), numeroCartao(soma('sempre'), 'aberturas desde o início')];
         if (geral) numeros.push(numeroCartao(geral.numeros.contas, 'contas'), numeroCartao(geral.numeros.ativos_7d, 'contas ativas em 7 dias'), numeroCartao(geral.numeros.partidas, 'partidas no ranking'));
         const top = gibis.capitulos.filter((c) => c.aberturas).sort((a, b) => b.aberturas - a.aberturas).slice(0, 8);
         const { abrir } = window.EnzoOS;
         corpo.replaceChildren(
             el('h2', 'saudacao', `Olá, ${nome}!`),
             el('div', 'ferramentas', [
-                ...(estado.mod ? [] : [botao('Publicar capítulo', () => abrir('upload')), botao('Áreas interativas', () => abrir('areas')), botao('Cartas dos leitores', () => abrir('cartas'))]),
+                ...(estado.admin || estado.autor ? [botao('Publicar capítulo', () => abrir('upload')), botao('Áreas interativas', () => abrir('areas'))] : []),
+                ...(doSite ? [botao('Cartas dos leitores', () => abrir('cartas'))] : []),
                 botao('Monitor', () => abrir('monitor')), botao('Lançamentos', () => abrir('lancamentos')),
             ]),
             el('div', 'grade', numeros),
-            el('div', 'duas', [
-                cartao('Mais lidos em 7 dias', top.length ? tabela([
+            el('div', log ? 'duas' : '', [
+                cartao(doSite ? 'Mais lidos em 7 dias' : 'Seus capítulos em 7 dias', top.length ? tabela([
                     { t: 'Capítulo', v: (l) => nomeCapitulo(base, l.comicId, l.chapterId) },
                     { t: 'Aberturas', num: true, v: (l) => n(l.aberturas) }, { t: 'Terminaram', num: true, v: (l) => n(l.terminaram) },
                 ], top, (l) => abrir('monitor', { capitulo: l })) : el('p', 'vazio', 'Nenhum capítulo aberto nesta semana.')),
-                cartao('O que a equipe fez', log.length ? tabela([
+                !log ? '' : cartao('O que a equipe fez', log.length ? tabela([
                     { t: 'Quem', v: (l) => l.admin }, { t: 'O quê', v: (l) => [nomeAcao(l.acao), l.alvoNome || l.alvo, l.detalhe].filter(Boolean).join(' · ') }, { t: 'Quando', some: true, v: (l) => quando(l.em) },
                 ], log) : el('p', 'vazio', 'Nenhuma ação registrada.')),
             ]));
@@ -55,7 +60,7 @@
     const NOMES_ACAO = {
         'area-nova': 'criou área interativa', 'area-rm': 'apagou área interativa', midia: 'enviou arquivo', 'midia-rm': 'apagou arquivo',
         publish: 'publicou', schedule: 'agendou', unpublish: 'escondeu', upload: 'enviou capítulo', 'gibi-troca': 'trocou páginas',
-        ban: 'baniu', unban: 'desbaniu', kick: 'derrubou a sessão', cargo: 'mudou o cargo', nome: 'mudou o nome', fala: 'mudou a fala do Enzo',
+        ban: 'baniu', unban: 'desbaniu', kick: 'derrubou a sessão', cargo: 'mudou a função', 'autor-on': 'tornou autor', 'autor-off': 'tirou de autor', autores: 'mudou os autores', nome: 'mudou o nome', fala: 'mudou a fala do Enzo',
         'censura-on': 'liberou sem censura', 'censura-off': 'tirou o sem censura', 'early-access': 'deu acesso antecipado', 'early-revoke': 'tirou o acesso antecipado',
         grant: 'deu conquista', revoke: 'tirou conquista', 'grant-lote': 'deu conquistas', 'revoke-lote': 'tirou conquistas', reveal: 'revelou conquista', hide: 'escondeu conquista',
         'score-on': 'validou placar', 'score-off': 'invalidou placar', 'rm-score': 'apagou placar', 'comment-rm': 'apagou carta', 'comment-censor': 'passou tarja em carta',
@@ -122,7 +127,7 @@
                 const d = await api(`/api/admin/users?q=${encodeURIComponent(q)}`);
                 lista.replaceChildren(d.users.length ? tabela([
                     { t: 'Conta', v: pessoa }, { t: 'E-mail', some: true, v: (u) => u.email || '—' },
-                    { t: 'Cargo', v: (u) => (u.role === 'banned' ? el('span', 'selo-cargo ruim', 'banida') : u.cargo ? el('span', 'selo-cargo', u.cargo) : '') },
+                    { t: 'Função', v: (u) => (u.role === 'banned' ? el('span', 'selo-cargo ruim', 'banida') : el('span', 'pessoa', U().selosDe(u))) },
                     { t: 'Conquistas', num: true, some: true, v: (u) => n(u.conquistas) }, { t: 'Último acesso', v: (u) => quando(u.ultimoLogin) },
                 ], d.users, (u) => window.EnzoOS.abrirPerfil(u.id)) : el('p', 'vazio', 'Nenhuma conta.'), d.maisPaginas ? el('p', 'suave', 'Há mais contas: refine a busca.') : '');
             } catch (x) { falhou(lista, x); }
@@ -132,12 +137,17 @@
 
     // ---------------------------------------------------------------- Equipe
     async function equipe(corpo) {
-        const { el, botao, api, avatar, quando } = U();
+        const { el, botao, api, avatar, quando, cartao, selosDe } = U();
         const d = await api('/api/admin/equipe');
         corpo.replaceChildren(el('div', 'grade', d.equipe.length ? d.equipe.map((m) => el('div', 'visor', [
-            el('div', 'ficha', [avatar(m, true), el('div', '', [el('h2', '', m.name), el('span', 'selo-cargo', m.cargo), el('div', 'suave', `visto ${quando(m.ultimoLogin)}`)])]),
+            el('div', 'ficha', [avatar(m, true), el('div', '', [el('h2', '', m.name), el('span', 'pessoa', selosDe(m)), el('div', 'suave', `visto ${quando(m.ultimoLogin)}`)])]),
             botao('Abrir perfil', () => window.EnzoOS.abrirPerfil(m.id))])) : [el('p', 'vazio', 'Ninguém na equipe ainda.')]),
-        el('p', 'suave', d.souDono ? 'Para dar ou tirar cargo, abra o perfil da pessoa (programa Contas) e use os botões de cargo.' : 'Só o dono dá ou tira o cargo de admin.'));
+        cartao('O que cada função pode', el('dl', 'funcoes', [
+            el('dt', '', 'Administrador'), el('dd', '', 'Tudo: publicar, contas, banir, dar conquistas e funções. Só o dono cria ou tira administrador.'),
+            el('dt', '', 'Moderador'), el('dd', '', 'Cartas dos leitores (tarja e apagar), leitores, Monitor do site inteiro, publicar e agendar capítulos já enviados.'),
+            el('dt', '', 'Autor'), el('dd', '', 'Publica gibis e mexe só nos capítulos em que tem crédito: páginas, áreas interativas, lançamento e números deles.'),
+        ])),
+        el('p', 'suave', 'Para dar ou tirar uma função, abra o perfil da pessoa no programa Contas. O selo aparece para todo mundo no site. O crédito de cada capítulo fica em Gibis.'));
     }
 
     // ---------------------------------------------------------------- Acessos
@@ -198,7 +208,7 @@
     }
 
     // ---------------------------------------------------------------- Cartas dos leitores (comentários de todos os capítulos)
-    async function cartas(corpo, ctx, jan) {
+    async function cartas(corpo, estado, jan) {
         const { el, botao, api, n, avatar, busca, carregando, falhou, dataHora, catalogo, nomeCapitulo, confirmar, alertar, dialogo } = U();
         const base = await catalogo().catch(() => null);
         const lista = el('div');
@@ -239,7 +249,7 @@
                     return el('article', 'carta', [
                         el('div', 'carta-topo', [el('span', 'pessoa', [avatar(c.autor), el('b', '', c.autor.name)]), el('span', 'suave', [onde, ` · ${dataHora(c.em)}`])]),
                         textoDe(c),
-                        el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)), botao('Apagar', () => apagar(c), 'btn perigo')]),
+                        el('div', 'ferramentas', [botao('Passar tarja…', () => tarja(c)), c.censurado ? botao('Tirar tarjas', () => censurar(c, [])) : '', estado.admin ? botao('Ver conta', () => window.EnzoOS.abrirPerfil(c.autor.id)) : '', botao('Apagar', () => apagar(c), 'btn perigo')]),
                     ]);
                 }) : [el('p', 'vazio', e.q ? 'Nenhuma carta com isso.' : 'Nenhuma carta ainda.')]),
                 el('div', 'rodape-tab', [el('span', ''), el('span', '', [e.pagina > 1 ? botao('‹ Mais novas', () => { e.pagina--; carregar(); }) : '', d.maisPaginas ? botao('Mais antigas ›', () => { e.pagina++; carregar(); }) : ''])]));

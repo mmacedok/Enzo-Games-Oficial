@@ -81,8 +81,8 @@
     // ------------------------------------------------------------ programa
     async function editor(corpo, ctx, jan) {
         const { el, botao, api, n, catalogo, nomeCapitulo, confirmar, abas } = U();
-        const [base, { resumo }] = await Promise.all([
-            catalogo(), api('/api/admin/areas'),
+        const [base, { resumo }, meus] = await Promise.all([
+            catalogo(), api('/api/admin/areas'), window.EnzoOS.meusCapitulos(),
             imagens ? null : fetch('data/images.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => { imagens = d; }),
         ]);
         const contagem = new Map(resumo.map((r) => [`${r.comicId}/${r.chapterId}`, r.total]));
@@ -486,7 +486,7 @@
         function todosCapitulos() {
             const saida = [];
             for (const c of [...base.comics].sort((x, y) => (x.featured === false) - (y.featured === false) || (y.order || 0) - (x.order || 0))) {
-                for (const k of c.chapters || []) saida.push({ comicId: c.id, chapterId: String(k.id), nome: nomeCapitulo(base, c.id, k.id), grupo: c.featured === false ? c.title : 'Série principal', capa: k.cover || (c.featured === false ? null : c.cover) || c.cover, paginas: k.pages || [] });
+                for (const k of c.chapters || []) if (!meus || meus.has(`${c.id}/${k.id}`)) saida.push({ comicId: c.id, chapterId: String(k.id), nome: nomeCapitulo(base, c.id, k.id), grupo: c.featured === false ? c.title : 'Série principal', capa: k.cover || (c.featured === false ? null : c.cover) || c.cover, paginas: k.pages || [] });
             }
             return saida;
         }
@@ -509,7 +509,7 @@
 
         async function abrirCapitulo(id, naPagina) {
             const i = itens.find((x) => `${x.comicId}/${x.chapterId}` === id);
-            if (!i) { corpo.replaceChildren(el('p', 'vazio', 'Nenhum capítulo no site ainda.')); return; }
+            if (!i) { corpo.replaceChildren(el('p', 'vazio', meus ? 'Você ainda não é autor de nenhum capítulo. Publique um, ou peça a um administrador para te creditar.' : 'Nenhum capítulo no site ainda.')); return; }
             const r = await api(`/api/admin/areas?${new URLSearchParams({ comic: i.comicId, capitulo: i.chapterId })}`);
             areas = r.areas.map(doServidor);
             passado.length = 0; futuro.length = 0;

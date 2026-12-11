@@ -16,6 +16,7 @@ const user = require('./user.js');
 const leitores = require('./leitores.js');
 const admin = require('./admin.js');
 const lancamentos = require('./lancamentos.js');
+const autores = require('./autores.js');
 const comentarios = require('./comentarios.js');
 const baralho = require('./baralho.js');
 const tcg = require('./tcg.js');
@@ -27,7 +28,7 @@ const midia = require('./midia.js');
 const eventos = require('./eventos.js');
 const SCHEMA = require('./schema.js');
 
-const ROTAS = [...auth.rotas, ...games.rotas, ...user.rotas, ...leitores.rotas, ...admin.rotas, ...lancamentos.rotas, ...comentarios.rotas, ...baralho.rotas, ...tcg.rotas, ...acessos.rotas, ...upload.rotas, ...leituras.rotas, ...areas.rotas, ...midia.rotas, ...eventos.rotas];
+const ROTAS = [...auth.rotas, ...games.rotas, ...user.rotas, ...leitores.rotas, ...admin.rotas, ...lancamentos.rotas, ...comentarios.rotas, ...baralho.rotas, ...tcg.rotas, ...acessos.rotas, ...upload.rotas, ...leituras.rotas, ...autores.rotas, ...areas.rotas, ...midia.rotas, ...eventos.rotas];
 
 function acharRota(metodo, caminho) {
     let caminhoExiste = false;
@@ -101,10 +102,10 @@ function createApi({ db, env = process.env, verificarGoogle, agora = Date.now, a
             await pronto;
             await auth.carregarSessao(ctx);
             if (rota.login && !ctx.usuario) throw new HttpError(401, 'faça login para continuar');
-            // Rotas de admin não existem para quem não é admin.
-            if (rota.admin && !admin.ehAdmin(config, ctx.usuario)) throw new HttpError(404, 'rota não encontrada');
-            // Rota do moderador: o admin também entra.
-            if (rota.moderador && !admin.ehAdmin(config, ctx.usuario) && !admin.ehModerador(config, ctx.usuario)) throw new HttpError(404, 'rota não encontrada');
+            // Rotas da equipe não existem para quem não é da equipe.
+            // `moderador` e `autor` abrem a rota também para essas funções (o admin entra em todas).
+            if ((rota.admin || rota.moderador || rota.autor) && !admin.ehAdmin(config, ctx.usuario)
+                && !(rota.moderador && admin.ehModerador(config, ctx.usuario)) && !(rota.autor && admin.ehAutor(ctx.usuario))) throw new HttpError(404, 'rota não encontrada');
             const dados = await rota.executar(ctx);
             await acessos.registrarAcesso(ctx);
             return json(200, dados, ctx.headers);
