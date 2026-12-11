@@ -19,6 +19,7 @@
             ['arquivo', 'Som', 'arquivo', 'som'], ['volume', 'Volume', 'faixa'], ['repetir', 'Repetir sem parar', 'marca'],
             ['aoRepetir', 'Se clicar de novo', 'opcoes', [['parar', 'Para o som'], ['reiniciar', 'Começa de novo'], ['sobrepor', 'Toca por cima']]], ESPERAR] },
         musica: { nome: 'Música de fundo', novo: { arquivo: '', volume: 0.5, repetir: true }, campos: [['arquivo', 'Música', 'arquivo', 'som'], ['volume', 'Volume', 'faixa'], ['repetir', 'Repetir até sair do capítulo', 'marca']] },
+        trilha: { nome: 'Trilha sonora da página', novo: { arquivo: '', volume: 0.7, repetir: true, ate: 0 }, campos: [['arquivo', 'Música ou som', 'arquivo', 'som'], ['volume', 'Volume com a página inteira na tela', 'faixa'], ['repetir', 'Repetir enquanto a página estiver na tela', 'marca'], ['ate', 'Toca até a página', 'ate']] },
         'parar-som': { nome: 'Parar sons e música', novo: {}, campos: [] },
         imagem: { nome: 'Mostrar imagem', novo: { arquivo: '', modo: 'janela', entrada: 'pular', duracao: 0, legenda: '', esperar: false }, campos: [
             ['arquivo', 'Imagem', 'arquivo', 'imagem'], ['modo', 'Onde aparece', 'opcoes', [['janela', 'No meio da tela'], ['tela-cheia', 'Na tela inteira'], ['na-area', 'Em cima da caixa, na página']]],
@@ -44,6 +45,8 @@
         vibrar: { nome: 'Vibrar o celular', novo: { duracao: 300 }, campos: [['duracao', 'Dura', 'segundos']] },
     };
     const SO_FORA = ['senha', 'escolha', 'sorteio'];
+    // A trilha é da página, não de uma caixa: tem quadro próprio e nunca aparece desenhada.
+    const ehTrilha = (a) => a.acoes[0]?.tipo === 'trilha';
     const nova = (tipo, extra = {}) => ({ tipo, atraso: 0, ...clonar(ACOES[tipo].novo), ...extra });
 
     /** Modelos prontos: um clique e só falta escolher o arquivo ou escrever o texto. */
@@ -52,7 +55,6 @@
         { nome: 'Som ao clicar', acoes: () => [nova('som')] },
         { nome: 'Imagem surpresa', acoes: () => [nova('imagem')] },
         { nome: 'Susto', acoes: () => [nova('som'), nova('imagem', { modo: 'tela-cheia', entrada: 'susto', duracao: 1200 }), nova('efeito', { efeito: 'tremer', duracao: 800 })] },
-        { nome: 'Trilha a partir daqui', area: { gatilho: 'aparecer', nome: 'Trilha sonora' }, acoes: () => [nova('musica')] },
         { nome: 'Porta com senha', acoes: () => [nova('senha', { pergunta: 'Qual é a senha?', erro: 'Senha errada!' }), nova('texto', { texto: 'A porta abriu!', estilo: 'recordatorio' })] },
         { nome: 'Passagem secreta', acoes: () => [nova('efeito', { efeito: 'flash', duracao: 600 }), nova('ir-capitulo', { atraso: 400 })] },
         { nome: 'Achou o segredo', area: { repeticao: 'uma-vez' }, acoes: () => [nova('efeito', { efeito: 'confete', duracao: 2500 }), nova('texto', { texto: 'Você achou um segredo!', estilo: 'grito', duracao: 3000 })] },
@@ -98,28 +100,31 @@
         const folha = el('div', 'ed-folha');
         const palco = el('div', 'ed-palco fundo', folha);
         const lado = el('div', 'ed-lado');
-        const bTestar = botao('Testar', () => testar(!testando));
+        const leitor = el('div', 'ed-leitor fundo');   // o leitor de verdade, durante o teste
+        const bTestar = botao('Testar no leitor', () => testar(!testando));
+        const bTrilha = botao('Trilha sonora…', () => { selecionar(null); lado.querySelector('.ed-trilha').scrollIntoView({ block: 'nearest' }); });
         const bDesfazer = botao('Desfazer', () => voltar(passado, futuro)), bRefazer = botao('Refazer', () => voltar(futuro, passado));
         bDesfazer.title = 'Ctrl+Z'; bRefazer.title = 'Ctrl+Y';
         const bNova = botao('Nova caixa', () => criar({ x: 35, y: 40, l: 30, a: 20 }));
         const zoomEm = (d) => () => { zoom = Math.min(250, Math.max(50, zoom + d)); folha.style.width = `${zoom}%`; };
         const ampliar = (texto, d, rotulo) => { const b = botao(texto, zoomEm(d)); b.setAttribute('aria-label', rotulo); b.title = rotulo; return b; };
         corpo.replaceChildren(el('div', 'ed', [
-            el('div', 'ferramentas ed-topo', [seletor, bNova, bDesfazer, bRefazer, ampliar('−', -25, 'Afastar'), ampliar('+', 25, 'Aproximar'), bTestar]),
-            miniaturas, palco, lado,
+            el('div', 'ferramentas ed-topo', [seletor, bNova, bTrilha, bDesfazer, bRefazer, ampliar('−', -25, 'Afastar'), ampliar('+', 25, 'Aproximar'), bTestar]),
+            miniaturas, palco, lado, leitor,
         ]));
 
         // ---------------------------------------------------------- salvar (sozinho, pouco depois de cada mudança)
         const doServidor = (a) => ({ ...a, chave: a.chave ?? ++chaves, estado: 'salva' });
         const limpa = ({ chave, estado, erro, relogio, ...a }) => a;
-        const daPagina = () => areas.filter((a) => a.pagina === pagina);
+        const daPagina = () => areas.filter((a) => a.pagina === pagina && !ehTrilha(a));
+        const trilhasEm = (p) => areas.filter((a) => ehTrilha(a) && a.pagina <= p && p <= a.acoes[0].ate);
         const atual = () => areas.find((a) => a.chave === sel) || null;
 
         function situacao() {
             const ruins = areas.filter((a) => a.estado === 'erro'), indo = areas.some((a) => a.estado === 'mudou' || a.estado === 'indo');
-            jan.status(testando ? 'Testando: use a página como um leitor. Nada é contado nem gravado.'
+            jan.status(testando ? 'Testando no leitor: use como um leitor usaria. Nada é contado nem gravado.'
                 : ruins.length ? `Não salvo (${ruins[0].nome || 'área nova'}): ${ruins[0].erro}` : indo ? 'Salvando…' : 'Tudo salvo. Vale no site na hora.', `${n(areas.length)} ${areas.length === 1 ? 'área' : 'áreas'} no capítulo`);
-            bDesfazer.disabled = testando || !passado.length; bRefazer.disabled = testando || !futuro.length; bNova.disabled = testando;
+            bDesfazer.disabled = !passado.length; bRefazer.disabled = !futuro.length;
         }
         function mudou(a) {
             a.estado = 'mudou';
@@ -178,7 +183,7 @@
                     delete b.id;   // a antiga já foi apagada no servidor
                     areas.push(b); mudou(b);
                 }
-                sel = chave; pagina = foto.pagina;
+                sel = ehTrilha(foto) ? null : chave; pagina = foto.pagina;
             }
             desenhar();
         }
@@ -206,6 +211,7 @@
             miniaturas.replaceChildren(...cap.paginas.map((p) => {
                 const quantas = areas.filter((a) => a.pagina === p.n).length;
                 const b = botao([p.src ? Object.assign(el('img'), { src: p.mini || p.src, alt: '', loading: 'lazy' }) : el('span', 'ed-sem-imagem'), el('span', '', p.rotulo), quantas ? el('b', 'tag', n(quantas)) : ''], () => irPara(p.n), 'ed-mini');
+                if (trilhasEm(p.n).length) b.append(Object.assign(el('b', 'tag ed-nota', '♪'), { title: 'Tem trilha sonora' }));
                 b.setAttribute('aria-current', String(p.n === pagina));
                 b.title = quantas ? `${p.rotulo}: ${quantas} ${quantas === 1 ? 'área' : 'áreas'}` : p.rotulo;
                 return b;
@@ -213,7 +219,6 @@
         }
         function irPara(i) {
             pagina = i; sel = null;
-            if (testando) testar(false);
             desenhar();
             palco.scrollTop = 0;
             miniaturas.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -228,7 +233,6 @@
         function posicionar(no, c) { Object.assign(no.style, { left: `${c.x}%`, top: `${c.y}%`, width: `${c.l}%`, height: `${c.a}%` }); }
         function desenharCaixas() {
             folha.querySelectorAll('.ed-caixa').forEach((c) => c.remove());
-            if (testando) return;
             for (const a of daPagina()) {
                 const c = el('div', `ed-caixa${a.forma === 'elipse' ? ' ed-caixa--oval' : ''}`, el('span', 'ed-caixa-nome', a.nome));
                 c.dataset.chave = a.chave;
@@ -258,7 +262,7 @@
 
         // Desenhar, mover e esticar. No toque, arrastar o vazio rola a página: a caixa nova vem do botão.
         folha.addEventListener('pointerdown', (e) => {
-            if (testando || e.button) return;
+            if (e.button) return;
             const r = folha.getBoundingClientRect();
             const em = (m) => ({ x: Math.min(100, Math.max(0, ((m.clientX - r.left) / r.width) * 100)), y: Math.min(100, Math.max(0, ((m.clientY - r.top) / r.height) * 100)) });
             const no = e.target.closest('.ed-caixa'), alca = e.target.dataset.alca, p0 = em(e);
@@ -334,16 +338,56 @@
         }
 
         // ---------------------------------------------------------- testar
-        function testar(ligar) {
-            testando = ligar;
-            bTestar.setAttribute('aria-pressed', String(ligar));
-            window.EnzoAreas.parar();
-            folha.querySelectorAll('.area-interativa').forEach((b) => b.remove());
-            desenharCaixas(); situacao();
-            if (ligar) window.EnzoAreas.montar(new Map([[pagina, folha]]), daPagina().filter((a) => a.ativo).map((a) => ({ ...limpa(a), id: a.id || `nova-${a.chave}` })), { previa: true, palco: folha });
-            lado.inert = ligar;
+        // Abre o leitor de verdade (reader.html?teste) dentro da janela, com as áreas como estão aqui, salvas ou não.
+        const ESCOPOS = { pagina: 'Só esta página', vizinhas: 'Esta página e as vizinhas', mudancas: 'Todas as páginas com área ou trilha', capitulo: 'Capítulo inteiro' };
+        const comTrilha = (a) => [a.pagina - 1, a.acoes[0].ate + 1];   // com uma página antes e uma depois, para ouvir o som chegar e ir embora
+
+        function paginasDoTeste(escopo) {
+            const faixas = {
+                pagina: () => [[pagina, pagina]],
+                vizinhas: () => [[pagina - 1, pagina + 1], ...trilhasEm(pagina).map(comTrilha)],
+                mudancas: () => [[pagina, pagina], ...areas.map((a) => (ehTrilha(a) ? comTrilha(a) : [a.pagina, a.pagina]))],
+                capitulo: () => [[-1, Infinity]],
+            }[escopo]();
+            return cap.paginas.filter((p) => p.original && faixas.some(([de, ate]) => p.n >= de && p.n <= ate)).map((p) => p.n);
         }
-        jan.aoFechar(() => window.EnzoAreas.parar());
+        /** Quantas páginas este teste pede: uma basta para clique; trilha precisa das vizinhas; pular de página, do capítulo. */
+        function escopoIdeal(quais) {
+            if (quais.some(ehTrilha)) return 'vizinhas';
+            const acoes = quais.flatMap((a) => a.acoes).flatMap((x) => [x, ...(x.opcoes || []).flatMap((o) => o.acoes)]);
+            if (acoes.some((x) => x.tipo === 'ir-pagina')) return 'capitulo';
+            return acoes.some((x) => x.tipo === 'mostrar-area' && areas.find((a) => a.id === x.area)?.pagina !== pagina) ? 'mudancas' : 'pagina';
+        }
+
+        function testar(ligar, quais = [...daPagina(), ...trilhasEm(pagina)]) {
+            testando = ligar;
+            corpo.firstChild.classList.toggle('ed--testando', ligar);
+            bTestar.textContent = ligar ? '← Voltar a editar' : 'Testar no leitor';
+            situacao();
+            leitor.replaceChildren();
+            if (!ligar) { delete window.EnzoTeste; return; }
+            const quadro = el('iframe');
+            quadro.title = 'Leitor de teste';
+            const escopo = lista(Object.entries(ESCOPOS), escopoIdeal(quais), () => abrir());
+            escopo.setAttribute('aria-label', 'Páginas do teste');
+            const celular = marca('Tela de celular', false, (sim) => leitor.classList.toggle('ed-leitor--celular', sim));
+            leitor.classList.remove('ed-leitor--celular');
+            const dica = el('span', 'suave');
+            function abrir() {
+                const mostrar = paginasDoTeste(escopo.value);
+                dica.textContent = areas.some((a) => ehTrilha(a) && mostrar.some((n) => n >= a.pagina && n <= a.acoes[0].ate)) ? 'Role devagar: o som fica grudado na página e vai embora com ela.' : '';
+                window.EnzoTeste = {
+                    db: { ...base, comics: [{ id: cap.comicId, title: cap.titulo, featured: false, cover: cap.paginas.find((p) => p.n === -1)?.original, chapters: [{ id: cap.chapterId, pages: cap.paginas.filter((p) => p.n >= 0).map((p) => p.original) }] }] },
+                    areas: areas.filter((a) => a.ativo && a.acoes.length).map((a) => ({ ...clonar(limpa(a)), id: a.id || `nova-${a.chave}` })),
+                    mostrar, inicio: pagina, enderecoDe: window.OsMidia.url,
+                };
+                quadro.src = `reader.html?previa=1&teste=${Date.now()}`;
+            }
+            quadro.addEventListener('load', () => quadro.contentWindow.focus());
+            abrir();
+            leitor.append(el('div', 'ferramentas', [escopo, celular, botao('Começar de novo', abrir), dica]), quadro);
+        }
+        jan.aoFechar(() => { delete window.EnzoTeste; });
 
         // ---------------------------------------------------------- painel da direita
         const campo = (rotulo, no, dica) => el('label', 'ed-campo', [rotulo ? el('span', '', rotulo) : '', no, dica ? el('small', 'suave', dica) : '']);
@@ -352,13 +396,17 @@
         const linha = (valor, aoMudar, extra = {}) => { const i = Object.assign(el(extra.longo ? 'textarea' : 'input', 'campo'), { value: valor ?? '', ...extra }); i.addEventListener('input', () => aoMudar(i.value)); return i; };
         const numeroDe = (valor, aoMudar, extra) => { const i = linha(valor, (v) => { if (v !== '' && Number.isFinite(Number(v))) aoMudar(Number(v)); }, { type: 'number', ...extra }); i.classList.add('ed-numero'); return i; };
 
+        /** Várias letras seguidas viram um desfazer só: `fechar` (no fim da edição de um campo) guarda o passo. */
+        function lembrador(a) {
+            let foto = clonar(limpa(a));
+            const fechar = () => { if (JSON.stringify(foto) === JSON.stringify(limpa(a))) return; passado.push({ antes: { [a.chave]: foto }, depois: { [a.chave]: clonar(limpa(a)) } }); futuro.length = 0; foto = clonar(limpa(a)); situacao(); };
+            return { fechar, pronto: () => { fechar(); mudou(a); } };
+        }
+
         function desenharLado() {
             const a = atual();
             if (!a) { semSelecao(); return; }
-            // Várias letras seguidas viram um desfazer só: a foto é de quando o campo ganhou foco.
-            let foto = clonar(limpa(a));
-            const fechar = () => { if (JSON.stringify(foto) === JSON.stringify(limpa(a))) return; passado.push({ antes: { [a.chave]: foto }, depois: { [a.chave]: clonar(limpa(a)) } }); futuro.length = 0; foto = clonar(limpa(a)); situacao(); };
-            const pronto = () => { fechar(); mudou(a); };
+            const { fechar, pronto } = lembrador(a);
             const t = abas([{ id: 'acoes', nome: 'O que acontece' }, { id: 'quando', nome: 'Quando' }, { id: 'caixa', nome: 'Caixa' }], (id, painel) => {
                 aba = id;
                 painel.replaceChildren(...{ acoes: () => painelAcoes(a, pronto), quando: () => painelQuando(a, pronto), caixa: () => painelCaixa(a, pronto) }[id]());
@@ -367,7 +415,7 @@
             nome.addEventListener('change', fechar);
             t.no.addEventListener('change', fechar);
             lado.replaceChildren(campo('Nome (só a equipe vê)', nome), t.no, el('div', 'ferramentas ed-rodape', [
-                botao('Testar esta área', () => window.EnzoAreas.executar({ ...limpa(a), id: a.id || 'nova' }, folha.querySelector(`[data-chave="${a.chave}"]`), { previa: true, palco: folha })),
+                botao('Testar no leitor', () => testar(true, [a])),
                 botao('Duplicar', () => { copiada = copiaDe(a); colar(); }), botao('Apagar', apagarSel, 'btn perigo'),
             ]));
             t.ir(aba);
@@ -375,10 +423,34 @@
 
         function semSelecao() {
             const minhas = daPagina();
-            lado.replaceChildren(el('div', 'cartao', [
-                el('h3', '', 'Como fazer'), el('ol', 'ed-passos', [el('li', '', 'Arraste o mouse em cima da página para desenhar uma caixa. No celular, use Nova caixa.'), el('li', '', 'Escolha o que acontece: som, imagem, texto, link…'), el('li', '', 'Clique em Testar e use a página como um leitor.')]),
+            lado.replaceChildren(quadroTrilha(), el('div', 'cartao', [
+                el('h3', '', 'Como fazer'), el('ol', 'ed-passos', [el('li', '', 'Arraste o mouse em cima da página para desenhar uma caixa. No celular, use Nova caixa.'), el('li', '', 'Escolha o que acontece: som, imagem, texto, link…'), el('li', '', 'Clique em Testar no leitor para ver como fica no site.')]),
             ]), el('div', 'cartao', [el('h3', '', 'Áreas desta página'), minhas.length ? el('div', 'ed-lista', minhas.map((a) => botao([el('b', '', a.nome), el('span', 'suave', a.acoes.map((x) => ACOES[x.tipo]?.nome).join(', ') || 'sem ação')], () => selecionar(a.chave), 'btn ed-item'))) : el('p', 'vazio', 'Nenhuma ainda.')]),
             copiada ? botao(`Colar "${copiada.nome}" aqui`, colar) : '');
+        }
+
+        /** Trilha sonora da página aberta: escolher o som já liga. */
+        function quadroTrilha() {
+            const a = areas.find((x) => ehTrilha(x) && x.pagina === pagina), outras = trilhasEm(pagina).filter((x) => x !== a);
+            const quadro = el('div', 'cartao ed-trilha', el('h3', '', 'Trilha sonora desta página'));
+            const refazer = () => { desenharMiniaturas(); desenharLado(); };
+            for (const o of outras) quadro.append(el('p', 'suave', `A trilha da ${cap.paginas.find((p) => p.n === o.pagina)?.rotulo || 'outra página'} também toca aqui.`));
+            if (!a) {
+                const acao = nova('trilha', { ate: pagina });
+                quadro.append(el('p', 'suave', 'Começa quando a página aparece e vai baixando conforme ela sai da tela, como se o som estivesse colado nela.'),
+                    controle(null, acao, ACOES.trilha.campos[0], () => {
+                        const t = { ...PADRAO, nome: 'Trilha sonora', gatilho: 'aparecer', caixa: { x: 0, y: 0, l: 100, a: 100 }, acoes: [acao], pagina, chave: ++chaves };
+                        lembrando([t.chave], () => { areas.push(t); });
+                        mudou(t); refazer();
+                    }));
+                return quadro;
+            }
+            const { fechar, pronto } = lembrador(a);
+            quadro.addEventListener('change', fechar);
+            quadro.append(...ACOES.trilha.campos.map((c) => controle(a, a.acoes[0], c, () => { pronto(); refazer(); }, () => mudou(a))), el('div', 'ferramentas ed-rodape', [
+                botao('Testar no leitor', () => testar(true, [a])), botao('Tirar trilha', () => { lembrando([a.chave], () => tirar(a)); refazer(); }, 'btn perigo'),
+            ]));
+            return quadro;
         }
 
         // --- aba "O que acontece"
@@ -399,7 +471,7 @@
         function listaDeAcoes(area, acoes, dentro, refazer, mudei) {
             const mais = el('select', 'campo');
             mais.setAttribute('aria-label', 'Adicionar ação');
-            mais.append(new Option(acoes.length ? 'Adicionar outra ação…' : 'Adicionar ação…', ''), ...Object.entries(ACOES).filter(([t]) => !dentro || !SO_FORA.includes(t)).map(([t, x]) => new Option(x.nome, t)));
+            mais.append(new Option(acoes.length ? 'Adicionar outra ação…' : 'Adicionar ação…', ''), ...Object.entries(ACOES).filter(([t]) => t !== 'trilha' && (!dentro || !SO_FORA.includes(t))).map(([t, x]) => new Option(x.nome, t)));
             mais.addEventListener('change', () => { acoes.push(nova(mais.value)); refazer(); });
             mais.disabled = acoes.length >= (dentro ? 6 : 12);
             const peca = (texto, rotulo, fn, desligada) => { const b = botao(texto, fn); b.title = rotulo; b.setAttribute('aria-label', rotulo); b.disabled = Boolean(desligada); return b; };
@@ -429,20 +501,34 @@
             if (tipo === 'faixa') { const i = linha(x[chave], (v) => por(Number(v)), { type: 'range', min: 0, max: 1, step: 0.05 }); i.value = x[chave]; i.className = 'ed-faixa'; return campo(rotulo, i); }
             if (tipo === 'arquivo') {
                 const nome = el('span', `ed-arquivo fundo${x[chave] ? '' : ' falta'}`, x[chave] ? x[chave].split('/').pop().replace(/-[0-9a-f]{8}(\.\w+)$/, '$1') : 'nenhum arquivo');
-                const abrir = botao('Escolher…', async () => { const p = await window.OsMidia.escolher(extra); if (p) { x[chave] = p; if (x.tipo === 'video') x.youtube = ''; refazer(); } });
-                return el('div', 'ed-campo', [el('span', '', rotulo), el('div', 'ed-escolher', [extra === 'imagem' && x[chave] ? Object.assign(el('img'), { src: window.OsMidia.url(x[chave]), alt: '' }) : '', nome, abrir])]);
+                const usar = (p) => { if (p) { x[chave] = p; if (x.tipo === 'video') x.youtube = ''; refazer(); } };
+                const enviar = async (arquivo) => {
+                    const antes = nome.textContent;
+                    bEnviar.disabled = true;
+                    try { usar(await window.OsMidia.enviar(extra, (t) => { nome.textContent = t; }, arquivo)); } catch (erro) { U().alertar(erro.message); }
+                    nome.textContent = antes; bEnviar.disabled = false;
+                };
+                const bEnviar = botao('Enviar do computador…', () => enviar());
+                const no = el('div', 'ed-campo ed-solta', [el('span', '', rotulo), el('div', 'ed-escolher', [extra === 'imagem' && x[chave] ? Object.assign(el('img'), { src: window.OsMidia.url(x[chave]), alt: '' }) : '', nome]),
+                    el('div', 'ed-escolher', [bEnviar, botao('Biblioteca…', async () => usar(await window.OsMidia.escolher(extra)))])]);
+                no.title = 'Também dá para soltar o arquivo aqui';
+                no.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); no.classList.add('sobre'); } });
+                no.addEventListener('dragleave', () => no.classList.remove('sobre'));
+                no.addEventListener('drop', (e) => { e.preventDefault(); no.classList.remove('sobre'); if (e.dataTransfer.files[0]) enviar(e.dataTransfer.files[0]); });
+                return no;
             }
             if (tipo === 'youtube') {
                 const i = linha(x[chave], (v) => { const m = v.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|^)([\w-]{11})(?:[?&#].*)?$/); por(m ? m[1] : v.trim()); }, { placeholder: 'https://youtu.be/…' });
                 return campo(rotulo, i);
             }
             if (tipo === 'pagina') return campo(rotulo, lista(cap.paginas.map((p) => [p.n, p.rotulo]), x[chave], (v) => por(Number(v))));
+            if (tipo === 'ate') return campo(rotulo, lista(cap.paginas.filter((p) => p.n >= pagina).map((p) => [p.n, p.n === pagina ? 'Só esta' : p.rotulo]), x[chave], (v) => { por(Number(v)); desenharMiniaturas(); }));
             if (tipo === 'conquista') {
                 const C = window.EnzoConquistas;
                 return campo(rotulo, lista([...C.LISTA.map((c) => [c.id, c.titulo]), ...Array.from({ length: C.SECRETOS }, (_, i) => [C.idSecreto(i + 1), `Enzo secreto nº ${i + 1}`])], x[chave], por));
             }
             if (tipo === 'area') {
-                const outras = areas.filter((o) => o !== area && o.id);
+                const outras = areas.filter((o) => o !== area && o.id && !ehTrilha(o));
                 return campo(rotulo, lista([['', outras.length ? 'Escolha a área' : 'Desenhe outra área primeiro'], ...outras.map((o) => [o.id, `${o.nome}${o.oculta ? '' : ' (não começa escondida)'}`])], x[chave], por));
             }
             if (tipo === 'capitulo') {
@@ -518,7 +604,8 @@
             const lidas = locais ? locais.paginas : i.paginas;
             const quantas = Math.max(lidas.length, 1, ...areas.map((a) => a.pagina + 1));
             const de = (p, l) => (!p ? null : locais ? p : versao(p, l));
-            cap = { comicId: i.comicId, chapterId: i.chapterId, paginas: [...(capa ? [{ n: -1, rotulo: 'Capa', src: de(capa, 1000), mini: de(capa, 1) }] : []), ...Array.from({ length: quantas }, (_, k) => ({ n: k, rotulo: `Pág. ${k + 1}`, src: de(lidas[k], 1000), mini: de(lidas[k], 1) }))] };
+            const folhaDe = (n, rotulo, p) => ({ n, rotulo, original: p, src: de(p, 1000), mini: de(p, 1) });
+            cap = { comicId: i.comicId, chapterId: i.chapterId, titulo: i.nome, paginas: [...(capa ? [folhaDe(-1, 'Capa', capa)] : []), ...Array.from({ length: quantas }, (_, k) => folhaDe(k, `Pág. ${k + 1}`, lidas[k]))] };
             seletor.value = id;
             jan.titulo(i.nome);
             irPara(cap.paginas.some((p) => p.n === naPagina) ? naPagina : 0);

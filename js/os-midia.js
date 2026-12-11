@@ -2,6 +2,7 @@
 // Programa "Sons e imagens" do Enzo OS: a biblioteca de arquivos usados pelas áreas interativas (api/midia.js).
 //   OsMidia.programa(corpo, jan)   a janela
 //   OsMidia.escolher(tipo)         caixa para escolher (ou enviar) um arquivo -> caminho, ou null
+//   OsMidia.enviar(tipo, dizer, arquivo)   envia um do computador (abre a caixa do sistema se não vier `arquivo`) -> caminho, ou null
 //   OsMidia.url(caminho)           endereço que funciona já: arquivo recém-enviado só entra no site no próximo deploy
 // ============================================================================
 (() => {
@@ -11,13 +12,14 @@
     const TUDO = Object.values(TIPOS).map((t) => t.aceita).join(',');
     const locais = new Map();   // caminho -> blob: do arquivo enviado nesta visita
     const url = (caminho) => locais.get(caminho) || encodeURI(caminho || '');
-    window.EnzoAreas.enderecoDe = url;   // "Testar" e prévias usam o mesmo endereço
+
+    const tipoDe = (p) => (/\.(mp3|ogg|wav|m4a)$/.test(p) ? 'som' : /\.(mp4|webm)$/.test(p) ? 'video' : 'imagem');
 
     let tocando = null;
     const calar = () => { tocando?.pause(); tocando = null; };
 
     /** Envia os arquivos e publica num commit só. Devolve os caminhos. */
-    async function enviar(arquivos, dizer) {
+    async function enviarTodos(arquivos, dizer) {
         const prontos = [];
         for (const [i, f] of arquivos.entries()) {
             dizer(`Enviando ${i + 1} de ${arquivos.length}: ${f.name}`);
@@ -77,7 +79,7 @@
             try {
                 dados = await api('/api/admin/midia');
                 // O commit pode demorar a aparecer na listagem: o que acabou de subir entra na mão.
-                for (const p of locais.keys()) if (!dados.arquivos.some((a) => a.path === p)) dados.arquivos.push({ path: p, nome: p.split('/').pop(), tipo: /\.(mp3|ogg|wav|m4a)$/.test(p) ? 'som' : /\.(mp4|webm)$/.test(p) ? 'video' : 'imagem', emUso: 0, podeApagar: true });
+                for (const p of locais.keys()) if (!dados.arquivos.some((a) => a.path === p)) dados.arquivos.push({ path: p, nome: p.split('/').pop(), tipo: tipoDe(p), emUso: 0, podeApagar: true });
                 dados.arquivos.sort((a, b) => locais.has(b.path) - locais.has(a.path) || b.podeApagar - a.podeApagar || a.nome.localeCompare(b.nome, 'pt-BR'));
                 bEnviar.disabled = !dados.configurado;
                 dizer(dados.configurado ? `${n(dados.arquivos.length)} arquivos` : 'Envio desligado: falta o segredo GITHUB_TOKEN na Cloudflare (docs/UPLOAD.md).');
@@ -88,7 +90,7 @@
             if (!arquivos.length || bEnviar.disabled) return;
             bEnviar.disabled = true;
             try {
-                const paths = await enviar(arquivos, dizer);
+                const paths = await enviarTodos(arquivos, dizer);
                 if (escolher && paths.length === 1) { escolher(paths[0]); return; }
                 await carregar();
             } catch (x) { dizer(x.message); alertar(x.message); } finally { bEnviar.disabled = false; }
@@ -118,5 +120,18 @@
         return p;
     }
 
-    window.OsMidia = { programa, escolher, url };
+    async function enviar(tipo, dizer, arquivo = null) {
+        const f = arquivo || await new Promise((ok) => {
+            const i = Object.assign(document.createElement('input'), { type: 'file', accept: TIPOS[tipo].aceita });
+            i.addEventListener('change', () => ok(i.files[0] || null));
+            i.addEventListener('cancel', () => ok(null));
+            i.click();
+        });
+        if (!f) return null;
+        const [caminho] = await enviarTodos([f], dizer);
+        if (tipoDe(caminho) !== tipo) throw new Error(`"${f.name}" não serve aqui: escolha ${{ imagem: 'uma imagem', som: 'um som', video: 'um vídeo' }[tipo]}.`);
+        return caminho;
+    }
+
+    window.OsMidia = { programa, escolher, enviar, url };
 })();

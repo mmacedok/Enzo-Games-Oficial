@@ -157,6 +157,7 @@ input[type="range"] { accent-color: var(--selecao); }
 .funcoes dt { font-weight: 700; }
 .funcoes dd { margin: 0; }
 .creditos { display: grid; gap: 6px; }
+.creditos-varios { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; margin: 10px 0; }
 .credito { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .credito b { min-width: 150px; }
 .selo-cargo.ruim { color: var(--ruim); }

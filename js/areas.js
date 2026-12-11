@@ -3,10 +3,9 @@
 // mudam de capítulo... Feitas no painel (js/os-areas.js), guardadas no banco (api/areas.js, docs/PAINEL-90.md).
 // Se a API não responder, o gibi abre normalmente, só sem as áreas.
 //
-//   EnzoAreas.abrir(comicId, chapterId, container, viewport)   chamado a cada capítulo (js/reader.core.js)
-//   EnzoAreas.montar(paginas, areas, { previa })               paginas: Map(nº da página -> elemento)
-//   EnzoAreas.executar(area, elemento, { previa })             roda as ações (o "Testar" do painel usa previa)
-//   EnzoAreas.parar()                                          para sons e fecha o que estiver aberto
+//   EnzoAreas.abrir(comicId, chapterId, container, viewport, teste)   chamado a cada capítulo (js/reader.core.js)
+//     teste = { areas, inicio, enderecoDe } quando é o "Testar no leitor" do painel: nada é contado nem gravado
+//   EnzoAreas.parar()                                                 para sons e fecha o que estiver aberto
 // ============================================================================
 (() => {
     'use strict';
@@ -14,7 +13,8 @@
     let vez = 0;                  // muda a cada capítulo: ações atrasadas do anterior não rodam no novo
     let palco = null;             // { container, viewport, paginas, porId }
     let observador = null;
-    let trilha = null;
+    let fundo = null;             // música de fundo (ação `musica`), uma por vez
+    let enderecoDe = (caminho) => caminho;
     const sons = new Map();       // "área/passo" -> Audio tocando
     const abertos = [];           // o que está na tela; o último é o que o Esc fecha
 
@@ -27,7 +27,7 @@
     };
     const esperar = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
     const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const url = (caminho) => api.enderecoDe(caminho);
+    const url = (caminho) => enderecoDe(caminho);
 
     function camada() {
         let c = document.getElementById('areas-camada');
@@ -133,23 +133,149 @@
 
     function musica(a) {
         const arquivo = url(a.arquivo);
-        if (trilha && !trilha.paused && trilha.arquivo === arquivo) return;
+        if (fundo && !fundo.paused && fundo.arquivo === arquivo) return;
         window.EnzoMusicas?.parar();
-        sumir(trilha);
-        trilha = new Audio(arquivo);
-        trilha.arquivo = arquivo;
-        trilha.loop = a.repetir;
-        trilha.volume = a.volume;
-        tocar(trilha);
+        sumir(fundo);
+        fundo = new Audio(arquivo);
+        fundo.arquivo = arquivo;
+        fundo.loop = a.repetir;
+        fundo.volume = a.volume;
+        tocar(fundo);
     }
-    // Abriu uma música do gibi (botão ou discografia): a trilha da área dá lugar.
-    window.EnzoMusicas?.audio.addEventListener('play', () => { sumir(trilha); trilha = null; });
+    // Abriu uma música do gibi (botão ou discografia): a música de fundo dá lugar.
+    window.EnzoMusicas?.audio.addEventListener('play', () => { sumir(fundo); fundo = null; });
 
     function pararSons() {
         sons.forEach(calar);
         sons.clear();
-        sumir(trilha);
-        trilha = null;
+        sumir(fundo);
+        fundo = null;
+        for (const t of trilhas) t.calada = true;   // volta quando a página sair da tela e aparecer de novo
+    }
+
+    // ------------------------------------------------------------ trilha das páginas
+    // O som fica grudado na página: começa quando ela aparece e, conforme ela sai da tela, fica mais baixo, abafado e,
+    // pela distância que cresce (um atraso variável), com o tom do efeito Doppler. Web Audio porque o iPhone não deixa
+    // a página mudar o volume de um <audio>.
+    const DISTANCIA = 0.07;       // segundos de atraso com a página quase fora da tela: quanto maior, mais o tom muda
+    let trilhas = [];             // { area, acao, primeira, ultima, audio, atraso, filtro, ganho, perto, parou, calada, acabou }
+    let mesa = null;              // AudioContext
+    let quadro = 0;
+    let botaoSom = null;
+    let mudo = false;
+    try { mudo = localStorage.getItem('enzo-trilha-muda') === '1'; } catch { /* sem armazenamento: com som */ }
+
+    const limitar = (v) => Math.min(1, Math.max(0, v));
+    const outraMusica = () => Boolean((fundo && !fundo.paused) || (window.EnzoMusicas && !window.EnzoMusicas.audio.paused)
+        || document.querySelector('#areas-camada :is(video, iframe)'));
+    const acordar = () => { if (trilhas.length) quadro ||= requestAnimationFrame(ouvir); };
+
+    function criarTrilha(area, paginas) {
+        const acao = area.acoes[0];
+        const cobertas = [...paginas].filter(([n]) => n >= area.pagina && n <= acao.ate).sort((x, y) => x[0] - y[0]);
+        if (!cobertas.length) return;
+        mesa ??= new (window.AudioContext || window.webkitAudioContext)();
+        mesa.onstatechange = acordar;
+        const audio = new Audio();
+        audio.preload = 'none';
+        audio.src = url(acao.arquivo);
+        audio.loop = acao.repetir;
+        const atraso = mesa.createDelay(0.5), filtro = mesa.createBiquadFilter(), ganho = mesa.createGain();
+        filtro.type = 'lowpass';
+        ganho.gain.value = 0;
+        mesa.createMediaElementSource(audio).connect(atraso).connect(filtro).connect(ganho).connect(mesa.destination);
+        const t = { area, acao, primeira: cobertas[0][1], ultima: cobertas.at(-1)[1], audio, atraso, filtro, ganho, perto: -1 };
+        audio.addEventListener('ended', () => { t.acabou = true; });
+        trilhas.push(t);
+    }
+
+    /** Quanto a página ocupa do que poderia ocupar da tela: 1 = à vista (com uma folga de 20%), 0 = fora. */
+    function presenca(t, tela) {
+        const topo = t.primeira.getBoundingClientRect().top, base = t.ultima.getBoundingClientRect().bottom;
+        t.longe = Math.max(topo - tela.bottom, tela.top - base);
+        return limitar((Math.min(base, tela.bottom) - Math.max(topo, tela.top)) / (0.8 * Math.min(tela.height, base - topo || 1)));
+    }
+
+    function ouvir() {
+        quadro = 0;
+        const tela = palco.viewport.getBoundingClientRect(), calar = mudo || document.hidden || outraMusica();
+        let maior = 0, viva = false;
+        for (const t of trilhas) {
+            const perto = presenca(t, tela), { audio } = t;
+            if (!perto) t.calada = t.acabou = false;
+            else if (t.calada || t.acabou) { /* espera a página sair e voltar */ } else maior = Math.max(maior, perto);
+            if (t.longe < tela.height * 2 && audio.preload === 'none') audio.preload = 'auto';
+            const toca = perto > 0 && !calar && !t.calada && !t.acabou && mesa.state === 'running';
+            if (toca && audio.paused && !t.abrindo) {
+                t.abrindo = true;
+                audio.play().catch(() => {}).finally(() => { t.abrindo = false; });
+            }
+            const alvo = toca ? perto : 0;
+            if (Math.abs(alvo - t.perto) > 0.003 || (alvo === 0) !== (t.perto === 0)) {
+                const agora = mesa.currentTime;
+                t.ganho.gain.setTargetAtTime(t.acao.volume * alvo ** 1.6, agora, 0.08);
+                t.filtro.frequency.setTargetAtTime(450 * 44 ** alvo, agora, 0.08);
+                t.atraso.delayTime.setTargetAtTime(DISTANCIA * (1 - perto), agora, 0.2);
+                t.perto = alvo;
+            }
+            if (toca) { t.parou = 0; contar(t); }
+            else if (!audio.paused && !t.abrindo) {
+                t.parou ||= performance.now();
+                if (performance.now() - t.parou > 500) audio.pause();   // o volume já chegou a zero
+            }
+            viva ||= perto > 0 || !audio.paused;
+        }
+        mostrarSom(maior);
+        if (viva) acordar();
+    }
+
+    function contar(t) {
+        if (t.contada || palco.teste) return;
+        t.contada = true;
+        window.EnzoRastro?.registrar('area', { comicId: t.area.comicId, chapterId: t.area.chapterId, n: t.area.pagina, alvo: t.area.id });
+    }
+
+    /** O navegador só deixa tocar depois de um toque; no iPhone cada <audio> precisa começar dentro dele. */
+    let liberadoEm = 0;
+    function liberar(e) {
+        if (!trilhas.length || mesa.state === 'running') return;
+        liberadoEm = e.timeStamp;
+        mesa.resume().then(acordar, () => {});
+        for (const t of trilhas) if (t.audio.paused && !t.abrindo) { t.abrindo = true; t.audio.play().catch(() => {}).finally(() => { t.abrindo = false; acordar(); }); }
+    }
+    for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, liberar, true);
+    document.addEventListener('scroll', acordar, { capture: true, passive: true });
+    window.addEventListener('resize', acordar);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) for (const t of trilhas) t.audio.pause(); else acordar(); });
+
+    /** Botão de ligar e desligar a trilha: só aparece com uma página que tem trilha na tela. */
+    function mostrarSom(perto) {
+        if (!perto) { if (botaoSom) botaoSom.hidden = true; return; }
+        if (!botaoSom) {
+            botaoSom = el('button', 'area-som', el('i', 'area-som-icone'), el('span'));
+            botaoSom.id = 'area-som';
+            botaoSom.type = 'button';
+            botaoSom.addEventListener('click', (e) => {
+                if (e.timeStamp - liberadoEm < 600) return;   // este toque foi o que liberou o som
+                mudo = !mudo;
+                try { localStorage.setItem('enzo-trilha-muda', mudo ? '1' : '0'); } catch { /* vale só agora */ }
+                acordar();
+            });
+            document.body.append(botaoSom);
+        }
+        const estado = mudo ? 'mudo' : mesa.state === 'running' ? 'ligado' : 'espera';
+        const texto = { mudo: 'Trilha desligada', espera: 'Toque para ouvir a trilha', ligado: palco.teste ? `Trilha: ${Math.round(perto * 100)}%` : 'Trilha ligada' }[estado];
+        botaoSom.hidden = false;
+        if (botaoSom.dataset.estado !== estado) botaoSom.dataset.estado = estado;
+        if (botaoSom.lastChild.textContent !== texto) botaoSom.lastChild.textContent = texto;
+    }
+
+    function largarTrilhas() {
+        cancelAnimationFrame(quadro);
+        quadro = 0;
+        for (const t of trilhas) { t.audio.pause(); t.audio.removeAttribute('src'); t.ganho.disconnect(); }
+        trilhas = [];
+        if (botaoSom) botaoSom.hidden = true;
     }
 
     // ------------------------------------------------------------ coisas que aparecem
@@ -288,7 +414,7 @@
             setTimeout(() => no.remove(), quantas ? duracao * 1.4 : duracao);
             return;
         }
-        const alvo = ctx.palco || palco?.container || document.body;
+        const alvo = palco.container;
         const classe = `area-treme--${a.efeito}`;
         alvo.style.setProperty('--duracao', `${duracao}ms`);
         if (a.efeito === 'zoom' && ctx.elemento) {
@@ -351,8 +477,8 @@
             try { await navigator.clipboard.writeText(a.texto); aviso(a.aviso || 'Copiado!'); } catch { aviso('Não deu para copiar neste navegador.'); }
         },
         'mostrar-area': (a, ctx) => {
-            const alvo = (ctx.porId || palco?.porId)?.get(a.area);
-            if (!alvo) { if (ctx.previa) aviso('Aqui aparece a outra área.'); return; }
+            const alvo = palco.porId.get(a.area);
+            if (!alvo) { if (ctx.previa) aviso('Aqui aparece uma área que não está neste teste.'); return; }
             alvo.hidden = false;
             alvo.classList.add('area-revelada');
         },
@@ -375,7 +501,7 @@
         for (const [i, a] of acoes.entries()) {
             if (a.atraso) await esperar(a.atraso);
             if (ctx.vez !== vez) return 'parar';
-            if (ctx.previa && SO_AVISA[a.tipo]) { aviso(SO_AVISA[a.tipo](a)); continue; }
+            if (ctx.previa && SO_AVISA[a.tipo] && !(a.tipo === 'ir-pagina' && palco.paginas.has(a.pagina))) { aviso(SO_AVISA[a.tipo](a)); continue; }
             try {
                 const fim = ACOES[a.tipo]?.(a, { ...ctx, passo: `${ctx.antes || ''}${ctx.base + i}` });
                 if ((SEMPRE_ESPERA.has(a.tipo) || a.esperar) && await fim === 'parar') return 'parar';
@@ -396,7 +522,8 @@
         try { memoria(a).setItem(`enzo-area:${a.id}`, '1'); } catch { /* sem armazenamento: repete */ }
     };
 
-    async function executar(area, elemento, { previa = false, palco: onde = null, porId = null } = {}) {
+    async function executar(area, elemento) {
+        const previa = palco.teste;
         if (rodando.has(area.id) || (!previa && jaFoi(area))) return;
         rodando.add(area.id);
         if (!previa) {
@@ -404,10 +531,10 @@
             window.EnzoRastro?.registrar('area', { comicId: area.comicId, chapterId: area.chapterId, n: area.pagina, alvo: area.id });
         }
         const minha = vez;
-        try { await rodar(area.acoes, { area, elemento, previa, palco: onde, porId, base: 0, vez }); } finally { if (minha === vez) rodando.delete(area.id); }
+        try { await rodar(area.acoes, { area, elemento, previa, base: 0, vez }); } finally { if (minha === vez) rodando.delete(area.id); }
     }
 
-    function criar(area, opcoes) {
+    function criar(area) {
         const b = el('button', `area-interativa area-interativa--${area.visual} area-cursor--${area.cursor}`);
         b.type = 'button';
         b.dataset.area = area.id;
@@ -416,7 +543,7 @@
         if (area.rotulo) b.title = area.rotulo;
         const { x, y, l, a } = area.caixa;
         Object.assign(b.style, { left: `${x}%`, top: `${y}%`, width: `${l}%`, height: `${a}%`, borderRadius: area.forma === 'elipse' ? '50%' : '' });
-        const agir = () => executar(area, b, opcoes);
+        const agir = () => executar(area, b);
 
         if (area.gatilho === 'aparecer') {
             b.tabIndex = -1;
@@ -460,17 +587,19 @@
     }
 
     /** Cria os botões das áreas em cima das páginas e devolve Map(id -> botão). */
-    function montar(paginas, areas, opcoes = {}) {
+    function montar(paginas, areas) {
         observador?.disconnect();
         observador = new IntersectionObserver((vistos) => { for (const v of vistos) if (v.isIntersecting) v.target.agir(); }, { threshold: 0.35 });
         const porId = new Map();
         for (const area of areas) {
+            if (area.acoes[0]?.tipo === 'trilha') { criarTrilha(area, paginas); continue; }
             const pagina = paginas.get(area.pagina);
             if (!pagina) continue;
-            const b = criar(area, { ...opcoes, porId });
+            const b = criar(area);
             porId.set(area.id, b);
             pagina.append(b);
         }
+        acordar();
         return porId;
     }
 
@@ -478,19 +607,26 @@
         vez++;
         rodando.clear();
         pararSons();
+        largarTrilhas();
         for (const fechar of [...abertos]) fechar();
         document.getElementById('areas-camada')?.replaceChildren();
         document.querySelectorAll('.area-na-pagina').forEach((n) => n.remove());
         observador?.disconnect();
     }
 
-    async function abrir(comicId, chapterId, container, viewport) {
+    async function abrir(comicId, chapterId, container, viewport, teste = null) {
         parar();
         const minha = vez;
-        const paginas = new Map([...container.querySelectorAll('.page-wrapper:not(.cover-wrapper)')].map((p, i) => [i, p]));
-        const capa = container.querySelector('.cover-wrapper');
-        if (capa) paginas.set(-1, capa);
-        palco = { container, viewport, paginas, porId: new Map() };
+        const paginas = new Map([...container.querySelectorAll('[data-pagina]')].map((p) => [Number(p.dataset.pagina), p]));
+        palco = { container, viewport, paginas, porId: new Map(), teste: Boolean(teste) };
+        if (teste) {
+            enderecoDe = teste.enderecoDe;
+            // As imagens dão a altura das páginas: só depois delas dá para ir à página do teste.
+            await Promise.all([...container.querySelectorAll('.webtoon-image')].map((i) => { i.loading = 'eager'; return i.complete || new Promise((ok) => { i.onload = i.onerror = ok; }); }));
+            irPagina(teste.inicio, false);
+            palco.porId = montar(paginas, teste.areas);
+            return;
+        }
         // Chegou por uma ação "ir para o capítulo" com página marcada.
         const endereco = new URL(location.href);
         const pedida = endereco.searchParams.get('pagina');
@@ -505,6 +641,5 @@
         } catch { /* sem API: gibi normal */ }
     }
 
-    const api = { abrir, montar, executar, parar, enderecoDe: (caminho) => caminho };
-    window.EnzoAreas = api;
+    window.EnzoAreas = { abrir, parar };
 })();

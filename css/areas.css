@@ -21,6 +21,16 @@
 .area-na-pagina .area-img { width: 100%; height: 100%; max-height: none; }
 .area-na-pagina .area-legenda { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); white-space: nowrap; }
 
+/* Trilha das páginas: liga e desliga o som; aparece só com a página na tela. (id: mesmo motivo da camada, abaixo) */
+#area-som { position: fixed; left: 16px; bottom: 16px; z-index: 900; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 3px solid #000; background: #fff; color: #111; box-shadow: 3px 3px 0 #000; font: 700 15px/1.2 'Comic Neue', Tahoma, sans-serif; cursor: pointer; }
+#area-som[hidden] { display: none; }
+.area-som[data-estado="espera"] { background: #ffd600; }
+.area-som:focus-visible { outline: 3px solid #1084d0; outline-offset: 2px; }
+.area-som-icone { width: 20px; height: 20px; background: currentColor; mask: var(--desenho) center / contain no-repeat; --desenho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8h5l6-5v18l-6-5H2z'/%3E%3Cpath d='M16 8q4 4 0 8M19 5q7 7 0 14' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E"); }
+.area-som[data-estado="mudo"] .area-som-icone { --desenho: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 8h5l6-5v18l-6-5H2z'/%3E%3Cpath d='M16 9l6 6M22 9l-6 6' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E"); }
+/* "Testar no leitor": sobra embaixo para dar de tirar a última página da tela. */
+.leitor-teste .image-container { padding-bottom: 70vh; }
+
 /* ---- camada por cima de tudo ---- (id: os temas do leitor têm `body > *` com position e z-index) */
 #areas-camada { position: fixed; inset: 0; z-index: 100000; pointer-events: none; overflow: hidden; font-family: 'Comic Neue', Tahoma, sans-serif; color: #111; }
 .areas-camada > * { pointer-events: auto; }

@@ -63,6 +63,36 @@
         return cartao('Autores', linhas, estado);
     }
 
+    /** Soma uma pessoa em vários gibis de uma vez. A série principal conta como um gibi só. */
+    function quadroVarios(comics, dados, aoMudar) {
+        const { el, botao, api, alertar, n } = window.EnzoOS.util;
+        const de = (c) => (c.chapters || []).map((k) => `${c.id}/${k.id}`);
+        const serie = comics.filter((c) => c.featured);
+        const grupos = [...(serie.length ? [{ nome: 'Enzo Games (série principal)', caps: serie.flatMap(de) }] : []), ...comics.filter((c) => !c.featured).map((c) => ({ nome: c.title, caps: de(c) }))];
+        const autoresDe = new Map(dados.creditos.map((x) => [x.c, x.autores]));
+        const caixas = grupos.map((g) => {
+            const i = Object.assign(el('input'), { type: 'checkbox' });
+            const nomes = [...new Set(g.caps.flatMap((c) => (autoresDe.get(c) || []).map((a) => a.name)))];
+            const sem = g.caps.filter((c) => !autoresDe.get(c)?.length).length;
+            return { ...g, i, sem, no: el('label', 'up-check', [i, el('span', '', [el('b', '', g.nome), ' ', el('span', 'suave', [nomes.join(', '), sem ? `${n(sem)} sem autor` : ''].filter(Boolean).join(' · '))])]) };
+        });
+        const quem = el('select', 'campo'), papel = Object.assign(el('input', 'campo'), { maxLength: 40, placeholder: 'O que fez (opcional)' });
+        quem.setAttribute('aria-label', 'Autor');
+        papel.setAttribute('aria-label', 'O que fez');
+        quem.append(new Option('Quem fez…', ''), ...dados.pessoas.map((p) => new Option(p.name, p.id)));
+        const bDar = botao('Dar crédito', async () => {
+            const capitulos = caixas.filter((x) => x.i.checked).flatMap((x) => x.caps);
+            if (!quem.value || !capitulos.length) { alertar('Escolha a pessoa e marque pelo menos um gibi.'); return; }
+            bDar.disabled = true;
+            try { await api('/api/admin/autores/varios', { usuario: quem.value, papel: papel.value, capitulos }); await aoMudar(); } catch (x) { alertar(x.message); } finally { bDar.disabled = false; }
+        }, 'btn principal');
+        const quadro = el('details', 'grupo', [el('summary', '', 'Dar crédito em vários gibis de uma vez'),
+            dados.pessoas.length ? '' : el('p', 'suave', 'Primeiro, abra o perfil da pessoa em Contas e clique em "Tornar autor".'),
+            el('div', 'creditos-varios', caixas.map((x) => x.no)),
+            el('div', 'ferramentas', [botao('Marcar os sem autor', () => caixas.forEach((x) => { x.i.checked = x.sem > 0; })), quem, papel, bDar])]);
+        return quadro;
+    }
+
     /** admin = também muda o crédito. O Autor só vê os capítulos dele. */
     async function gibis(corpo, admin) {
         const U = window.EnzoOS.util;
@@ -97,7 +127,7 @@
                 card.addEventListener('click', () => { if (c.featured || capsDoGibi.length === 1) capitulo(c, capsDoGibi[0]); else capitulos(c); });
                 grade.append(card);
             });
-            palco.replaceChildren(el('p', 'suave', comics.length ? `Escolha um gibi para ver as páginas e trocar imagens${admin ? ', e para dizer quem fez' : ''}.` : 'Você ainda não é autor de nenhum capítulo. Publique um, ou peça a um administrador para te creditar.'), grade);
+            palco.replaceChildren(el('p', 'suave', comics.length ? `Escolha um gibi para ver as páginas e trocar imagens${admin ? ', e para dizer quem fez' : ''}.` : 'Você ainda não é autor de nenhum capítulo. Publique um, ou peça a um administrador para te creditar.'), admin ? quadroVarios(comics, autores, async () => { Object.assign(autores, await api('/api/admin/autores')); estante(); palco.querySelector('details').open = true; }) : '', grade);
         }
 
         // ---- nível 2: capítulos de um spin-off

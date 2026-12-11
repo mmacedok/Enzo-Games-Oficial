@@ -5,6 +5,7 @@
 //   GET  /api/site/autores?comic=&capitulo=     (público) { autores: [{ id, name, avatarUrl, fala, papel, selos }] }
 //   GET  /api/admin/autores                     (autor ou admin) { creditos: [{ c, autores }], pessoas: [quem tem a função Autor] }
 //   POST /api/admin/autores  { comic, capitulo, autores: [{ id, papel }] }   (admin) troca a lista do capítulo
+//   POST /api/admin/autores/varios  { usuario, papel, capitulos: ['gibi/capítulo'] }   (admin) soma a pessoa em vários de uma vez
 //
 // Quem só é Autor: publica capítulo novo, e mexe apenas nos capítulos em que tem crédito (exigirAutoria).
 // ============================================================================
@@ -127,6 +128,30 @@ const rotas = [
                 [comic, capitulo, JSON.stringify(lista), ctx.agora()]);
             await registrar(ctx, 'autores', null, `${comic}/${capitulo}: ${lista.length} autor(es)`);
             return { comic, capitulo, autores: lista.map(({ id, papel }) => ({ id, papel })) };
+        },
+    },
+    {
+        metodo: 'POST', caminho: '/api/admin/autores/varios', admin: true,
+        async executar(ctx) {
+            const { usuario, papel, capitulos } = await ctx.corpo();
+            if (!UUID.test(String(usuario))) throw new HttpError(400, 'autor inválido');
+            if (!Array.isArray(capitulos) || !capitulos.length || capitulos.length > 300) throw new HttpError(400, 'escolha de 1 a 300 capítulos');
+            const lista = [...new Set(capitulos)].map((c) => {
+                const [comic, capitulo, ...resto] = String(c).split('/');
+                if (resto.length || !ID.test(comic) || !ID.test(capitulo || '')) throw new HttpError(400, 'capítulo inválido');
+                return { comic, capitulo };
+            });
+            if (!(await ctx.db.query('SELECT 1 AS x FROM users WHERE id = $1 AND autor', [usuario])).length) throw new HttpError(400, 'essa pessoa ainda não tem a função Autor (dê no perfil dela)');
+            // Entra no fim da lista de cada capítulo; quem já estava fica como está, e capítulo lotado é pulado.
+            const novos = await ctx.db.query(
+                `INSERT INTO capitulo_autores (comic_id, chapter_id, user_id, papel, ordem, criado_em)
+                 SELECT x.comic, x.capitulo, $1::text, $2::text, (SELECT COUNT(*) FROM capitulo_autores a WHERE a.comic_id = x.comic AND a.chapter_id = x.capitulo)::int, $4::bigint
+                   FROM json_to_recordset($3::json) AS x(comic text, capitulo text)
+                  WHERE (SELECT COUNT(*) FROM capitulo_autores a WHERE a.comic_id = x.comic AND a.chapter_id = x.capitulo) < $5::int
+                 ON CONFLICT DO NOTHING RETURNING comic_id`,
+                [usuario, limparPapel(papel), JSON.stringify(lista), ctx.agora(), MAX_AUTORES]);
+            if (novos.length) await registrar(ctx, 'autores', usuario, `${novos.length} capítulo(s) de uma vez`);
+            return { creditados: novos.length };
         },
     },
 ];

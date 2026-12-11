@@ -38,6 +38,13 @@
         jumped: false,           // já pulou para a página salva
         finishedKey: null,       // edição já gravada como concluída
     };
+    // "Testar no leitor" do painel (js/os-areas.js): capítulo e áreas vêm da janela de cima. Sem conta, sem contagem e sem gravar nada.
+    const teste = new URLSearchParams(window.location.search).has('teste') && window.parent !== window ? window.parent.EnzoTeste : null;
+    if (teste) {
+        document.body.classList.add('leitor-teste');
+        delete window.EnzoConta;   // sem convite, pacote do dia nem conquista
+        document.querySelector('[data-conta]')?.remove();
+    }
     const conta = () => window.EnzoConta;
 
     // ---------------------------------------------------------------- helpers
@@ -386,9 +393,11 @@
 
         // Spin-offs têm capa por capítulo; a série usa a capa do gibi.
         const cover = chapter.cover || state.comic.cover;
-        if (cover) {
+        const mostra = (pagina) => !teste || teste.mostrar.includes(pagina);
+        if (cover && mostra(-1)) {
             const coverWrapper = document.createElement('div');
             coverWrapper.className = 'page-wrapper cover-wrapper';
+            coverWrapper.dataset.pagina = -1;
             const coverImage = buildPageImage(cover, 0);
             coverImage.alt = `Capa de ${state.comic.title}`;
             coverWrapper.appendChild(coverImage);
@@ -397,8 +406,10 @@
 
         const masks = (state.db.censorship?.[state.comic.id] || []).filter(entry => !entry.chapterId || entry.chapterId === chapter.id);
         chapter.pages.forEach((url, index) => {
+            if (!mostra(index)) return;
             const wrapper = document.createElement('div');
             wrapper.className = 'page-wrapper';
+            wrapper.dataset.pagina = index;
             const image = buildPageImage(url, index);
             wrapper.appendChild(image);
             // Páginas deitadas ficam ilegíveis no celular: oferece tela cheia com rolagem.
@@ -429,12 +440,11 @@
             ui.imageContainer.appendChild(wrapper);
         });
 
-        buildChapterEnd(chapter);
-        window.EnzoAreas?.abrir(state.comic.id, chapter.id, ui.imageContainer, ui.viewport);   // áreas interativas (js/areas.js)
-
+        if (!teste) buildChapterEnd(chapter);
         ui.viewport.scrollTop = 0;
         ui.viewport.classList.toggle('zoomed', state.zoom > 1);
         updateZoomUI();
+        window.EnzoAreas?.abrir(state.comic.id, chapter.id, ui.imageContainer, ui.viewport, teste);   // áreas interativas (js/areas.js)
     }
 
     // -------------------------------------------------------------------- zoom
@@ -751,6 +761,14 @@
 
         setupEventListeners();
         updateZoomUI();
+        if (teste) {
+            state.db = teste.db;
+            [state.comic] = teste.db.comics;
+            document.body.classList.toggle('theme-degustador', state.comic.id === 'degustador');
+            populateChapterSelect();
+            renderChapter();
+            return;
+        }
         conta()?.aoMudar(applyAccount);
 
         let { comicId, chapterId } = readUrlState();

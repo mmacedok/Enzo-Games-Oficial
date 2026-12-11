@@ -57,6 +57,7 @@ function endereco(v, onde) {
 const ACOES = {
     som: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.8), repetir: a.repetir === true, esperar: a.esperar === true, aoRepetir: umDe(a.aoRepetir, ['parar', 'reiniciar', 'sobrepor']) }),
     musica: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.5), repetir: a.repetir !== false }),
+    trilha: (a, o) => ({ arquivo: arquivo(a.arquivo, 'som', o), volume: numero(a.volume, 0, 1, 0.7), repetir: a.repetir !== false, ate: Math.round(numero(a.ate, 0, 500, 0)) }),
     'parar-som': () => ({}),
     imagem: (a, o) => ({
         arquivo: arquivo(a.arquivo, 'imagem', o), modo: umDe(a.modo, ['janela', 'na-area', 'tela-cheia']),
@@ -81,7 +82,7 @@ const ACOES = {
     escolha: (a, o) => ({ pergunta: texto(a.pergunta, 160, o, { obrigatorio: true }), opcoes: caminhos(a.opcoes, o, true) }),
     sorteio: (a, o) => ({ opcoes: caminhos(a.opcoes, o, false) }),
 };
-const SO_FORA = ['senha', 'escolha', 'sorteio'];   // não entram dentro de uma escolha ou sorteio
+const SO_FORA = ['senha', 'escolha', 'sorteio', 'trilha'];   // não entram dentro de uma escolha ou sorteio
 
 function duracao(a, padrao, max = 60000) { return Math.round(numero(a.duracao, 0, max, padrao)); }
 
@@ -98,7 +99,7 @@ function caminhos(opcoes, onde, comTexto) {
 
 function limparAcao(a, onde, dentro = false) {
     if (!a || typeof a !== 'object' || !Object.hasOwn(ACOES, a.tipo)) recusar(onde, 'tipo de ação desconhecido');
-    if (dentro && SO_FORA.includes(a.tipo)) recusar(onde, 'senha, escolha e sorteio não podem ficar dentro de outra escolha');
+    if (dentro && SO_FORA.includes(a.tipo)) recusar(onde, 'senha, escolha, sorteio e trilha não podem ficar dentro de outra escolha');
     return { tipo: a.tipo, atraso: Math.round(numero(a.atraso, 0, 60000, 0)), ...ACOES[a.tipo](a, onde) };
 }
 
@@ -120,21 +121,28 @@ function limparArea(corpo) {
     };
     const inicia = data(corpo.inicia, 'início'), termina = data(corpo.termina, 'fim');
     if (inicia && termina && termina <= inicia) throw new HttpError(400, 'a data de fim tem que ser depois do início');
+    const acoes = corpo.acoes.map((x, i) => limparAcao(x, `ação ${i + 1}`));
+    // A trilha é da página inteira (e das seguintes, até `ate`): não divide a caixa com outras ações.
+    const trilha = acoes.find((x) => x.tipo === 'trilha');
+    if (trilha) {
+        if (acoes.length > 1) throw new HttpError(400, 'a trilha da página não se mistura com outras ações');
+        trilha.ate = Math.max(pagina, trilha.ate);
+        Object.assign(caixa, { x: 0, y: 0, l: 100, a: 100 });
+    }
     return {
-        comicId, chapterId, pagina, caixa, inicia, termina,
+        comicId, chapterId, pagina, caixa, inicia, termina, acoes,
         nome: texto(corpo.nome, 60, 'nome') || 'Área sem nome',
         ativo: corpo.ativo !== false,
         opcoes: {
             forma: umDe(corpo.forma, ['retangulo', 'elipse']),
             rotulo: texto(corpo.rotulo, 80, 'dica'),
-            gatilho: umDe(corpo.gatilho, ['clique', 'duplo', 'segurar', 'passar', 'aparecer']),
+            gatilho: trilha ? 'aparecer' : umDe(corpo.gatilho, ['clique', 'duplo', 'segurar', 'passar', 'aparecer']),
             visual: umDe(corpo.visual, ['invisivel', 'brilho', 'pulsar', 'contorno']),
             cursor: umDe(corpo.cursor, ['mao', 'lupa', 'interrogacao', 'normal']),
             repeticao: umDe(corpo.repeticao, ['sempre', 'sessao', 'uma-vez']),
             publico: umDe(corpo.publico, ['todos', 'logados', 'visitantes']),
             oculta: corpo.oculta === true,
         },
-        acoes: corpo.acoes.map((x, i) => limparAcao(x, `ação ${i + 1}`)),
     };
 }
 

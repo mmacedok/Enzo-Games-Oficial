@@ -34,6 +34,7 @@ dá para criar antes de o capítulo ir ao ar.
 |---|---|
 | `som` | `arquivo`, `volume` 0–1, `repetir` bool, `aoRepetir`: `parar` \| `reiniciar` \| `sobrepor` |
 | `musica` | `arquivo`, `volume`, `repetir`; trilha de fundo até trocar de capítulo (uma por vez, com fade) |
+| `trilha` | `arquivo`, `volume`, `repetir`, `ate` (última página em que toca). Som grudado na página: ver abaixo. Sozinha na área; a caixa vira a página inteira |
 | `parar-som` | (para sons e trilha) |
 | `imagem` | `arquivo`, `modo`: `janela` \| `na-area` \| `tela-cheia`, `entrada`: `surgir` \| `pular` \| `girar` \| `deslizar` \| `susto`, `duracao` ms (0 = até fechar), `legenda` |
 | `video` | `arquivo` (mp4/webm) ou `youtube` (id de 11 letras), `modo`: `janela` \| `tela-cheia` |
@@ -50,12 +51,21 @@ dá para criar antes de o capítulo ir ao ar.
 | `copiar` | `texto` (vai para a área de transferência), `aviso` |
 | `mostrar-area` | `area` (id de outra área do mesmo capítulo que estava escondida com `ativo` = true e `oculta` = true) |
 
+Trilha da página: começa quando a página aparece e o volume acompanha o quanto dela está na tela (some com ela), com o
+som abafando e o tom mudando com a distância (Doppler, por atraso variável no Web Audio). Uma página inteira à vista =
+volume cheio. O leitor tem um botão para desligar; antes do primeiro toque o navegador não deixa tocar e o botão avisa.
+No editor fica no quadro "Trilha sonora desta página", não em uma caixa.
+
 `oculta` (bool, na área): começa desligada e só funciona depois que outra área a revela.
 
 `arquivo` é sempre um caminho `assets/...` do próprio site (png, jpg, webp, gif, mp3, ogg, wav, m4a, mp4, webm).
 
 `esperar` (bool, em `som`, `imagem`, `video` e `texto`): a próxima ação só roda quando esta terminar ou for fechada.
 `senha` pública traz `passo` (índice na lista original); no máximo 80 áreas por capítulo.
+
+### Testar no leitor
+O editor abre `reader.html?previa=1&teste=…` num iframe e deixa em `window.EnzoTeste` o capítulo, as áreas (salvas ou não)
+e as páginas a mostrar: só a da área, as vizinhas (trilha), todas com mudança ou o capítulo. Nada é contado nem gravado.
 
 ### Rotas
 - `GET /api/site/areas?comic=&capitulo=` público: `{ areas }` ativas, dentro da data e do público, sem `nome`
@@ -100,6 +110,7 @@ Todo mundo é contado, com ou sem login. Visitante = id aleatório do aparelho. 
   gibi); substituir só o que é dele. O crédito de quem publicou entra sozinho.
 - `POST /api/admin/users/:id/autor` `{ autor }` e `.../cargo` `{ cargo }` (administrador, no Perfil).
 - `GET /api/site/autores?comic=&capitulo=` público, `GET /api/admin/autores` e `POST /api/admin/autores`
-  `{ comic, capitulo, autores: [{ id, papel }] }` (administrador, em Gibis).
+  `{ comic, capitulo, autores: [{ id, papel }] }` (administrador, em Gibis). Vários de uma vez:
+  `POST /api/admin/autores/varios` `{ usuario, papel, capitulos: ['gibi/capítulo'] }` (soma, não tira ninguém).
 - Selo público: a API manda `selos: ['admin' | 'moderador', 'autor']` em cartas, leitores, ficha, rankings e
   placar da Batalha; o desenho é `window.siteSelos(selos, curto)` (js/site.js). O quadro do fim do capítulo é js/autores.js.

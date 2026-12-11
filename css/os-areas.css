@@ -2,6 +2,16 @@
 .ed { display: grid; grid-template: auto minmax(0, 1fr) / 104px minmax(0, 1fr) 330px; gap: 8px; height: 100%; }
 .ed-topo { grid-column: 1 / -1; margin: 0; }
 .ed-topo .campo { flex: 0 1 280px; }
+/* Testando: o leitor de verdade ocupa a janela toda. */
+.ed-leitor { display: none; }
+.ed--testando > :not(.ed-topo, .ed-leitor), .ed--testando .ed-topo > :not(:last-child) { display: none; }
+.ed--testando .ed-leitor { grid-column: 1 / -1; display: flex; flex-direction: column; min-height: 0; padding: 8px; }
+.ed-leitor .campo { flex: 0 1 280px; }
+.ed-leitor .ed-marca { margin: 0; align-items: center; }
+.ed-leitor iframe { flex: 1; width: 100%; min-height: 0; margin: 0 auto; border: 0; background: #000; }
+.ed-leitor--celular iframe { max-width: 390px; }
+.ed-mini .tag.ed-nota { top: auto; right: auto; left: 6px; bottom: 24px; }
+.ed-solta.sobre { outline: 2px dashed var(--selecao); outline-offset: 3px; }
 .ed-miniaturas { display: flex; flex-direction: column; gap: 6px; padding: 6px; overflow-y: auto; }
 .ed-mini { position: relative; display: grid; flex: none; justify-items: center; gap: 2px; padding: 4px; border: 1px solid transparent; background: none; }
 .ed-mini img, .ed-sem-imagem { width: 62px; height: 86px; object-fit: cover; border: 1px solid var(--sombra-2); background: var(--sombra); }
@@ -30,7 +40,6 @@
 @media (pointer: coarse) { .ed-alca { width: 24px; height: 24px; margin: -12px; } }
 
 .ed-lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-y: auto; padding: 2px; }
-.ed-lado[inert] { opacity: .55; }
 .ed-lado > .cartao { margin-top: 10px; }
 .ed-campo { display: grid; gap: 3px; margin-bottom: 9px; }
 .ed-campo .campo { flex: none; width: 100%; min-width: 0; }
@@ -74,4 +83,5 @@
     .ed-miniaturas { flex-direction: row; overflow: auto hidden; }
     .ed-palco { max-height: 62vh; max-height: 62dvh; }
     .ed-lado { overflow: visible; }
+    .ed--testando .ed-leitor { height: 72vh; height: 72dvh; }
 }

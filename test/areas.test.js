@@ -88,3 +88,15 @@ test('áreas: data, público e capítulo escondido', async (t) => {
     await dono.chamar('POST', '/api/admin/lancamentos/acesso', { comic: 'degustador', capitulo: '2', usuario: leitor.id, dar: true });
     assert.equal(await quantas(leitor), 1);
 });
+
+test('áreas: a trilha é da página inteira, vai até a página escolhida e não se mistura', async (t) => {
+    const { db, gente: { dono } } = await montar();
+    t.after(() => db.close());
+    const trilha = { tipo: 'trilha', arquivo: 'assets/interacoes/chuva-1a2b3c4d.mp3', volume: 0.6 };
+    const { area } = (await dono.chamar('POST', '/api/admin/areas', base({ gatilho: 'clique', acoes: [{ ...trilha, ate: 5 }] }))).dados;
+    assert.deepEqual([area.caixa, area.gatilho], [{ x: 0, y: 0, l: 100, a: 100 }, 'aparecer']);
+    assert.deepEqual(area.acoes, [{ ...trilha, atraso: 0, repetir: true, ate: 5 }]);
+    assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [{ ...trilha, ate: 1 }] }))).dados.area.acoes[0].ate, 3, 'não termina antes de começar');
+    assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [trilha, { tipo: 'vibrar' }] }))).status, 400);
+    assert.equal((await dono.chamar('POST', '/api/admin/areas', base({ acoes: [{ tipo: 'sorteio', opcoes: [{ acoes: [trilha] }, { acoes: [] }] }] }))).status, 400);
+});

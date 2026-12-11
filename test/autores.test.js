@@ -113,3 +113,18 @@ test('moderador: cuida das cartas, menos a de administrador; selos aparecem para
     const eu = (await ana.chamar('GET', '/api/auth/me')).dados;
     assert.deepEqual([eu.admin, eu.cargo, eu.autor, eu.selos], [false, null, true, ['autor']]);
 });
+
+test('crédito em vários de uma vez: soma no fim, sem repetir nem tirar quem já estava', async (t) => {
+    const { dono, ana, leitor, visitante, creditar } = await cenario(t);
+    await dono.chamar('POST', `/api/admin/users/${dono.id}/autor`, { autor: true });
+    await creditar('1', [{ id: dono.id, papel: 'Cores' }]);
+    const varios = (quem, corpo) => quem.chamar('POST', '/api/admin/autores/varios', corpo);
+    const capitulos = ['degustador/1', 'degustador/2', 'torado/1', 'degustador/1'];
+    assert.deepEqual((await varios(dono, { usuario: ana.id, papel: 'Arte', capitulos })).dados, { creditados: 3 });
+    assert.deepEqual((await varios(dono, { usuario: ana.id, papel: 'Outra', capitulos })).dados, { creditados: 0 });
+    const r = (await visitante.chamar('GET', '/api/site/autores?comic=degustador&capitulo=1')).dados.autores;
+    assert.deepEqual(r.map((a) => [a.id, a.papel]), [[dono.id, 'Cores'], [ana.id, 'Arte']]);
+    assert.equal((await varios(ana, { usuario: ana.id, capitulos })).status, 404, 'autor não se credita sozinho');
+    assert.equal((await varios(dono, { usuario: leitor.id, capitulos })).status, 400);
+    assert.equal((await varios(dono, { usuario: ana.id, capitulos: ['degustador'] })).status, 400);
+});
