@@ -4,6 +4,7 @@
 //        (antes = cursor <em>:<id> da última carta; só <em> segue valendo)
 //   POST /api/comments                          { comicId, chapterId, texto } (logado)
 //   POST /api/comments/:id/delete               autor ou admin
+//   GET  /api/admin/cartas?q=&pagina=           todas as cartas, com busca (admin)
 //   POST /api/admin/comments/:id/censor         { trechos: [[inicio, fim], ...] } (admin)
 // Censura: o banco guarda o texto original e os trechos; o público recebe o
 // texto já em pedaços ({ t } e { tarja }) — a palavra escondida nunca sai do
@@ -215,6 +216,24 @@ const rotas = [
                 [l.id, ctx.agora(), ctx.usuario.id]);
             if (l.user_id !== ctx.usuario.id) await registrar(ctx, 'comment-rm', l.user_id, `${l.comic_id}/${l.chapter_id}: ${l.texto}`);
             return { id: l.id, deleted: true };
+        },
+    },
+    {
+        metodo: 'GET', caminho: '/api/admin/cartas', admin: true,
+        async executar(ctx) {
+            const busca = (ctx.url.searchParams.get('q') || '').trim().slice(0, 80).toLowerCase();
+            const pagina = Math.min(1000, Math.max(1, Number.parseInt(ctx.url.searchParams.get('pagina'), 10) || 1));
+            const linhas = await ctx.db.query(
+                `SELECT ${CAMPOS}, c.comic_id, c.chapter_id, COUNT(*) OVER () AS total
+                   FROM comments c JOIN users u ON u.id = c.user_id
+                  WHERE c.apagado_em IS NULL AND ($1::text = '' OR POSITION($1::text IN LOWER(c.texto)) > 0
+                        OR POSITION($1::text IN LOWER(u.display_name)) > 0 OR c.comic_id = $1::text)
+                  ORDER BY c.created_at DESC, c.id DESC LIMIT ${POR_PAGINA} OFFSET $2::int`, [busca, (pagina - 1) * POR_PAGINA]);
+            const total = Number(linhas[0]?.total ?? 0);
+            return {
+                cartas: linhas.map((l) => ({ ...comentario(ctx, l, true), comicId: l.comic_id, chapterId: l.chapter_id })),
+                total, pagina, maisPaginas: pagina * POR_PAGINA < total,
+            };
         },
     },
     {

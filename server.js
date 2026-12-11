@@ -90,7 +90,7 @@ function pegarApi() {
 }
 const corpoApi = express.raw({ type: () => true, limit: '32kb' });
 const corpoUpload = express.raw({ type: () => true, limit: '20mb' });
-app.use('/api', (req, res, next) => (req.path === '/admin/upload/arquivo' ? corpoUpload : corpoApi)(req, res, next), async (req, res, next) => {
+app.use('/api', (req, res, next) => (['/admin/upload/arquivo', '/admin/midia/arquivo'].includes(req.path) ? corpoUpload : corpoApi)(req, res, next), async (req, res, next) => {
     try {
         pegarApi();
         const headers = new Headers();

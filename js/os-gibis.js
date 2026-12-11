@@ -84,6 +84,12 @@
             const capaPath = k.cover || (c.featured ? c.cover : null);
             if (capaPath) itens.push({ path: capaPath, rotulo: 'CAPA' });
             (k.pages || []).forEach((p, i) => itens.push({ path: p, rotulo: `Pág. ${i + 1}`, n: i + 1 }));
+            const areasPor = new Map();   // nº da página (-1 = capa) -> quantas áreas interativas
+            const abrirAreas = (pagina) => window.EnzoOS.abrir('areas', { comicId: c.id, chapterId: String(k.id), pagina });
+            api(`/api/admin/areas?${new URLSearchParams({ comic: c.id, capitulo: k.id })}`).then(({ areas }) => {
+                areas.forEach((a) => areasPor.set(a.pagina, (areasPor.get(a.pagina) || 0) + 1));
+                if (areas.length) desenhar();
+            }).catch(() => { /* sem a contagem, o botão continua */ });
             const trocas = new Map();   // path -> File
             const enviadas = new Map(); // path -> blob url (já publicada)
             const bPublicar = botao('', publicar, 'btn on');
@@ -105,17 +111,18 @@
                 i.click();
             }
             function desenhar() {
-                bPublicar.textContent = trocas.size ? `🚀 Publicar ${trocas.size} troca${trocas.size > 1 ? 's' : ''}` : 'Nenhuma troca ainda';
+                bPublicar.textContent = trocas.size ? `Publicar ${trocas.size} troca${trocas.size > 1 ? 's' : ''}` : 'Nenhuma troca ainda';
                 bPublicar.disabled = !trocas.size || !estadoApi.configurado;
                 bLimpar.disabled = !trocas.size;
                 grade.replaceChildren(...itens.map((item) => {
+                    const nArea = item.n ? item.n - 1 : -1;
                     const nova = trocas.get(item.path);
                     const publicada = enviadas.get(item.path);
                     const t = el('figure', `pag${nova ? ' pag--nova' : ''}${publicada ? ' pag--ok' : ''}${item.n ? '' : ' pag--capa'}`);
                     const im = el('img'); im.loading = 'lazy'; im.alt = item.rotulo; im.src = nova ? urlDe(nova) : publicada || miniUrl(item.path);
                     im.addEventListener('click', () => ampliar(item));
                     const leg = el('figcaption', '', [el('b', '', item.rotulo), nova ? el('span', 'tag', 'NOVA') : publicada ? el('span', 'tag ok', 'enviada') : '']);
-                    const acoes = el('div', 'pag-acoes', [botao(nova ? 'outra…' : 'trocar…', () => escolher(item)), nova ? botao('desfazer', () => { trocas.delete(item.path); desenhar(); }) : '']);
+                    const acoes = el('div', 'pag-acoes', [botao(nova ? 'outra…' : 'trocar…', () => escolher(item)), nova ? botao('desfazer', () => { trocas.delete(item.path); desenhar(); }) : '', botao(areasPor.get(nArea) ? `áreas (${areasPor.get(nArea)})` : 'áreas', () => abrirAreas(nArea))]);
                     t.append(im, leg, acoes);
                     ['dragenter', 'dragover'].forEach((ev) => t.addEventListener(ev, (e) => { e.preventDefault(); t.classList.add('sobre'); }));
                     ['dragleave', 'drop'].forEach((ev) => t.addEventListener(ev, () => t.classList.remove('sobre')));
@@ -198,7 +205,7 @@
     }
     async function upload(corpo) {
         const { el, api } = window.EnzoOS.util;
-        await carregarScript('js/admin-upload.js?v=1');
+        await carregarScript('js/admin-upload.js?v=2');
         const msg = el('div', 'msg'); msg.hidden = true;
         const dica = el('p', 'suave');
         const palco = el('div');
@@ -209,6 +216,7 @@
             imprimir: (no) => palco.append(no),
             ok: (t) => dizer(t, 'ok'), erro: (t) => dizer(t, 'ruim'),
             apagado: (t) => { dica.textContent = t; },
+            abrirAreas: (alvo) => window.EnzoOS.abrir('areas', alvo),
         });
     }
 

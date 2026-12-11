@@ -76,7 +76,7 @@
         function painelPublicar(cartao, item) {
             const p = painelBase(cartao, `Publicar "${nome(item)}" agora? Os leitores passam a ver na hora.`);
             const av = avisar(true);
-            const go = botao('🚀 confirmar publicação', () => { go.disabled = true; aplicar(item, { acao: 'publicar', avisar: av.i.checked }, `${nome(item)} publicado: já aparece no site.`).catch((x) => { falha(x); go.disabled = false; }); }, 'btn on');
+            const go = botao('confirmar publicação', () => { go.disabled = true; aplicar(item, { acao: 'publicar', avisar: av.i.checked }, `${nome(item)} publicado: já aparece no site.`).catch((x) => { falha(x); go.disabled = false; }); }, 'btn on');
             p.append(av.rotulo, el('div', 'ferramentas', [go, cancelar(p)]));
         }
         function painelAgendar(cartao, item) {
@@ -88,7 +88,7 @@
             const atualizar = () => { const ms = Lc.deFortaleza(campo.value); dica.textContent = Number.isFinite(ms) ? `abre em ${Lc.formatar(ms)}` : 'escolha a data e a hora'; };
             campo.addEventListener('input', atualizar); atualizar();
             const av = avisar(true);
-            const go = botao('🕒 agendar', () => {
+            const go = botao('agendar', () => {
                 const ms = Lc.deFortaleza(campo.value);
                 if (!Number.isFinite(ms)) return falha(new Error('escolha a data e a hora.'));
                 if (ms <= Date.now()) return falha(new Error('o horário tem que ser no futuro.'));
@@ -99,7 +99,7 @@
         }
         function painelEsconder(cartao, item) {
             const p = painelBase(cartao, `Esconder "${nome(item)}" dos leitores? Quem estiver lendo continua até sair; depois não aparece mais.`);
-            const go = botao('🙈 sim, esconder', () => { go.disabled = true; aplicar(item, { acao: 'esconder' }, `${nome(item)} escondido dos leitores.`).catch((x) => { falha(x); go.disabled = false; }); }, 'btn');
+            const go = botao('sim, esconder', () => { go.disabled = true; aplicar(item, { acao: 'esconder' }, `${nome(item)} escondido dos leitores.`).catch((x) => { falha(x); go.disabled = false; }); }, 'btn');
             p.append(el('div', 'ferramentas', [go, cancelar(p)]));
         }
         function painelAcesso(cartao, item, linhaAcesso) {
@@ -135,14 +135,14 @@
             p.append(pessoas, busca, resultados, el('div', 'ferramentas', [cancelar(p)]));
             busca.focus();
         }
-        const resumoAcesso = (i) => (quemVe(i).length ? `👥 vê antes: ${quemVe(i).map((u) => primeiro(u.name)).join(', ')}` : '');
+        const resumoAcesso = (i) => (quemVe(i).length ? `vê antes: ${quemVe(i).map((u) => primeiro(u.name)).join(', ')}` : '');
 
         function cartaoDe(item) {
             const c = el('article', `cartao lanc-cartao ${item.estado}`);
             const origem = item.cap.cover || item.comic.cover;
             const img = el('img', 'lanc-capa'); img.alt = ''; img.loading = 'lazy';
             if (origem) img.src = window.SiteImages?.[origem]?.variants?.[0]?.src || origem;
-            const selo = { escondido: '🙈 escondido', agendado: '🕒 agendado', 'no-ar': '🟢 no ar' }[item.estado];
+            const selo = { escondido: 'escondido', agendado: 'agendado', 'no-ar': 'no ar' }[item.estado];
             const quando = item.estado === 'agendado' ? ` · abre ${Lc.formatar(item.em)}` : item.estado === 'no-ar' && item.em ? ` · desde ${Lc.formatar(item.em)}` : '';
             const linhaAcesso = el('span', 'suave', item.estado === 'no-ar' ? '' : resumoAcesso(item));
             const texto = el('div', 'lanc-texto', [
@@ -150,22 +150,22 @@
                 el('span', 'suave', `${item.cap.title || `Capítulo ${item.cap.id}`} · ${n((item.cap.pages || []).length)} páginas`),
                 el('span', `selo-cargo ${item.estado === 'no-ar' ? 'bom' : item.estado === 'escondido' ? 'ruim' : ''}`, `${selo}${quando}`),
                 linhaAcesso]);
-            const ver = el('a', 'btn', '👁 ver como leitor');
+            const ver = el('a', 'btn', 'ver como leitor');
             ver.href = `reader.html?comic=${encodeURIComponent(item.comic.id)}&chapter=${encodeURIComponent(item.cap.id)}&previa=1`;
             ver.target = '_blank'; ver.rel = 'noopener';
             const acoes = el('div', 'ferramentas');
-            if (item.estado === 'no-ar') acoes.append(botao('🙈 esconder', () => painelEsconder(c, item)), ver);
+            if (item.estado === 'no-ar') acoes.append(botao('esconder', () => painelEsconder(c, item)), ver);
             else {
-                acoes.append(botao('🚀 publicar agora', () => painelPublicar(c, item)), botao(item.estado === 'agendado' ? '🕒 mudar horário' : '🕒 agendar…', () => painelAgendar(c, item)));
-                if (item.estado === 'agendado') acoes.append(botao('✖ cancelar agendamento', () => aplicar(item, { acao: 'esconder' }, `${nome(item)}: agendamento cancelado, segue escondido.`).catch(falha)));
-                if (!mod) acoes.append(botao('👥 acesso antecipado', () => painelAcesso(c, item, linhaAcesso)));
+                acoes.append(botao('publicar agora', () => painelPublicar(c, item)), botao(item.estado === 'agendado' ? 'mudar horário' : 'agendar…', () => painelAgendar(c, item)));
+                if (item.estado === 'agendado') acoes.append(botao('cancelar agendamento', () => aplicar(item, { acao: 'esconder' }, `${nome(item)}: agendamento cancelado, segue escondido.`).catch(falha)));
+                if (!mod) acoes.append(botao('acesso antecipado', () => painelAcesso(c, item, linhaAcesso)));
                 acoes.append(ver);
             }
             c.append(el('div', 'lanc-topo', [img, texto]), acoes);
             return c;
         }
         function desenhar() {
-            filtros.replaceChildren(...[['todos', 'todos', itens.length], ['escondido', '🙈 escondidos', conta('escondido')], ['agendado', '🕒 agendados', conta('agendado')], ['no-ar', '🟢 no ar', conta('no-ar')]]
+            filtros.replaceChildren(...[['todos', 'todos', itens.length], ['escondido', 'escondidos', conta('escondido')], ['agendado', 'agendados', conta('agendado')], ['no-ar', 'no ar', conta('no-ar')]]
                 .map(([k, rotulo, q]) => botao(`${rotulo} (${q})`, () => { filtro = k; desenhar(); }, `btn${filtro === k ? ' on' : ''}`)));
             const vistos = itens.filter((i) => filtro === 'todos' || i.estado === filtro);
             lista.replaceChildren(...(vistos.length ? vistos.map(cartaoDe) : [el('p', 'vazio', 'nenhum capítulo nesse filtro.')]));
@@ -198,13 +198,13 @@
             el('div', 'suave', d.email || 'sem e-mail'),
             el('div', 'suave', `no site desde ${dataHora(d.criadoEm)} · último acesso ${dataHora(d.ultimoLogin)} · ${n(d.sessoes)} sessões abertas`),
             selos])]);
-        const topo = el('div', 'ferramentas', [...(voltar ? [botao('← Voltar', voltar)] : []), botao('↻ Atualizar', () => recarregar()), botao('⌨ Cartas e baralho (terminal)', () => window.EnzoOS.abrirTerminal(`open ${d.id}`))]);
+        const topo = el('div', 'ferramentas', [...(voltar ? [botao('← Voltar', voltar)] : []), botao('↻ Atualizar', () => recarregar()), botao('Cartas e baralho (terminal)', () => window.EnzoOS.abrirTerminal(`open ${d.id}`))]);
 
         // nome
         const campoNome = el('input', 'campo'); campoNome.value = d.name; campoNome.maxLength = 40; campoNome.setAttribute('aria-label', 'Nome que aparece no site');
         const salvarNome = botao('Salvar nome', () => { const v = campoNome.value.trim(); if (!v) return mensagem(corpo, 'Escreva um nome (ou use "Voltar ao original").', true); agir('nome', { nome: v }, 'Nome atualizado no site.')(); }, 'btn on');
         const cartaoNome = el('section', 'cartao', [el('h3', '', 'Nome que aparece no site'),
-            el('div', 'ferramentas', [campoNome, salvarNome, ...(d.nomeEditado ? [botao('↩ Voltar ao original', agir('nome', { nome: '' }, 'Voltou ao nome do Google.'))] : [])]),
+            el('div', 'ferramentas', [campoNome, salvarNome, ...(d.nomeEditado ? [botao('Voltar ao original', agir('nome', { nome: '' }, 'Voltou ao nome do Google.'))] : [])]),
             el('p', 'suave', 'O e-mail e o nome original do Google ficam guardados e o login não desfaz a sua troca. Vale para comentários, rankings e a ficha do leitor.')]);
 
         // cargo e conta
@@ -215,9 +215,9 @@
         const conta = el('section', 'cartao', [el('h3', '', 'Conta'),
             el('div', 'ferramentas', [el('span', 'suave', 'Cargo'), sel, botao('Aplicar cargo', () => agir('cargo', { cargo: sel.value || null }, 'Cargo atualizado.')())]),
             el('div', 'ferramentas', [
-                botao(banida ? '✔ Desbanir' : '⛔ Banir', agir('role', { role: banida ? 'player' : 'banned' }, banida ? 'Conta desbanida.' : 'Conta banida.', banida ? null : `Banir ${d.name}? As sessões dela caem agora.`)),
-                botao('🚪 Derrubar sessões', agir('kick', {}, (r) => `${r.sessoes} sessão(ões) derrubada(s).`, `Derrubar as sessões de ${d.name}?`)),
-                botao(d.censuraLiberada ? '🔒 Travar censura' : '🔓 Liberar censura', agir('censura', { liberada: !d.censuraLiberada }, d.censuraLiberada ? 'Censura travada.' : 'Censura liberada.'))]),
+                botao(banida ? 'Desbanir' : 'Banir', agir('role', { role: banida ? 'player' : 'banned' }, banida ? 'Conta desbanida.' : 'Conta banida.', banida ? null : `Banir ${d.name}? As sessões dela caem agora.`)),
+                botao('Derrubar sessões', agir('kick', {}, (r) => `${r.sessoes} sessão(ões) derrubada(s).`, `Derrubar as sessões de ${d.name}?`)),
+                botao(d.censuraLiberada ? 'Travar censura' : 'Liberar censura', agir('censura', { liberada: !d.censuraLiberada }, d.censuraLiberada ? 'Censura travada.' : 'Censura liberada.'))]),
             el('div', 'ferramentas', [el('span', 'suave', 'Fala'), falaCampo, botao('Salvar fala', () => agir('fala', { fala: falaCampo.value }, 'Fala atualizada.')())])]);
 
         // conquistas
@@ -231,7 +231,7 @@
 
         const leituras = d.reading.length ? tabela([
             { t: 'Capítulo', v: (x) => `${x.comicId} · ${x.chapterId}` },
-            { t: 'Progresso', v: (x) => (x.completed ? '✔ leu até o fim' : `página ${x.page + 1}`) },
+            { t: 'Progresso', v: (x) => (x.completed ? 'leu até o fim' : `página ${x.page + 1}`) },
             { t: 'Quando', v: (x) => dataHora(x.em) }], d.reading) : el('p', 'vazio', 'Sem leituras registradas.');
         const partidas = d.scores.length ? tabela([
             { t: 'Jogo', v: (s) => s.gameId || s.game || '—' }, { t: 'Pontos', num: true, v: (s) => n(s.score ?? s.pontos) },

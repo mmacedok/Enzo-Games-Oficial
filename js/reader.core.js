@@ -428,6 +428,7 @@
         });
 
         buildChapterEnd(chapter);
+        window.EnzoAreas?.abrir(state.comic.id, chapter.id, ui.imageContainer, ui.viewport);   // áreas interativas (js/areas.js)
 
         ui.viewport.scrollTop = 0;
         ui.viewport.classList.toggle('zoomed', state.zoom > 1);

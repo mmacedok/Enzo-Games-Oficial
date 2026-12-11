@@ -1,32 +1,42 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-tema="hacker">
+<html lang="pt-BR" data-cores="escritorio" data-papel="escritorio">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Enzo OS — Enzo Games</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#050a05">
+    <meta name="theme-color" content="#008080">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <!-- Painel da equipe: uma área de trabalho com programas em janelas (js/os.js). A linha de comando antiga é o programa "Terminal" (terminal.html). -->
-    <link rel="stylesheet" href="css/os.css?v=4">
+    <!-- Painel da equipe: computador de escritório dos anos 90, com programas em janelas (js/os.js). -->
+    <link rel="stylesheet" href="css/os.css?v=5">
+    <link rel="stylesheet" href="css/os-areas.css?v=1">
+    <link rel="stylesheet" href="css/os-monitor.css?v=1">
+    <link rel="stylesheet" href="css/areas.css?v=1">
 </head>
 <body>
     <div class="os" id="os">
-        <div class="papel" id="papel" aria-hidden="true"></div>
+        <div class="papel" aria-hidden="true"></div>
         <main class="mesa" id="mesa" aria-label="Área de trabalho"></main>
         <div class="janelas" id="janelas"></div>
-        <div class="iniciar-menu" id="iniciar-menu" hidden></div>
+        <div class="menu iniciar-menu" id="iniciar-menu" hidden></div>
         <footer class="barra-tarefas" id="barra-tarefas">
-            <button class="iniciar" id="iniciar" type="button" aria-haspopup="true"><img src="assets/admin/mascote-terminal.png" alt="" onerror="this.remove()"><span>Enzo OS</span></button>
+            <button class="iniciar" id="iniciar" type="button" aria-haspopup="true" aria-expanded="false"><img src="assets/admin/90/ic-iniciar.png" alt=""><span>Iniciar</span></button>
             <div class="tarefas" id="tarefas"></div>
-            <div class="bandeja"><span class="chip-cargo" id="chip-cargo"></span><span class="relogio" id="relogio"></span></div>
+            <div class="bandeja"><button type="button" class="bandeja-online" id="online" title="Gente no site agora: abre o Monitor" hidden></button><span class="relogio" id="relogio"></span></div>
         </footer>
         <div class="tela-aviso" id="aviso" hidden></div>
     </div>
+    <script src="js/movimento.js?v=2"></script>
     <script src="js/api-cliente.js?v=rev0926e"></script>
+    <script src="js/conquistas.js?v=4"></script>
     <script src="js/lancamentos.js?v=4"></script>
-    <script src="js/os-gibis.js?v=1"></script>
-    <script src="js/os-equipe.js?v=1"></script>
-    <script src="js/os.js?v=2"></script>
+    <script src="js/areas.js?v=1"></script>
+    <script src="js/os-gibis.js?v=2"></script>
+    <script src="js/os-equipe.js?v=2"></script>
+    <script src="js/os-programas.js?v=1"></script>
+    <script src="js/os-monitor.js?v=1"></script>
+    <script src="js/os-midia.js?v=1"></script>
+    <script src="js/os-areas.js?v=1"></script>
+    <script src="js/os.js?v=3"></script>
 </body>
 </html>

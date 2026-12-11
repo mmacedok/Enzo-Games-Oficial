@@ -1,0 +1,87 @@
+# Enzo OS anos 90: áreas interativas e monitor
+
+Painel da equipe (`admin.html`) com cara de computador de escritório dos anos 90. Este documento é o
+contrato entre servidor, leitor e painel.
+
+## 1. Áreas interativas
+
+Caixa (normalmente invisível) desenhada em cima de uma página de gibi. Quando o leitor dispara o
+gatilho, as ações rodam em ordem. Ficam no banco (tabela `areas`): salvar vale na hora, sem deploy, e
+dá para criar antes de o capítulo ir ao ar.
+
+### Formato (igual na API, no editor e no leitor)
+```js
+{
+  id, comicId, chapterId,      // série: 'capitulo-3' / 'capitulo-3-unico'; spin-off: 'degustador' / '2'
+  pagina,                      // -1 = capa; 0 = primeira página
+  caixa: { x, y, l, a },       // % da imagem (0 a 100): esquerda, topo, largura, altura
+  forma: 'retangulo' | 'elipse',
+  nome,                        // só o painel vê (até 60)
+  rotulo,                      // dica / leitor de tela (até 80, pode ser '')
+  gatilho: 'clique' | 'duplo' | 'segurar' | 'passar' | 'aparecer',
+  visual: 'invisivel' | 'brilho' | 'pulsar' | 'contorno',   // brilho = só ao passar o mouse
+  cursor: 'mao' | 'lupa' | 'interrogacao' | 'normal',
+  repeticao: 'sempre' | 'sessao' | 'uma-vez',
+  publico: 'todos' | 'logados' | 'visitantes',
+  inicia, termina,             // ms ou null
+  ativo,                       // boolean
+  acoes: [ { tipo, atraso, ...campos } ]   // 1 a 12; atraso em ms depois da ação anterior (0 a 60000)
+}
+```
+
+### Ações
+| tipo | campos |
+|---|---|
+| `som` | `arquivo`, `volume` 0–1, `repetir` bool, `aoRepetir`: `parar` \| `reiniciar` \| `sobrepor` |
+| `musica` | `arquivo`, `volume`, `repetir`; trilha de fundo até trocar de capítulo (uma por vez, com fade) |
+| `parar-som` | (para sons e trilha) |
+| `imagem` | `arquivo`, `modo`: `janela` \| `na-area` \| `tela-cheia`, `entrada`: `surgir` \| `pular` \| `girar` \| `deslizar` \| `susto`, `duracao` ms (0 = até fechar), `legenda` |
+| `video` | `arquivo` (mp4/webm) ou `youtube` (id de 11 letras), `modo`: `janela` \| `tela-cheia` |
+| `texto` | `texto` (até 500), `estilo`: `balao` \| `recordatorio` \| `grito` \| `bilhete` \| `erro-95`, `titulo`, `duracao` |
+| `ir-pagina` | `pagina` (rola até ela, mesmo capítulo) |
+| `ir-capitulo` | `comicId`, `chapterId`, `pagina` (opcional) |
+| `link` | `url` (`https://...` ou página do site como `personagens.html#enzo`), `novaAba` bool |
+| `efeito` | `efeito`: `tremer` \| `flash` \| `escuro` \| `negativo` \| `confete` \| `macarrao` \| `neve` \| `glitch` \| `zoom`, `duracao` |
+| `vibrar` | `duracao` (celular) |
+| `conquista` | `conquista` (id de js/conquistas.js) |
+| `senha` | `pergunta`, `resposta`, `erro`; as ações seguintes só rodam se acertar. A resposta nunca sai do servidor: o leitor recebe só `pergunta` e `erro` e as ações seguintes chegam depois do acerto |
+| `escolha` | `pergunta`, `opcoes`: 2 a 6 de `{ texto, acoes }` (cada botão roda as próprias ações; depois segue a lista) |
+| `sorteio` | `opcoes`: 2 a 6 de `{ acoes }`; roda uma ao acaso |
+| `copiar` | `texto` (vai para a área de transferência), `aviso` |
+| `mostrar-area` | `area` (id de outra área do mesmo capítulo que estava escondida com `ativo` = true e `oculta` = true) |
+
+`oculta` (bool, na área): começa desligada e só funciona depois que outra área a revela.
+
+`arquivo` é sempre um caminho `assets/...` do próprio site (png, jpg, webp, gif, mp3, ogg, wav, m4a, mp4, webm).
+
+`esperar` (bool, em `som`, `imagem`, `video` e `texto`): a próxima ação só roda quando esta terminar ou for fechada.
+`senha` pública traz `passo` (índice na lista original); no máximo 80 áreas por capítulo.
+
+### Rotas
+- `GET /api/site/areas?comic=&capitulo=` público: `{ areas }` ativas, dentro da data e do público, sem `nome`
+  nem a `resposta` das senhas (nem as ações depois dela). Capítulo com linha `rascunho`/`agendado` futuro em
+  `lancamentos`: só equipe e quem tem acesso antecipado recebem; os outros recebem lista vazia.
+- `POST /api/site/areas/:id/senha` `{ resposta, passo }` → `{ certo, acoes }` (`passo` = índice da ação
+  `senha`; ignora maiúsculas, acentos e espaços das pontas). Se `acoes` tiver outra senha, corta nela.
+- `GET /api/admin/areas?comic=&capitulo=` tudo do capítulo; sem parâmetros: `{ resumo: [{ comicId, chapterId, total, ativas }] }`
+- `POST /api/admin/areas` cria ou atualiza (com `id`) → `{ area }`. Vai ao `admin_log`.
+- `POST /api/admin/areas/:id/apagar`
+- `GET /api/admin/midia` → `{ arquivos: [{ path, tipo: 'imagem'|'som'|'video', nome, emUso, podeApagar }], configurado, modo }`
+  (pastas `assets/interacoes` e `assets/audio/*`)
+- `POST /api/admin/midia/arquivo` bytes crus, cabeçalho `X-Enzo-Upload: 1` → `{ sha, ext, tipo, bytes }` (máx. 15 MB, tipo pelos primeiros bytes)
+- `POST /api/admin/midia/publicar` `{ arquivos: [{ sha, ext, nome }] }` → um commit só em
+  `assets/interacoes/<nome>-<sha8>.<ext>` → `{ paths, modo }`
+- `POST /api/admin/midia/apagar` `{ path }` (só `assets/interacoes/`, recusa 409 se alguma área usa)
+
+## 2. Monitor
+
+Todo mundo é contado, com ou sem login. Visitante = id aleatório do aparelho. Sem IP e sem texto digitado.
+
+- `POST /api/eventos` `{ visitante, sessao, aparelho, origem, eventos: [{ tipo, pagina, comicId, chapterId, n, alvo, valor, ha }] }`
+  até 30 por lote; `ha` = ms desde que aconteceu.
+- Tipos: `pagina` (abriu página), `tempo` (segundos ativos), `capitulo` (abriu capítulo), `folha` (página `n` do
+  gibi vista), `fim` (terminou), `area` (`alvo` = id da área), `clique` (`alvo` = rótulo do botão/link),
+  `jogo`, `musica`, `busca`, `compartilhar`, `saida` (link externo), `erro` (erro de JavaScript), `outro`.
+- `js/rastro.js` (todas as páginas públicas): `window.EnzoRastro.registrar(tipo, { comicId, chapterId, n, alvo, valor })`.
+- `eventos` (bruto, 90 dias) e `eventos_dia` (contagem por dia, para sempre).
+- `GET /api/admin/monitor/resumo|gibis|capitulo|acoes|aovivo|erros` (equipe), com `?dias=1|7|30|90` e `semEquipe=1`; `aovivo?depois=<id>` traz só o que é novo.

@@ -1,0 +1,107 @@
+/* Áreas interativas dos gibis (js/areas.js): usado pelo leitor e pelo "Testar" do painel. */
+.area-interativa { position: absolute; z-index: 9; margin: 0; padding: 0; border: 0; background: transparent; appearance: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+.area-interativa[hidden] { display: none; }
+.area-interativa--passa { pointer-events: none; }
+.area-interativa:focus-visible { outline: 3px solid #ffd600; outline-offset: 2px; }
+.area-cursor--mao { cursor: pointer; }
+.area-cursor--lupa { cursor: zoom-in; }
+.area-cursor--interrogacao { cursor: help; }
+.area-cursor--normal { cursor: default; }
+.area-interativa--brilho { transition: box-shadow .18s, background .18s; }
+@media (hover: hover) { .area-interativa--brilho:hover { background: rgba(255, 255, 255, .14); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 22px rgba(255, 214, 0, .8); } }
+.area-interativa--brilho:active { background: rgba(255, 255, 255, .2); }
+.area-interativa--contorno { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #000; }
+.area-interativa--pulsar { box-shadow: 0 0 0 2px rgba(255, 214, 0, .9); animation: area-pulsar 1.6s ease-in-out infinite; }
+.area-segurando { background: rgba(255, 255, 255, .25); transition: background .6s linear; }
+.area-revelada { animation: area-revelar .9s ease-out; }
+@keyframes area-pulsar { 50% { box-shadow: 0 0 0 6px rgba(255, 214, 0, .25), 0 0 24px rgba(255, 214, 0, .9); } }
+@keyframes area-revelar { 0%, 60% { box-shadow: 0 0 0 6px rgba(255, 214, 0, .8), 0 0 40px #ffd600; } }
+
+.area-na-pagina { position: absolute; z-index: 10; cursor: pointer; }
+.area-na-pagina .area-img { width: 100%; height: 100%; max-height: none; }
+.area-na-pagina .area-legenda { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 50%); white-space: nowrap; }
+
+/* ---- camada por cima de tudo ---- (id: os temas do leitor têm `body > *` com position e z-index) */
+#areas-camada { position: fixed; inset: 0; z-index: 100000; pointer-events: none; overflow: hidden; font-family: 'Comic Neue', Tahoma, sans-serif; color: #111; }
+.areas-camada > * { pointer-events: auto; }
+.area-fundo { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .72); animation: area-surge .15s; }
+.area-janela { position: relative; display: grid; max-width: min(900px, 100%); max-height: 100%; }
+.area-fundo--cheia { padding: 0; background: #000; }
+.area-fundo--cheia .area-janela { width: 100%; height: 100%; max-width: none; }
+.area-fechar { position: absolute; top: -14px; right: -14px; z-index: 2; width: 44px; height: 44px; border: 3px solid #000; border-radius: 50%; background: #ffd600; color: #000; font: 700 26px/1 Arial, sans-serif; cursor: pointer; }
+.area-fundo--cheia .area-fechar { top: 12px; right: 12px; }
+.area-figura { display: grid; justify-items: center; align-content: center; min-height: 0; margin: 0; }
+.area-img { display: block; max-width: 100%; max-height: 80vh; object-fit: contain; }
+.area-fundo--cheia .area-img { width: 100vw; height: 100dvh; max-height: none; }
+.area-legenda { margin: 10px 0 0; padding: 6px 14px; border: 3px solid #000; background: #fff6c9; font-weight: 700; text-align: center; }
+.area-fundo--cheia .area-legenda { position: absolute; bottom: 20px; }
+.area-video { display: block; width: min(860px, 90vw); aspect-ratio: 16 / 9; max-height: 82vh; border: 0; background: #000; }
+.area-fundo--cheia .area-video { width: 100vw; height: 100dvh; max-height: none; aspect-ratio: auto; }
+.area-img--surgir { animation: area-surge .25s; }
+.area-img--pular { animation: area-pula .5s cubic-bezier(.2, 1.6, .4, 1); }
+.area-img--girar { animation: area-gira .6s cubic-bezier(.2, 1.2, .4, 1); }
+.area-img--deslizar { animation: area-desliza .4s ease-out; }
+.area-img--susto { animation: area-susto .28s cubic-bezier(.1, 1.8, .3, 1), area-tremer .25s .28s 2; }
+.area-saindo { opacity: 0; transition: opacity .15s; pointer-events: none !important; }
+
+.area-pergunta { display: grid; gap: 14px; width: min(420px, calc(100vw - 48px)); box-sizing: border-box; margin: 0; padding: 24px; border: 4px solid #000; background: #fff; box-shadow: 8px 8px 0 #000; }
+.area-pergunta-texto { margin: 0; font: 400 1.5rem/1.15 'Bangers', 'Luckiest Guy', Impact, sans-serif; letter-spacing: .02em; text-wrap: balance; }
+.area-campo { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 3px solid #000; background: #fff; color: #111; font: 700 1.1rem 'Comic Neue', Tahoma, sans-serif; }
+.area-campo:focus-visible, .area-botao:focus-visible { outline: 3px solid #1084d0; outline-offset: 2px; }
+.area-erro { margin: 0; color: #b3001b; font-weight: 700; }
+.area-erro:empty { display: none; }
+.area-opcoes { display: grid; gap: 10px; }
+.area-botao { display: block; padding: 11px 16px; border: 3px solid #000; background: #ffd600; color: #111; box-shadow: 3px 3px 0 #000; font: 700 1.05rem 'Comic Neue', Tahoma, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.area-botao:active { transform: translate(3px, 3px); box-shadow: none; }
+.area-botao:disabled { opacity: .6; }
+.area-errou { animation: area-tremer .35s; }
+
+/* ---- textos ---- */
+.area-texto { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(420px, calc(100vw - 20px)); box-sizing: border-box; white-space: pre-line; overflow-wrap: anywhere; font-size: 1.12rem; line-height: 1.3; font-weight: 700; cursor: pointer; animation: area-surge .18s; }
+.area-texto-titulo { display: block; margin-bottom: 4px; }
+.area-texto--balao { padding: 16px 22px; border: 3px solid #000; border-radius: 28px; background: #fff; text-align: center; }
+/* Ponta do balão: triângulo preto com um branco menor por cima. */
+.area-texto--balao::before, .area-texto--balao::after { content: ''; position: absolute; left: var(--ponta, 50%); top: 100%; border: solid transparent; border-top-color: #000; border-width: 20px 12px 0; transform: translateX(-50%); }
+.area-texto--balao::after { border-top-color: #fff; border-width: 14px 8px 0; margin-top: -1px; }
+.area-texto--embaixo::before, .area-texto--embaixo::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #000; border-width: 0 12px 20px; }
+.area-texto--embaixo::after { border-bottom-color: #fff; border-width: 0 8px 14px; margin: 0 0 -1px; }
+.area-texto--recordatorio { top: auto; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(640px, calc(100vw - 20px)); padding: 14px 20px; border: 3px solid #000; background: #ffe9a0; box-shadow: 5px 5px 0 #000; }
+.area-texto--grito { padding: 64px 74px; max-width: min(620px, 100vw); background: #000; font: 400 clamp(1.6rem, 6vw, 2.8rem)/1.05 'Bangers', 'Luckiest Guy', Impact, sans-serif; text-align: center; clip-path: polygon(0 36%, 13% 30%, 6% 9%, 25% 18%, 34% 0, 47% 14%, 62% 1%, 68% 17%, 90% 6%, 85% 28%, 100% 37%, 88% 51%, 99% 70%, 82% 72%, 86% 95%, 65% 84%, 54% 100%, 42% 85%, 22% 97%, 20% 76%, 2% 77%, 11% 56%); animation: area-pula-centro .4s cubic-bezier(.2, 1.7, .4, 1); isolation: isolate; }
+.area-texto--grito::before { content: ''; position: absolute; inset: 7px 9px; z-index: -1; background: #ffd600; clip-path: inherit; }
+.area-texto--bilhete { padding: 34px 26px 26px; width: min(320px, calc(100vw - 40px)); background: repeating-linear-gradient(#fff7a8 0 27px, #d9cf7a 27px 28px); line-height: 28px; box-shadow: 4px 8px 16px rgba(0, 0, 0, .45); rotate: -2deg; }
+.area-texto--bilhete::before { content: ''; position: absolute; left: 50%; top: -12px; width: 92px; height: 26px; background: rgba(255, 255, 255, .6); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transform: translateX(-50%) rotate(2deg); }
+
+/* janela de erro de 1995 */
+.area-95 { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: max-content; min-width: 260px; max-width: min(400px, calc(100vw - 24px)); box-sizing: border-box; padding: 3px 3px 14px; border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf; background: #c0c0c0; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; color: #000; font: 13px/1.4 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, sans-serif; text-align: center; }
+.area-95-titulo { padding: 3px 6px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700; text-align: left; }
+.area-95-corpo { display: flex; gap: 14px; align-items: center; padding: 18px 16px; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.area-95-icone { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #000; border-radius: 50%; background: #e00000; color: #fff; font: 700 28px/1 Arial, sans-serif; }
+.area-95-botao { min-width: 84px; padding: 6px 14px; border: 2px solid; border-color: #fff #000 #000 #fff; background: #c0c0c0; box-shadow: inset -1px -1px 0 #808080; color: #000; font: inherit; }
+.area-95-botao:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.area-95-botao:active { border-color: #000 #fff #fff #000; }
+.area-aviso { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); width: max-content; max-width: 90vw; box-sizing: border-box; padding: 8px 14px; border: 1px solid #000; background: #ffffe1; color: #000; box-shadow: 2px 2px 0 rgba(0, 0, 0, .5); font: 13px/1.4 Tahoma, sans-serif; }
+
+/* ---- efeitos ---- */
+.area-efeito { position: absolute; inset: 0; pointer-events: none !important; }
+.area-efeito--flash { background: #fff; animation: area-apaga var(--duracao) ease-out forwards; }
+.area-efeito--escuro { background: #000; animation: area-escurece var(--duracao) ease-in-out forwards; }
+.area-efeito i { position: absolute; top: -8%; width: calc(10px * var(--tam)); height: calc(16px * var(--tam)); background: var(--cor); animation: area-cai var(--t) var(--espera) linear both; }
+.area-efeito--neve i { width: calc(9px * var(--tam)); height: calc(9px * var(--tam)); border-radius: 50%; background: #fff; box-shadow: 0 0 2px #567; }
+.area-efeito--macarrao i { width: calc(52px * var(--tam)); height: calc(26px * var(--tam)); box-sizing: border-box; border: 5px solid; border-color: #f2c230 #f2c230 transparent transparent; border-radius: 50%; background: none; filter: drop-shadow(0 1px 0 #a86f00); }
+.area-treme--tremer { animation: area-tremer .13s linear infinite; }
+.area-treme--negativo { filter: invert(1) hue-rotate(180deg); }
+.area-treme--glitch { animation: area-glitch .22s steps(2) infinite; }
+.area-treme--zoom { animation: area-zoom var(--duracao) ease-in-out; }
+
+@keyframes area-surge { from { opacity: 0; } }
+@keyframes area-pula { from { transform: scale(.2); opacity: 0; } }
+@keyframes area-pula-centro { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
+@keyframes area-gira { from { transform: rotate(-540deg) scale(.1); } }
+@keyframes area-desliza { from { transform: translateX(-100vw); } }
+@keyframes area-susto { from { transform: scale(.05); } }
+@keyframes area-apaga { to { opacity: 0; } }
+@keyframes area-escurece { 0%, 100% { opacity: 0; } 20%, 80% { opacity: .92; } }
+@keyframes area-cai { to { transform: translate(var(--vento), 118vh) rotate(var(--giro)); } }
+@keyframes area-tremer { 25% { transform: translate(-7px, 4px) rotate(-.4deg); } 50% { transform: translate(6px, -5px); } 75% { transform: translate(-4px, -4px) rotate(.4deg); } }
+@keyframes area-glitch { 0% { transform: translate(-6px, 0); filter: hue-rotate(90deg) saturate(3); } 50% { transform: translate(5px, 3px) skewX(3deg); filter: contrast(2); } 100% { transform: none; filter: hue-rotate(-90deg) saturate(2); } }
+@keyframes area-zoom { 40%, 60% { transform: scale(1.7); } }

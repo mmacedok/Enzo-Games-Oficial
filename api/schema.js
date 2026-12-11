@@ -329,4 +329,53 @@ module.exports = [
         PRIMARY KEY (user_id, comic_id, chapter_id)
     )`,
     'CREATE INDEX IF NOT EXISTS idx_leituras_ultima ON leituras(ultima_em)',
+    // Áreas interativas das páginas (api/areas.js; formato em docs/PAINEL-90.md). caixa, acoes e opcoes = JSON.
+    `CREATE TABLE IF NOT EXISTS areas (
+        id TEXT PRIMARY KEY,
+        comic_id TEXT NOT NULL,
+        chapter_id TEXT NOT NULL,
+        pagina INTEGER NOT NULL,
+        caixa TEXT NOT NULL,
+        nome TEXT NOT NULL,
+        opcoes TEXT NOT NULL,
+        acoes TEXT NOT NULL,
+        ativo BOOLEAN NOT NULL DEFAULT TRUE,
+        inicia BIGINT,
+        termina BIGINT,
+        criado_por TEXT,
+        criado_em BIGINT NOT NULL,
+        atualizado_em BIGINT NOT NULL
+    )`,
+    'CREATE INDEX IF NOT EXISTS idx_areas_capitulo ON areas(comic_id, chapter_id, pagina)',
+    // Monitor (api/eventos.js): tudo o que se faz no site, com ou sem login. Bruto por 90 dias, sem IP.
+    `CREATE TABLE IF NOT EXISTS eventos (
+        id BIGSERIAL PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        visitante TEXT NOT NULL,
+        sessao TEXT NOT NULL,
+        user_id TEXT,
+        pagina TEXT,
+        comic_id TEXT,
+        chapter_id TEXT,
+        n INTEGER,
+        alvo TEXT,
+        valor INTEGER,
+        aparelho TEXT,
+        origem TEXT,
+        created_at BIGINT NOT NULL
+    )`,
+    'CREATE INDEX IF NOT EXISTS idx_eventos_created ON eventos(created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_eventos_tipo ON eventos(tipo, created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_eventos_capitulo ON eventos(comic_id, chapter_id, created_at)',
+    // Contagem por dia (dia = AAAA-MM-DD em Fortaleza), para sempre. chave = detalhe do tipo ('' se não tem).
+    `CREATE TABLE IF NOT EXISTS eventos_dia (
+        dia TEXT NOT NULL,
+        tipo TEXT NOT NULL,
+        comic_id TEXT NOT NULL DEFAULT '',
+        chapter_id TEXT NOT NULL DEFAULT '',
+        chave TEXT NOT NULL DEFAULT '',
+        total BIGINT NOT NULL DEFAULT 0,
+        soma BIGINT NOT NULL DEFAULT 0,
+        PRIMARY KEY (dia, tipo, comic_id, chapter_id, chave)
+    )`,
 ];

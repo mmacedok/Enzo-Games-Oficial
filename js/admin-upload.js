@@ -89,7 +89,7 @@
     }
 
     // ------------------------------------------------------------ tela
-    async function montar({ el, imprimir, pedir, ok, erro, apagado }) {
+    async function montar({ el, imprimir, pedir, ok, erro, apagado, abrirAreas }) {
         const [estadoApi, base] = await Promise.all([
             pedir('/api/admin/upload/estado'),
             fetch('data/database.json', { cache: 'no-store' }).then((r) => r.json()),
@@ -112,7 +112,7 @@
 
         const zona = el('div', 'up-zona');
         zona.tabIndex = 0;
-        zona.append(el('strong', null, '⬇ solte aqui as imagens ou pastas'), el('span', null, 'ou use os botões'));
+        zona.append(el('strong', null, 'solte aqui as imagens ou pastas'), el('span', null, 'ou use os botões'));
         const botoes = el('div', 'up-botoes');
         const seletor = (rotulo, pasta) => {
             const b = el('button', 'cmd', rotulo);
@@ -162,7 +162,7 @@
                 info.textContent = `página ${i + 1} de ${n} · ${g.paginas[i].file.name}`;
             };
             const mover = (de, para) => { if (para < 0 || para >= g.paginas.length) return; g.paginas.splice(para, 0, ...g.paginas.splice(de, 1)); i = para; mostrar(); };
-            btn('◀ anterior', () => { i--; mostrar(); });
+            btn('anterior', () => { i--; mostrar(); });
             btn('próxima ▶', () => { i++; mostrar(); });
             btn('⇤ mover pra trás', () => mover(i, i - 1));
             btn('mover pra frente ⇥', () => mover(i, i + 1));
@@ -191,7 +191,7 @@
             if (g.tipo === 'spin') {
                 const gibiSel = el('select');
                 for (const s of spins) gibiSel.append(new Option(s.title, s.id));
-                gibiSel.append(new Option('➕ spin-off novo…', '__novo'));
+                gibiSel.append(new Option('spin-off novo…', '__novo'));
                 gibiSel.value = g.gibi || '__novo';
                 gibiSel.addEventListener('change', () => { g.gibi = gibiSel.value; desenhar(); });
                 topo.append(campo('Gibi', gibiSel));
@@ -208,7 +208,7 @@
             const opcoes = el('div', 'up-opcoes');
             const marcar = (rotulo, chave, dica) => { const l = el('label', 'up-check'); const i = el('input'); i.type = 'checkbox'; i.checked = g[chave]; i.addEventListener('change', () => { g[chave] = i.checked; desenhar(); }); l.append(i, ` ${rotulo}`); if (dica) l.title = dica; return l; };
             opcoes.append(marcar('publicar já no site', 'publicar', 'Desmarcado: sobe escondido e você publica depois na aba lançamentos'));
-            if (existe(g)) opcoes.append(marcar('⚠ este capítulo já existe: substituir', 'substituir'));
+            if (existe(g)) opcoes.append(marcar('este capítulo já existe: substituir', 'substituir'));
             c.append(opcoes);
 
             // capa + páginas
@@ -254,11 +254,29 @@
             if (avisos.length) c.append(el('p', 'up-avisos', `⚠ ${avisos.join(' · ')}`));
             c.append(el('p', 'up-dica', `${g.paginas.length} páginas · arraste as miniaturas, use ◀ ▶, ou clique numa página para ver grande e corrigir.`));
 
+            const alvo = abrirAreas && alvoDe(g);
+            if (alvo) {
+                const b = el('button', 'cmd', 'Áreas interativas deste capítulo…');
+                b.type = 'button';
+                b.title = 'Desenhe as caixas agora: elas começam a valer quando o capítulo abrir para os leitores';
+                b.addEventListener('click', () => abrirAreas(alvo));
+                c.append(b);
+            }
+
             const tirar = el('button', 'cmd cmd--link', 'remover este capítulo da lista');
             tirar.type = 'button';
             tirar.addEventListener('click', () => { grupos.splice(indice, 1); desenhar(); });
             c.append(tirar);
             return c;
+        }
+
+        /** Ids que o capítulo vai ter no site (api/upload.js) e as imagens que estão aqui, para o editor de áreas. */
+        function alvoDe(g) {
+            const num = Number(g.capitulo);
+            const gibi = g.gibi === '__novo' ? slug(g.nomeNovo) : g.gibi;
+            if (!num || !g.paginas.length || (g.tipo === 'spin' && !gibi)) return null;
+            const ids = g.tipo === 'serie' ? { comicId: `capitulo-${num}`, chapterId: `capitulo-${num}-unico`, titulo: `Capítulo ${num} (novo)` } : { comicId: gibi, chapterId: String(num), titulo: `${g.nomeNovo || gibi} · cap. ${num} (novo)` };
+            return { ...ids, arquivos: { capa: g.capa ? miniatura(g.capa) : null, paginas: g.paginas.map((p) => miniatura(p.file)) } };
         }
 
         function problemas(g) {
@@ -277,7 +295,7 @@
             grupos.forEach((g, i) => area.append(cartao(g, i)));
             const rodape = el('div', 'up-rodape');
             const status = el('p', 'up-status');
-            const enviar = el('button', 'cmd lanc-go', '🚀 enviar e publicar');
+            const enviar = el('button', 'cmd lanc-go', 'enviar e publicar');
             enviar.type = 'button';
             const faltando = grupos.map((g) => ({ g, p: problemas(g) })).filter((x) => x.p.length);
             if (faltando.length) status.textContent = `Falta acertar: ${faltando.map((x) => `capítulo ${x.g.capitulo || '?'} (${x.p.join(', ')})`).join(' · ')}`;

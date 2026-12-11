@@ -1,0 +1,48 @@
+/* Monitor do Enzo OS (js/os-monitor.js): gráficos de uma cor só (--dado), números sempre escritos. */
+.mon-dif { margin-top: 3px; font-size: 12px; color: var(--suave); }
+.mon-dif.sobe { color: var(--bom); }
+.mon-dif.desce { color: var(--ruim); }
+.mon-palco { position: relative; padding: 6px; background: var(--papel); box-shadow: var(--baixo); }
+.mon-palco svg { display: block; width: 100%; max-width: 720px; height: auto; touch-action: pan-y; }
+.mon-palco text { fill: var(--suave); font-size: 11px; }
+.mon-grade { stroke: var(--linha); stroke-width: 1; }
+.mon-linha { fill: none; stroke: var(--dado); stroke-width: 2; stroke-linejoin: round; }
+.mon-area { fill: var(--dado); opacity: .1; }
+.mon-fio { stroke: var(--suave); stroke-dasharray: 2 2; }
+.mon-ponto { fill: var(--dado); stroke: var(--papel); stroke-width: 2; }
+.mon-dica { position: absolute; top: 8px; padding: 3px 7px; border: 1px solid #000; background: #ffffe1; color: #000; white-space: nowrap; pointer-events: none; transform: translateX(10px); }
+.mon-dica--direita { transform: translateX(calc(-100% - 10px)); }
+
+.mon-barras { display: grid; gap: 3px; padding: 8px; background: var(--papel); box-shadow: var(--baixo); }
+.mon-barra { display: grid; grid-template-columns: minmax(80px, 45%) 1fr auto; align-items: center; gap: 8px; min-height: 22px; }
+.mon-barra:hover { background: var(--linha); }
+.mon-barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-barra-trilho i { display: block; height: 12px; min-width: 2px; background: var(--dado); }
+.mon-barra b { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.mon-horas-rolo { overflow-x: auto; padding: 8px; background: var(--papel); box-shadow: var(--baixo); }
+.mon-horas { width: 100%; min-width: 400px; border-spacing: 2px; table-layout: fixed; }
+.mon-horas th { padding: 0 4px 0 0; color: var(--suave); font-size: 11px; font-weight: 400; text-align: left; white-space: nowrap; overflow: visible; }
+.mon-horas tr > th:first-child { width: 30px; }
+.mon-horas td { height: 17px; padding: 0; background: color-mix(in srgb, var(--dado) var(--forca), var(--linha)); }
+.mon-horas td:hover { outline: 2px solid var(--tinta); }
+.mon-legenda { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
+.mon-escala { flex: none; width: 70px; height: 10px; background: linear-gradient(90deg, var(--linha), var(--dado)); }
+
+.mon-funil { display: flex; align-items: flex-end; gap: 2px; height: 190px; padding: 8px; overflow-x: auto; background: var(--papel); box-shadow: var(--baixo); }
+.mon-folha { display: flex; flex: 1 0 24px; flex-direction: column; align-items: center; max-width: 60px; height: 100%; font-size: 11px; color: var(--suave); }
+.mon-folha-barra { display: flex; flex: 1; align-items: flex-end; width: 100%; min-height: 0; }
+.mon-folha-barra i { display: block; width: 100%; min-height: 1px; background: var(--dado); }
+.mon-folha:hover { background: var(--linha); color: var(--tinta); }
+.mon-folha-n { color: var(--tinta); }
+
+.mon-vivo { margin: 0; padding: 4px; min-height: 300px; list-style: none; }
+.mon-vivo li { display: grid; grid-template-columns: 66px 1fr auto; gap: 10px; padding: 4px 6px; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.mon-vivo li.vazio { display: block; border: 0; }
+.mon-vivo time { color: var(--suave); font-variant-numeric: tabular-nums; }
+.mon-vivo--erro { color: var(--ruim); }
+.mon-vivo--area b, .mon-vivo--fim b { color: var(--dado); }
+@media (max-width: 720px) { .mon-vivo li { grid-template-columns: 62px 1fr; } .mon-vivo li > .suave { display: none; } }
+
+/* No celular o desenho encolhe: letra maior para continuar legível. */
+@media (max-width: 600px) { .mon-palco text { font-size: 17px; } }

@@ -121,6 +121,7 @@
         function iniciarPartida() {
             rodada++;
             avisar('');
+            window.EnzoRastro?.registrar('jogo', { alvo: titulo });
             partida = ranking ? window.EnzoConta?.iniciarPartida(ranking) ?? null : null;
         }
         /** Chame no fim da partida: envia o placar e mostra a posição no topo da janela. */
