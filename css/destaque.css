@@ -1,0 +1,112 @@
+/* Destaque da home (js/destaque.js): gibi aberto em 3D. A folha da página 2 vira sozinha de leve
+   (e mais quando o mouse chega) e mostra a página 3 fora de foco. */
+@property --vira { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --brisa { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+.hero-banner { overflow: hidden; }
+.destaque-palco {
+    --pl: clamp(120px, 23vw, 262px);          /* largura da página */
+    --pa: calc(var(--pl) * 16 / 9);
+    --tl: calc(var(--pl) / var(--tiras));
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: calc(var(--pl) * 2.2);
+    height: calc(var(--pa) * 1.06);
+    perspective: calc(var(--pl) * 5.4);
+    perspective-origin: 58% 20%;
+}
+.destaque-livro {
+    position: relative;
+    width: calc(var(--pl) * 2);
+    height: var(--pa);
+    transform-style: preserve-3d;
+    transform: rotateX(calc(17deg - var(--my, 0) * 8deg)) rotateY(calc(-7deg + var(--mx, 0) * 12deg)) rotateZ(1.5deg);
+    transition: transform 0.35s ease-out;
+}
+.destaque-sombra {
+    position: absolute;
+    inset: 4% -5% -7%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.5) 70%, transparent);
+    transform: translateZ(-26px);
+}
+/* capa aberta por baixo, com a borda do miolo aparecendo */
+.destaque-capa {
+    position: absolute;
+    inset: -6px -8px -8px;
+    background: linear-gradient(90deg, var(--orange) 49%, var(--ink) 49.6% 50.4%, var(--orange) 51%);
+    border: 3px solid var(--ink);
+    border-radius: 4px;
+    transform: translateZ(-12px);
+}
+.destaque-pagina {
+    position: absolute;
+    top: 0;
+    width: var(--pl);
+    height: var(--pa);
+}
+.destaque-arte {
+    position: absolute;
+    inset: 0;
+    background: var(--arte) calc(var(--pl) * (1 - var(--arte-l)) / 2) 0 / calc(var(--pl) * var(--arte-l)) calc(var(--pa) * var(--arte-a)) no-repeat #f6eedb;
+}
+.destaque-arte::after { content: ''; position: absolute; inset: 0; }
+
+/* página 1: deitada à esquerda, barriga de leve para a lombada */
+.destaque-pagina--1 {
+    left: 0;
+    transform-origin: 100% 50%;
+    transform: rotateY(9deg);
+    box-shadow: -2px 2px 0 #fffaf0, -3px 3px 0 #8d8371, -5px 5px 0 #fffaf0, -6px 6px 0 #8d8371, -8px 8px 0 #fffaf0, -9px 9px 0 var(--ink);
+}
+.destaque-pagina--1 .destaque-arte::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 30% 74%, rgba(0, 0, 0, 0.55)); }
+
+/* página 3: no fundo, fora de foco, com a sombra da folha que passa por cima */
+.destaque-pagina--3 {
+    right: 0;
+    overflow: hidden;
+    transform-origin: 0 50%;
+    transform: rotateY(-2deg);
+    box-shadow: 2px 2px 0 #fffaf0, 3px 3px 0 #8d8371, 5px 5px 0 #fffaf0, 6px 6px 0 #8d8371, 8px 8px 0 #fffaf0, 9px 9px 0 var(--ink);
+}
+.destaque-pagina--3 .destaque-arte { inset: 0; filter: blur(calc(var(--pl) * 0.016)) saturate(1.1); transform: scale(1.04); }
+.destaque-pagina--3::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 45%, rgba(0, 0, 0, 0.12) 80%, transparent);
+}
+
+/* página 2: folha feita de tiras encadeadas; cada uma gira --dobra em relação à anterior */
+.destaque-pagina--2 { left: var(--pl); transform-style: preserve-3d; transform: translateZ(1px); --vira: 0; }
+.destaque-pagina--2.vira { --vira: 0.8; transition: --vira 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.destaque-tira {
+    position: absolute;
+    top: 0;
+    left: var(--tl);
+    width: var(--tl);
+    height: var(--pa);
+    transform-style: preserve-3d;
+    transform-origin: 0 50%;
+    transform: rotateY(calc(var(--dobra) * (var(--vira) + var(--brisa))));
+}
+.destaque-pagina--2 > .destaque-tira { left: 0; }
+.destaque-tira > .destaque-arte {
+    right: -0.6px;
+    background-position: calc(var(--pl) * (1 - var(--arte-l)) / 2 - var(--i) * var(--tl)) 0;
+}
+.destaque-tira > .destaque-arte::after { background: rgba(0, 0, 0, var(--luz)); }
+.destaque-pagina--2 > .destaque-tira > .destaque-arte::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15)); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .destaque-pagina--2.vira { animation: destaque-brisa 4.6s ease-in-out infinite alternate; }
+}
+@keyframes destaque-brisa { from { --brisa: -0.05; } to { --brisa: 0.24; } }
+@media (hover: hover) {
+    .hero-banner:hover .destaque-pagina--2.vira { --vira: 1.16; }
+}
+
+@media (max-width: 768px) {
+    .destaque-palco { --pl: min(37.5vw, 230px); order: -1; }
+    .hero-content { gap: 14px; }
+}

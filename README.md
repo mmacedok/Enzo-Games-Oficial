@@ -1,11 +1,9 @@
 # Enzo Games Site
 
-Leitor de HQs do Enzo Games + galeria de personagens + o easter egg **Flappy Enzo**
-(clique no logo da home).
+Leitor de HQs do Enzo Games + galeria de personagens + o easter egg **Flappy Enzo**.
 
-- **Home** (`index.html`) — destaque do último capítulo e estante 3D com a série principal.
+- **Home** (`index.html`) — destaque do último capítulo e estante com todas as coleções (série, Degustador da Noite e as outras histórias), cada uma com seu tema.
 - **Leitor** (`reader.html?comic=<id>&chapter=<id>`) — leitura vertical com zoom, censura por senha e easter eggs.
-- **Spin-off** (`degustador.html`) — Degustador da Noite, com tema próprio.
 - **Personagens** (`personagens.html`) — galeria de fichas com visualização em tela cheia.
 
 ## Como rodar

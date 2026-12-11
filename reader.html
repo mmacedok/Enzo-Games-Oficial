@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="assets/icones-app/icone-180.png">
     <link rel="manifest" href="manifest.webmanifest">
     <script src="js/movimento.js?v=2"></script>
-    <link rel="stylesheet" href="css/style.css?v=selos1">
+    <link rel="stylesheet" href="css/style.css?v=home1">
     <link rel="stylesheet" href="css/icones.css?v=2">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
     <!-- Google Fonts -->
@@ -22,8 +22,19 @@
 </head>
 <body class="reader-mode">
     <script>
-        // Chegou pela animação de abrir o gibi: entra direto, já no 1º quadro.
-        try { if (sessionStorage.getItem('enzo-enter-comic') === '1') document.body.classList.add('enter-from-comic'); } catch {}
+        // Veio da home com o gibi aberto: desenha a mesma página no mesmo lugar, já no 1º quadro (js/reader.core.js encaixa).
+        try {
+            const folha = JSON.parse(sessionStorage.getItem('enzo-enter-comic'));
+            if (folha?.width) {
+                const img = document.createElement(folha.src ? 'img' : 'div');
+                img.id = 'folha-entrada';
+                if (folha.src) { img.alt = ''; img.src = folha.src; }
+                for (const lado of ['left', 'top', 'width', 'height']) img.style[lado] = `${folha[lado]}px`;
+                document.body.append(img);
+                document.body.classList.add('enter-from-comic');
+                document.body.classList.toggle('theme-degustador', new URLSearchParams(location.search).get('comic') === 'degustador');
+            }
+        } catch {}
     </script>
 
     <div class="reader-ui">
@@ -66,17 +77,17 @@
     <!-- Único motor de renderização do leitor -->
     <script src="js/images.generated.js?v=rev0927a"></script>
     <script src="js/lancamentos.js?v=2"></script>
-    <script src="js/site.js?v=selos1"></script>
-    <script src="js/conquistas.js?v=4"></script>
+    <script src="js/site.js?v=home1"></script>
+    <script src="js/conquistas.js?v=5"></script>
     <script src="js/baralho-dados.js?v=rev1104e"></script>
     <script src="js/api-cliente.js?v=rev0926e"></script>
     <script src="js/baralho.js?v=rev1005a"></script>
     <script src="js/auth-widget.js?v=selos1"></script>
-    <script src="js/comentarios.js?v=selos1"></script>
+    <script src="js/comentarios.js?v=banir1"></script>
     <script src="js/autores.js?v=1"></script>
     <script src="js/musicas.js?v=rev1007i"></script>
     <script src="js/areas.js?v=2"></script>
-    <script src="js/reader.core.js?v=teste1"></script>
+    <script src="js/reader.core.js?v=home1"></script>
     <script src="js/rastro.js?v=1" defer></script>
 </body>
 </html>

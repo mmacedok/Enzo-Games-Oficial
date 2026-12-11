@@ -21,6 +21,7 @@
         { id: 'torado-completo', icone: '🌪️', imagem: 'conquista-olho-do-torado', titulo: 'No Olho do Torado', descricao: 'Leia todas as edições do Torado até a última página.', colecao: 'torado' },
         { id: 'macarronada', icone: '🍝', imagem: 'conquista-macarronada', titulo: 'Caçador de Macarronada', descricao: 'Ache a macarronada escondida numa página.' },
         { id: 'cabo-coco', icone: '🥥', imagem: 'conquista-acesso-confidencial', titulo: 'Acesso Confidencial', descricao: 'Descubra a senha do conteúdo banido em 456 países.' },
+        { id: 'tres-logos', icone: '🎭', imagem: 'conquista-tres-logos', titulo: 'Três Caras do Enzo', descricao: 'Clique nos três logos do topo do site: gibi, macarronada e fliperama.' },
     ].map(Object.freeze));
 
     const SECRETOS = 99;

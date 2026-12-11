@@ -57,7 +57,7 @@
     const tempo = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '--:--');
     const players = []; // { faixa, barra, rotulo, volume, duracao }
 
-    /** Inclinação 3D que segue o mouse: o mesmo código dos gibis da estante (js/shelf.js). */
+    /** Inclinação 3D que segue o mouse, com brilho. */
     function seguirMouse(item) {
         let rect = null;
         let frame = 0;
