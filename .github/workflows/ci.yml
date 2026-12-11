@@ -22,6 +22,6 @@ jobs:
       - run: npm test
       - name: dist/ tem as páginas e o catálogo
         run: |
-          for f in index.html reader.html degustador.html zezoverso.html personagens.html data/database.json data/images.json; do
+          for f in index.html classico.html quarto/assets/quarto.glb reader.html degustador.html zezoverso.html personagens.html data/database.json data/images.json; do
             test -f "dist/$f" || { echo "Faltou dist/$f"; exit 1; }
           done

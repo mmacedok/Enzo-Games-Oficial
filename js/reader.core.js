@@ -8,7 +8,7 @@
 
     /** Botão de casa: volta para a página da coleção do gibi aberto. */
     const CASA = { degustador: 'degustador.html', torado: 'zezoverso.html#zezoverso', superkid: 'zezoverso.html#zezoverso', 'hatsune-neves': 'zezoverso.html#zezoverso', 'felipe-robozao': 'zezoverso.html#zezoverso', dougxbox: 'zezoverso.html#zezoverso' };
-    const casaDo = (comic) => CASA[comic?.id] || (comic?.featured === false ? 'zezoverso.html' : 'index.html');
+    const casaDo = (comic) => CASA[comic?.id] || (comic?.featured === false ? 'zezoverso.html' : 'classico.html');
     const ZOOM_MIN = 0.5;
     const ZOOM_MAX = 3;
     const ZOOM_STEP = 0.25;
@@ -734,7 +734,7 @@
             <div class="reader-empty reader-error">
                 <h2>Este gibi ainda não está disponível</h2>
                 <p>Não encontramos o conteúdo <code></code>.</p>
-                <a href="index.html" class="btn reader-error-link">Voltar para o Início</a>
+                <a href="classico.html" class="btn reader-error-link">Voltar para o Início</a>
             </div>
         `;
         ui.imageContainer.querySelector('code').textContent = comicId;
@@ -744,13 +744,13 @@
         ui.imageContainer.innerHTML = `
             <div class="reader-empty reader-error">
                 <h2>Nenhum gibi selecionado</h2>
-                <a href="index.html" class="btn reader-error-link">Voltar para o Início</a>
+                <a href="classico.html" class="btn reader-error-link">Voltar para o Início</a>
             </div>
         `;
     }
 
     async function init() {
-        qs('back-btn')?.addEventListener('click', (event) => { window.location.href = event.currentTarget.dataset.nav || 'index.html'; });
+        qs('back-btn')?.addEventListener('click', (event) => { window.location.href = event.currentTarget.dataset.nav || 'classico.html'; });
         // Veio da animação de abrir o gibi na home: entra direto.
         let enteringFromComic = false;
         try {

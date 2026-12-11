@@ -8,7 +8,7 @@
     const SVG = 'http://www.w3.org/2000/svg';
     const PERIODOS = [[1, 'Hoje'], [7, '7 dias'], [30, '30 dias'], [90, '90 dias']];
     const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-    const PAGINAS = { '/': 'Início', '/index.html': 'Início', '/reader.html': 'Leitor', '/reader': 'Leitor', '/degustador.html': 'Degustador', '/personagens.html': 'Personagens', '/zezoverso.html': 'ZeZoVerso', '/batalha.html': 'Batalha dos Torados', '/italos-surfer.html': "Italo's Surfer" };
+    const PAGINAS = { '/': 'Quarto (início)', '/index.html': 'Início', '/classico.html': 'Site clássico', '/classico': 'Site clássico', '/reader.html': 'Leitor', '/reader': 'Leitor', '/degustador.html': 'Degustador', '/personagens.html': 'Personagens', '/zezoverso.html': 'ZeZoVerso', '/batalha.html': 'Batalha dos Torados', '/italos-surfer.html': "Italo's Surfer" };
     const TIPOS = {
         pagina: 'Páginas abertas', capitulo: 'Capítulos abertos', folha: 'Páginas de gibi vistas', fim: 'Capítulos terminados', area: 'Áreas interativas', clique: 'Cliques em botões e links',
         jogo: 'Partidas começadas', musica: 'Músicas e vídeos tocados', busca: 'Buscas', compartilhar: 'Compartilhamentos', saida: 'Links para fora', erro: 'Erros', tempo: 'Medições de tempo', outro: 'Outros',

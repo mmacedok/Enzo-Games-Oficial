@@ -15,7 +15,7 @@ fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
 for (const nome of fs.readdirSync(ROOT)) {
     if (/^[a-z0-9-]+\.html$/.test(nome)) fs.copyFileSync(path.join(ROOT, nome), path.join(DIST, nome));
 }
-for (const pasta of ['css', 'js', 'assets', 'estilingue']) {
+for (const pasta of ['css', 'js', 'assets', 'estilingue', 'quarto']) {
     fs.cpSync(path.join(ROOT, pasta), path.join(DIST, pasta), {
         recursive: true,
         filter: (origem) => !path.basename(origem).startsWith('.'),

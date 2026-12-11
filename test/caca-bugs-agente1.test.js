@@ -393,5 +393,5 @@ test('R5: css/batalha.css corrige layout 375px (.bt-mesa padding-top, .bt-rodada
     assert.match(css, /\.bt-online-corpo--arte\s*\{\s*border-width:\s*24px/);
     assert.match(html, /css\/batalha\.css\?v=rev1113a/);
     assert.match(html, /js\/tcg-robo\.js\?v=rev1113a/);
-    assert.match(html, /js\/batalha\.js\?v=selos1/);
+    assert.match(html, /js\/batalha\.js\?v=quarto1/);
 });
