@@ -15,9 +15,9 @@
     <link rel="icon" href="assets/icones-app/favicon-48.png" type="image/png" sizes="48x48">
     <link rel="apple-touch-icon" href="assets/icones-app/icone-180.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/bangers-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/comic-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fontes.css">
     <script src="js/movimento.js?v=2"></script>
     <link rel="stylesheet" href="css/style.css?v=home2">
     <link rel="stylesheet" href="css/icones.css?v=2">
@@ -28,7 +28,7 @@
     <header class="site-header site-header--inner">
         <a class="back-link" href="index.html" data-nav="index.html"><span class="ico ico-seta-esq" aria-hidden="true"></span> Voltar para HQs</a>
         <a class="logo-link" href="index.html" data-nav="index.html" aria-label="Enzo Games — início">
-            <span class="logo-enzo" data-logo aria-hidden="true"><span class="logo-texto">Enzo Games</span><img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="(max-width: 600px) 90vw, 420px" width="600" height="542" alt="" aria-hidden="true" draggable="false"></span>
+            <span class="logo-enzo" data-logo aria-hidden="true"><span class="logo-texto">Enzo Games</span><picture><source type="image/avif" srcset="assets/web/86ba0c6f0fe68894-128.avif 128w, assets/web/86ba0c6f0fe68894-192.avif 192w, assets/web/86ba0c6f0fe68894-256.avif 256w, assets/web/86ba0c6f0fe68894-384.avif 384w, assets/web/86ba0c6f0fe68894-600.avif 600w" sizes="600px"><img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="600px" width="600" height="542" alt="" aria-hidden="true" draggable="false"></picture></span>
         </a>
         <div class="conta" data-conta hidden></div>
     </header>

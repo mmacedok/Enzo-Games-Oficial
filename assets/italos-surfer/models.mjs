@@ -9,10 +9,75 @@ export const mat = color => {
   return mats.get(color);
 };
 const ink = new T.MeshBasicMaterial({color:colors.ink,side:T.BackSide});
+const toonVertex = new T.MeshToonMaterial({vertexColors:true});
 function geom(key,build){if(!geos.has(key))geos.set(key,build());return geos.get(key);}
 function put(parent,geometry,color,pos,scale=[1,1,1],outline=true){
-  const m=new T.Mesh(geometry,mat(color));m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;
+  const m=new T.Mesh(geometry,mat(color));m.position.set(...pos);m.scale.set(...scale);
   if(outline){const o=new T.Mesh(geometry,ink);o.scale.setScalar(1.035);m.add(o);}parent.add(m);return m;
+}
+
+// Mescla malhas estáticas preservando índices (4–5x menos vértices no startup e no vertex shader).
+const _v = new T.Vector3(), _n = new T.Vector3(), _nm = new T.Matrix3();
+function mergeIndexed(items, withColors){
+  let totalV=0, totalI=0;
+  for(const {g} of items){totalV+=g.attributes.position.count;totalI+=g.index?g.index.count:g.attributes.position.count;}
+  const pos=new Float32Array(totalV*3), normal=new Float32Array(totalV*3);
+  const col=withColors?new Float32Array(totalV*3):null;
+  const indices=totalV>65535?new Uint32Array(totalI):new Uint16Array(totalI);
+  let vOff=0, iOff=0;
+  for(const {g,mw,c} of items){
+    const p=g.attributes.position, n=g.attributes.normal, idx=g.index, vCount=p.count;
+    const r=withColors?c.r:0, gr=withColors?c.g:0, b=withColors?c.b:0;
+    _nm.getNormalMatrix(mw);
+    let o=vOff*3;
+    for(let i=0;i<vCount;i++){
+      _v.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(mw);
+      _n.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(_nm).normalize();
+      pos[o]=_v.x;pos[o+1]=_v.y;pos[o+2]=_v.z;
+      normal[o]=_n.x;normal[o+1]=_n.y;normal[o+2]=_n.z;
+      if(withColors){col[o]=r;col[o+1]=gr;col[o+2]=b;}
+      o+=3;
+    }
+    if(idx){for(let i=0,len=idx.count;i<len;i++)indices[iOff++]=idx.getX(i)+vOff;}
+    else{for(let i=0;i<vCount;i++)indices[iOff++]=vOff+i;}
+    vOff+=vCount;
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.BufferAttribute(pos,3));
+  geometry.setAttribute('normal',new T.BufferAttribute(normal,3));
+  if(withColors)geometry.setAttribute('color',new T.BufferAttribute(col,3));
+  geometry.setIndex(new T.BufferAttribute(indices,1));
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+export function batchGroup(group){
+  group.updateMatrixWorld(true);
+  const toonList=[], buckets=new Map();
+  group.traverse(m=>{
+    if(!m.isMesh)return;
+    const item={g:m.geometry,mw:m.matrixWorld,c:m.material.color};
+    if(m.material.isMeshToonMaterial)toonList.push(item);
+    else{let b=buckets.get(m.material);if(!b)buckets.set(m.material,b=[]);b.push(item);}
+  });
+  const result=new T.Group();
+  if(toonList.length){
+    const mesh=new T.Mesh(mergeIndexed(toonList,true),toonVertex);
+    mesh.matrixAutoUpdate=false;
+    result.add(mesh);
+  }
+  for(const [material,list] of buckets){
+    const mesh=new T.Mesh(mergeIndexed(list,false),material);
+    mesh.matrixAutoUpdate=false;
+    result.add(mesh);
+  }
+  return result;
+}
+function batchPart(part,keep=null){
+  const tmp=new T.Group(),stay=[];
+  for(const ch of [...part.children]){if(keep&&keep.has(ch))stay.push(ch);else tmp.add(ch);}
+  const merged=batchGroup(tmp);
+  for(const m of [...merged.children])part.add(m);
+  for(const ch of stay)part.add(ch);
 }
 export function box(p,size,pos,c,outline=false){return put(p,geom('box',()=>new T.BoxGeometry(1,1,1)),c,pos,size,outline);}
 function ball(p,size,pos,c,outline=true){return put(p,geom('ball',()=>new T.SphereGeometry(1,12,8)),c,pos,size,outline);}
@@ -51,13 +116,20 @@ export function character(kind='italo'){
   for(let i=0;i<5;i++)ball(tail,[.12,.11,.14],[i*.08,.1+i*.075,i*.1],dog?(i===4?colors.ink:fur):(i%2?colors.ink:fur),false);
   const shield=new T.Mesh(new T.SphereGeometry(1.05,16,12),new T.MeshBasicMaterial({color:0x6bffdc,wireframe:true,transparent:true,opacity:.3}));shield.position.y=1.1;shield.visible=false;root.add(shield);
   body.name='body';head.name='head';tail.name='tail';arms[0].name='armL';arms[1].name='armR';legs[0].name='legL';legs[1].name='legR';
+  // Mescla cada parte rígida mantendo os pivôs animados intactos (a cabeça vai junto do tronco, pois não gira separada).
+  const partes = new Set([arms[0],arms[1],legs[0],legs[1],tail]);
+  batchPart(body,partes);
+  head.clear();
+  body.add(head);
+  for(const part of partes)batchPart(part);
   root.userData.kind=kind;
   return {root,body,head,arms,legs,tail,shield};
 }
 export function animateCharacter(c,phase,y=0,sliding=false,airborne=false,boarding=false){
-  c.body.scale.y=sliding?.47:1;c.body.rotation.x=sliding?.3:0;c.body.position.y=Math.abs(Math.sin(phase))*.045;
-  c.root.position.y=y;c.legs[0].rotation.x=Math.sin(phase)*.65;c.legs[1].rotation.x=-Math.sin(phase)*.65;
-  c.arms[0].rotation.x=-Math.sin(phase)*.65;c.arms[1].rotation.x=Math.sin(phase)*.65;c.tail.rotation.z=Math.sin(phase*.6)*.22;
+  const s=Math.sin(phase);
+  c.body.scale.y=sliding?.47:1;c.body.rotation.x=sliding?.3:0;c.body.position.y=Math.abs(s)*.045;
+  c.root.position.y=y;c.legs[0].rotation.x=s*.65;c.legs[1].rotation.x=-s*.65;
+  c.arms[0].rotation.x=-s*.65;c.arms[1].rotation.x=s*.65;c.tail.rotation.z=Math.sin(phase*.6)*.22;
   if(airborne){c.legs[0].rotation.x=-.75;c.legs[1].rotation.x=.4;c.arms[0].rotation.z=-.65;c.arms[1].rotation.z=.65;c.body.rotation.x=-.12;}
   else{c.arms[0].rotation.z=boarding?-.6:0;c.arms[1].rotation.z=boarding?.6:0;}
   if(boarding){c.legs[0].rotation.x=.18;c.legs[1].rotation.x=-.18;}

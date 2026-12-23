@@ -41,7 +41,7 @@
         function quadro(agora) {
             requestAnimationFrame(quadro);
             // ~18 quadros por segundo (celular: ~11): visual de terminal, pouca CPU e bateria
-            if (agora - ultimo < (largura < 760 ? 90 : 55)) return;
+            if (document.hidden || agora - ultimo < (largura < 760 ? 90 : 55)) return;
             ultimo = agora;
             // apaga um pouco do que já está (deixa o rastro) sem pintar de preto
             ctx.globalCompositeOperation = 'destination-out';

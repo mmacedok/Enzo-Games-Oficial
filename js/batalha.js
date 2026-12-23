@@ -67,16 +67,15 @@
             'casa-do-enzo-games', 'sao-joao-do-butico'].map((id) => [id, A(`mesa-${id}`)])),
     };
     /** URL da versão web da imagem, ou null se ela ainda não existe (usa o placeholder). */
-    const arte = (caminho) => (caminho && window.SiteImages?.[caminho] ? window.siteImageUrl(caminho) : null);
+    const arte = (caminho, largura) => (caminho && window.SiteImages?.[caminho] ? window.siteImageUrl(caminho, largura) : null);
     /** Igual, mas para o que aparece grande (fundo da mesa, logo): a maior versão de até 1280 px. */
     const arteGrande = (caminho) => {
-        const v = caminho && window.SiteImages?.[caminho]?.variants;
-        if (!v?.length) return null;
-        return (v.filter((x) => x.width <= 1280).at(-1) || v[0]).src;
+        const info = caminho && window.SiteImages?.[caminho];
+        return info ? window.siteImageUrl(caminho, Math.min(1280, info.width) / devicePixelRatio) : null;
     };
     /** Ícone pequeno de texto (<img>), ou o emoji enquanto a arte não existe. */
     const icone = (caminho, emoji) => {
-        const src = arte(caminho);
+        const src = arte(caminho, 64);
         if (!src) return emoji;
         const img = document.createElement('img');
         Object.assign(img, { className: 'bt-ic', src, alt: '', decoding: 'async' });
@@ -280,7 +279,7 @@
                 decks.querySelectorAll('.bt-deck').forEach((x) => x.classList.toggle('bt-deck--ativo', x === b));
             });
             b.setAttribute('aria-pressed', String(d === deckEscolhido));
-            const imgCaixa = arte(ARTE.menu.caixas[d.id]);
+            const imgCaixa = arte(ARTE.menu.caixas[d.id], 170);
             let capa;
             if (imgCaixa) {
                 capa = el('img', 'bt-deck-caixa');
@@ -343,7 +342,7 @@
         );
         const [facil, normal, pvp] = rivais.children;
         const rosto = (qual, emoji) => {
-            const img = arte(ARTE.menu.rivais[qual]);
+            const img = arte(ARTE.menu.rivais[qual], 80);
             const r = el('span', `bt-rival-rosto${img ? ' bt-rival-rosto--arte' : ''}`, img ? '' : emoji);
             if (img) r.style.backgroundImage = `url('${img}')`;
             return r;
@@ -369,7 +368,7 @@
         caixa.appendChild(rivais);
 
         const comoJogar = botao('bt-link', null, mostrarRegras);
-        const livro = arte(ARTE.menu.comoJogar);
+        const livro = arte(ARTE.menu.comoJogar, 40);
         if (livro) {
             const i = el('img', 'bt-link-icone');
             i.src = livro;
@@ -1047,7 +1046,7 @@
         if (est.dataset.icones !== chave) {
             est.dataset.icones = chave;
             est.replaceChildren(...icones.map((k) => {
-                const img = arte(ARTE.estados[k]);
+                const img = arte(ARTE.estados[k], 64);
                 const i = el('i', `bt-estado bt-estado--${k}`, img ? '' : ESTADOS[k].icone);
                 if (img) i.style.backgroundImage = `url('${img}')`;
                 i.title = `${ESTADOS[k].nome}: ${ESTADOS[k].texto}`;

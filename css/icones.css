@@ -30,3 +30,9 @@
 .ico-disco { --ico: url("/assets/ui/icones/disco.svg"); }
 .ico-tesoura { --ico: url("/assets/ui/icones/tesoura.svg"); }
 .ico-banir { --ico: url("/assets/ui/icones/banir.svg"); }
+
+/* Remix Icon (Apache-2.0): só os dois desenhos que o leitor usa. Ícone novo: refaça assets/fonts/remixicon-leitor.woff2. */
+@font-face { font-family: 'remixicon'; src: url("../assets/fonts/remixicon-leitor.woff2") format('woff2'); font-display: swap; }
+[class^="ri-"], [class*=" ri-"] { font-family: 'remixicon' !important; font-style: normal; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.ri-arrow-right-line::before { content: "\ea6c"; }
+.ri-fullscreen-line::before { content: "\ed9c"; }

@@ -138,14 +138,15 @@
         return node;
     }
 
-    /** Resolve uma variável CSS de tamanho (ex.: clamp(...)) em pixels reais. */
-    function measure(container, variable) {
+    /** Resolve as variáveis CSS de medida da estante em uma única leitura de layout. */
+    function medirVariaveis(container) {
         const probe = element('div', '');
-        probe.style.cssText = `position:absolute;visibility:hidden;height:0;width:var(${variable})`;
+        probe.style.cssText = 'position:absolute;visibility:hidden;box-sizing:content-box;width:var(--recuo);height:var(--moldura);padding-left:var(--vao)';
         container.appendChild(probe);
-        const width = probe.getBoundingClientRect().width;
+        const s = getComputedStyle(probe);
+        const res = { recuo: parseFloat(s.width) || 0, moldura: parseFloat(s.height) || 0, vao: parseFloat(s.paddingLeft) || 0 };
         probe.remove();
-        return width;
+        return res;
     }
 
     /** Monta um gibi 3D. `entry` = edição de js/main.js. */
@@ -182,7 +183,7 @@
             item.classList.add('glitch-card');
             for (const tone of ['cyan', 'red']) {
                 const layer = element('div', `glitch-layer ${tone}`);
-                layer.style.backgroundImage = `url('${siteImageUrl(coverSource)}')`;
+                layer.style.backgroundImage = `url('${siteImageUrl(coverSource, 170)}')`;
                 front.appendChild(layer);
             }
             front.appendChild(element('div', 'glitch-noise'));
@@ -197,8 +198,8 @@
         const duasLinhas = spineTitle.length > 26;
         spine.classList.toggle('duas-linhas', duasLinhas);
         spine.style.setProperty('--letra', Math.min(0.58, (duasLinhas ? 18 : 10.5) / spineTitle.length).toFixed(3));
-        if (entry.spineArt) {
-            spine.style.backgroundImage = `url('${entry.spineArt}')`;
+        if (entry.spineSource) {
+            spine.style.backgroundImage = `url('${siteImageUrl(entry.spineSource, 40)}')`;
             spine.classList.add('tem-arte');
         }
 
@@ -423,10 +424,10 @@
 
         /** `escolhido`: o gibi que acabou de ser guardado ou mostrado; sem ele, só remonta se a largura mudou. */
         function layout(escolhido) {
-            const inner = corpo.clientWidth - 2 * measure(container, '--recuo') - 2 * measure(container, '--moldura');
+            const { recuo, moldura, vao: gap } = medirVariaveis(container);
+            const inner = corpo.clientWidth - 2 * recuo - 2 * moldura;
             if (!(inner > 0) || (!escolhido && inner === larguraMontada)) return;
             larguraMontada = inner;
-            const gap = measure(container, '--vao');
             const columns = Math.min(6, Math.max(3, columnsFor(inner, 135, gap)));
             const width = Math.min(180, Math.floor((inner - gap * (columns - 1)) / columns));
             container.style.setProperty('--book-w', `${width}px`);

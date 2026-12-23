@@ -39,6 +39,17 @@
         { id: 'em-breve-2', titulo: 'EM BREVE', cor: '#7b2cbf' },
     ];
 
+    /** Chama `fazer` uma vez, quando `no` está a duas telas de aparecer. */
+    function aoChegarPerto(no, fazer) {
+        if (typeof IntersectionObserver === 'undefined') { fazer(); return; }
+        const olho = new IntersectionObserver((vistos) => {
+            if (!vistos.some((v) => v.isIntersecting)) return;
+            olho.disconnect();
+            fazer();
+        }, { rootMargin: '200% 0px' });
+        olho.observe(no);
+    }
+
     const ico = (nome) => {
         const e = document.createElement('span');
         e.className = `ico ico-${nome}`;
@@ -91,7 +102,7 @@
     function vinil(faixa) {
         const caixa = criar('div', 'vinil');
         // url() em variável CSS é resolvida a partir do .css (css/assets/...): usa o caminho absoluto da página.
-        caixa.style.setProperty('--capa', `url("${new URL(encodeURI(faixa.capa), document.baseURI).href}")`);
+        caixa.style.setProperty('--capa', `url("${new URL(encodeURI(siteImageUrl(faixa.capa, 202)), document.baseURI).href}")`);
 
         // o disco (clicar toca/pausa)
         const disco3d = criar('button', 'vinil-corpo');
@@ -101,7 +112,7 @@
         disco.appendChild(criar('span', 'vinil-rotulo'));
         const capa = criar('span', 'vinil-capa');
         const arte = criar('img', 'vinil-arte');
-        arte.src = faixa.capa;
+        arte.src = siteImageUrl(faixa.capa, 202);
         arte.alt = '';
         arte.loading = 'lazy';
         arte.decoding = 'async';
@@ -132,7 +143,7 @@
         const meta = new Audio();
         meta.preload = 'metadata';
         meta.addEventListener('loadedmetadata', () => { info.duracao = meta.duration; rotulo.textContent = `0:00 / ${tempo(meta.duration)}`; meta.removeAttribute('src'); });
-        meta.src = faixa.completa;
+        aoChegarPerto(caixa, () => { meta.src = faixa.completa; });
 
         const tocar = () => window.EnzoMusicas.alternar(faixa.completa, play);
         play.addEventListener('click', tocar);
@@ -185,7 +196,7 @@
         fita.style.setProperty('--fita-cor', video.cor || '#ff8a1e');
         const etiqueta = criar('span', 'fita-etiqueta');
         const arte = criar('span', 'fita-arte');
-        arte.style.backgroundImage = `url("${encodeURI(video.arte || ARTE_PADRAO)}")`;
+        arte.style.backgroundImage = `url("${encodeURI(siteImageUrl(video.arte || ARTE_PADRAO, 40))}")`;
         const textos = criar('span', 'fita-textos');
         textos.append(criar('span', 'fita-titulo', video.titulo), criar('span', 'fita-lado', video.video ? 'LADO A' : 'NOVIDADE CHEGANDO'));
         etiqueta.append(arte, textos);
@@ -199,7 +210,7 @@
         botao.setAttribute('aria-label', `Colocar a fita ${video.titulo} no projetor`);
         botao.style.setProperty('--fita-cor', video.cor || '#ff8a1e');
         const arte = criar('img', 'fita-lombada-arte');
-        arte.src = video.arte || ARTE_PADRAO;
+        arte.src = siteImageUrl(video.arte || ARTE_PADRAO, 40);
         arte.alt = '';
         arte.loading = 'lazy';
         botao.title = video.titulo;
@@ -279,7 +290,7 @@
     function fitaCartao(fita) {
         const cartao = criar('div', 'tela-cartao');
         const arte = criar('img', 'tela-arte');
-        arte.src = fita.arte || ARTE_PADRAO;
+        arte.src = siteImageUrl(fita.arte || ARTE_PADRAO);
         arte.alt = '';
         cartao.append(arte, criar('span', 'tela-titulo', fita.titulo), criar('span', 'tela-sub', fita.video ? '' : 'Novidade chegando na Videoteca'));
         return cartao;
@@ -372,6 +383,10 @@
         const feixe = secao.querySelector('[data-midia-feixe]');
         const estante = secao.querySelector('[data-midia-fitas]');
         Object.assign(cinema, { cinemaEl, tela, video, espera, feixe, lista: videos });
+        // O chuvisco da tela só treme enquanto aparece.
+        if (typeof IntersectionObserver !== 'undefined') {
+            new IntersectionObserver(([v]) => tela.classList.toggle('midia-tela--fora', !v.isIntersecting)).observe(tela);
+        }
         cinema.projetor = montarProjetor();
         estante.appendChild(cinema.projetor);
         cinema.lombadas = videos.map((v, i) => estante.appendChild(fitaLombada(v, i)));
@@ -387,23 +402,21 @@
         if (!secao) return;
         const estanteVinis = secao.querySelector('[data-midia-vinis]');
 
-        // Peças desenhadas: cada uma liga sua classe só se a imagem existir (senão o CSS desenha).
-        for (const [classe, nome] of PECAS) {
-            const img = new Image();
-            img.onload = () => secao.classList.add(classe);
-            img.src = `assets/midia/${nome}.png`;
-        }
-        for (const [alvo, classe, nome] of ENFEITES) {
-            const img = new Image();
-            img.onload = () => {
+        // As artes (e a duração das músicas) só baixam quando a seção está chegando na tela.
+        // Cada peça liga sua classe só se a imagem existir (senão o CSS desenha).
+        const existe = (nome) => Boolean(window.SiteImages?.[`assets/midia/${nome}.png`]);
+        aoChegarPerto(secao, () => {
+            for (const [classe, nome] of PECAS) if (existe(nome)) secao.classList.add(classe);
+            for (const [alvo, classe, nome] of ENFEITES) {
+                if (!existe(nome)) continue;
                 const e = criar('img', `enfeite enfeite--${classe}`);
-                e.src = img.src;
+                e.loading = 'lazy';   // escondido em tela estreita: aí nem baixa
+                applySiteImage(e, `assets/midia/${nome}.png`, '160px');
                 e.alt = '';
                 e.setAttribute('aria-hidden', 'true');
                 secao.querySelector(alvo)?.appendChild(e);
-            };
-            img.src = `assets/midia/${nome}.png`;
-        }
+            }
+        });
 
         const musicas = (await window.EnzoMusicas?.carregar()) || {};
         const faixas = Object.values(musicas).flatMap((gibi) => gibi.faixas || []);

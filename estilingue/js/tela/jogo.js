@@ -22,6 +22,21 @@
   let fimAgendado = null;
   let musicaDoMundo = -1;
   let ultimoPontos = -1;
+  let quadroId = 0;
+
+  function pararLoop() {
+    if (quadroId) {
+      cancelAnimationFrame(quadroId);
+      quadroId = 0;
+    }
+  }
+
+  function ligarLoop() {
+    if (!quadroId && partida && !pausado && !fimMostrado) {
+      antes = performance.now();
+      quadroId = requestAnimationFrame(quadro);
+    }
+  }
 
   ET.som.ajustar('efeitos', telas.salvo.efeitos);
   ET.som.ajustar('musica', telas.salvo.musica);
@@ -94,6 +109,7 @@
   }
 
   function sairDaPartida() {
+    pararLoop();
     partida = null;
     mira = null;
     ponteiroAtivo = null;
@@ -133,6 +149,7 @@
     mostrarHeroi();
     atualizarBotoesTelaCheia();
     if (mundo.fase.dica) desenho.texto(partida.direita * 0.35, 10.5, mundo.fase.dica, '#fff', 0.62, 4.5);
+    ligarLoop();
   }
 
   function mostrarHeroi() {
@@ -201,6 +218,7 @@
     pausar() {
       if (!partida || partida.estado === 'fim') return;
       pausado = true;
+      pararLoop();
       mira = null;
       ponteiroAtivo = null;
       desenho.quadro(0, null);
@@ -210,6 +228,7 @@
     continuar() {
       pausado = false;
       telas.esconder();
+      ligarLoop();
     },
     telacheia: () => alternarTelaCheia(),
     efeitos: () => alternar('efeitos'),
@@ -359,47 +378,48 @@
   });
 
   function quadro(agora) {
+    quadroId = 0;
+    if (!partida || pausado || fimMostrado) return;
     const dt = Math.min(0.1, (agora - antes) / 1000);
     antes = agora;
-    if (partida && !pausado && !fimMostrado) {
-      if (partida.estado !== 'fim') {
-        acumulado += dt;
-        while (acumulado >= ET.PASSO && partida.estado !== 'fim') {
-          partida.passo();
-          acumulado -= ET.PASSO;
-        }
-        if (partida.estado === 'fim') acumulado = 0;
+    if (partida.estado !== 'fim') {
+      acumulado += dt;
+      while (acumulado >= ET.PASSO && partida.estado !== 'fim') {
+        partida.passo();
+        acumulado -= ET.PASSO;
       }
-      if ((partida.limpou || partida.estado === 'fim') && mira) {
-        mira = null;
-        ponteiroAtivo = null;
-      }
-      for (const ev of partida.eventos.splice(0)) {
-        desenho.evento(ev);
-        ET.som.evento(ev);
-        if (ev.tipo === 'vez' || ev.tipo === 'lancou') mostrarHeroi();
-        if (ev.tipo === 'fim') {
-          const p = partida;
-          // Enviado já, para não se perder se a pessoa sair da tela.
-          const envio = p.venceu ? ET.conta.enviar(inicioNaConta, p.pontos) : null;
-          fimAgendado = setTimeout(() => {
-            if (partida !== p) return;
-            fimMostrado = true;
-            hud.classList.add('escondido');
-            desenho.quadro(0, null);
-            ET.som.tocar(p.venceu ? 'vitoria' : 'derrota');
-            telas.resultado(atual, p);
-            if (envio) envio.then((resposta) => partida === p && telas.salvou(resposta));
-          }, 600);
-        }
-      }
-      if (partida.pontos !== ultimoPontos) {
-        ultimoPontos = partida.pontos;
-        hudValor.textContent = partida.pontos.toLocaleString('pt-BR');
-      }
-      desenho.quadro(dt, mira);
+      if (partida.estado === 'fim') acumulado = 0;
     }
-    requestAnimationFrame(quadro);
+    if ((partida.limpou || partida.estado === 'fim') && mira) {
+      mira = null;
+      ponteiroAtivo = null;
+    }
+    for (const ev of partida.eventos.splice(0)) {
+      desenho.evento(ev);
+      ET.som.evento(ev);
+      if (ev.tipo === 'vez' || ev.tipo === 'lancou') mostrarHeroi();
+      if (ev.tipo === 'fim') {
+        const p = partida;
+        // Enviado já, para não se perder se a pessoa sair da tela.
+        const envio = p.venceu ? ET.conta.enviar(inicioNaConta, p.pontos) : null;
+        fimAgendado = setTimeout(() => {
+          if (partida !== p) return;
+          fimMostrado = true;
+          pararLoop();
+          hud.classList.add('escondido');
+          desenho.quadro(0, null);
+          ET.som.tocar(p.venceu ? 'vitoria' : 'derrota');
+          telas.resultado(atual, p);
+          if (envio) envio.then((resposta) => partida === p && telas.salvou(resposta));
+        }, 600);
+      }
+    }
+    if (partida.pontos !== ultimoPontos) {
+      ultimoPontos = partida.pontos;
+      hudValor.textContent = partida.pontos.toLocaleString('pt-BR');
+    }
+    desenho.quadro(dt, mira);
+    if (partida && !pausado && !fimMostrado) quadroId = requestAnimationFrame(quadro);
   }
 
   // Gancho para os testes automáticos no navegador.
@@ -432,5 +452,4 @@
     ...[1, 2, 3, 4].map((n) => `efeitos/fx-explosao-macarronada-${n}`),
     ...ET.MUNDOS.map((m) => m.fundo),
   ]);
-  requestAnimationFrame(quadro);
 })();

@@ -54,7 +54,7 @@
                 clearTimeout(relogio);
                 caixa.querySelectorAll('video, iframe').forEach((m) => { m.pause?.(); m.removeAttribute('src'); });
                 caixa.classList.add('area-saindo');
-                setTimeout(() => caixa.remove(), calmo() ? 0 : 160);
+                setTimeout(() => { caixa.remove(); acordar(); }, calmo() ? 0 : 160);
                 if (foco && antes?.isConnected) antes.focus({ preventScroll: true });
                 ok(valor);
             };
@@ -63,6 +63,7 @@
             if (cliqueFecha) caixa.addEventListener('click', (e) => { if (!e.target.closest('video, iframe, input, a')) fechar(); });
             if (duracao) relogio = setTimeout(fechar, duracao);
             camada().append(caixa);
+            acordar();
             foco?.focus({ preventScroll: true });
         });
     }
@@ -112,7 +113,7 @@
         const cheio = audio.volume;
         let restam = 12;   // conta os passos: no iPhone o volume não muda, mas o som para do mesmo jeito
         const t = setInterval(() => {
-            if (--restam <= 0) { clearInterval(t); audio.pause(); } else audio.volume = (cheio * restam) / 12;
+            if (--restam <= 0) { clearInterval(t); audio.pause(); acordar(); } else audio.volume = (cheio * restam) / 12;
         }, 40);
     }
 
@@ -142,9 +143,12 @@
         fundo.loop = a.repetir;
         fundo.volume = a.volume;
         tocar(fundo);
+        acordar();
     }
     // Abriu uma música do gibi (botão ou discografia): a música de fundo dá lugar.
-    window.EnzoMusicas?.audio.addEventListener('play', () => { sumir(fundo); fundo = null; });
+    window.EnzoMusicas?.audio.addEventListener('play', () => { sumir(fundo); fundo = null; acordar(); });
+    window.EnzoMusicas?.audio.addEventListener('pause', () => acordar());
+    window.EnzoMusicas?.audio.addEventListener('ended', () => acordar());
 
     function pararSons() {
         sons.forEach(calar);
@@ -152,6 +156,7 @@
         sumir(fundo);
         fundo = null;
         for (const t of trilhas) t.calada = true;   // volta quando a página sair da tela e aparecer de novo
+        acordar();
     }
 
     // ------------------------------------------------------------ trilha das páginas
@@ -162,6 +167,8 @@
     let trilhas = [];             // { area, acao, primeira, ultima, audio, atraso, filtro, ganho, perto, parou, calada, acabou, presa }
     let mesa = null;              // AudioContext
     let quadro = 0;
+    let pausaTimer = 0;
+    let obsTamanho = null;
     let botaoSom = null;
     let mudo = false;
     try { mudo = localStorage.getItem('enzo-trilha-muda') === '1'; } catch { /* sem armazenamento: com som */ }
@@ -210,8 +217,12 @@
 
     function ouvir() {
         quadro = 0;
+        clearTimeout(pausaTimer);
+        pausaTimer = 0;
+        if (!palco || !trilhas.length) return;
         const tela = palco.viewport.getBoundingClientRect(), calar = mudo || document.hidden || outraMusica();
-        let maior = 0, viva = false;
+        const agoraMs = performance.now();
+        let maior = 0, esperaPausa = 0;
         for (const t of trilhas) {
             const perto = presenca(t, tela), { audio } = t;
             if (!perto) t.calada = t.acabou = false;
@@ -229,13 +240,14 @@
             }
             if (toca) { t.parou = 0; if (!audio.paused) contar(t); }
             else if (!audio.paused && !t.abrindo) {
-                t.parou ||= performance.now();
-                if (performance.now() - t.parou > 500) audio.pause();   // o volume já chegou a zero
+                t.parou ||= agoraMs;
+                const falta = 500 - (agoraMs - t.parou);
+                if (falta <= 0) audio.pause();   // o volume já chegou a zero
+                else esperaPausa = esperaPausa ? Math.min(esperaPausa, falta) : falta;
             }
-            viva ||= perto > 0 || !audio.paused;
         }
         mostrarSom(maior);
-        if (viva) acordar();
+        if (esperaPausa > 0) pausaTimer = setTimeout(acordar, Math.max(40, esperaPausa + 15));
     }
 
     function contar(t) {
@@ -284,6 +296,10 @@
     function largarTrilhas() {
         cancelAnimationFrame(quadro);
         quadro = 0;
+        clearTimeout(pausaTimer);
+        pausaTimer = 0;
+        obsTamanho?.disconnect();
+        obsTamanho = null;
         for (const t of trilhas) { t.audio.pause(); t.audio.removeAttribute('src'); t.audio.load(); t.ganho.disconnect(); }
         trilhas = [];
         if (botaoSom) botaoSom.hidden = true;
@@ -609,6 +625,10 @@
             const b = criar(area);
             porId.set(area.id, b);
             pagina.append(b);
+        }
+        if (trilhas.length && palco?.container && typeof ResizeObserver === 'function') {
+            obsTamanho = new ResizeObserver(acordar);
+            obsTamanho.observe(palco.container);
         }
         acordar();
         return porId;

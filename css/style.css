@@ -172,9 +172,10 @@ span.logo-enzo { display: block; }
 .logo-palco, .logo-palco > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .logo-palco canvas { pointer-events: none; }
 .logo-pixel { image-rendering: pixelated; }
-.logo-enzo > img { width: auto; height: 100%; margin: 0 auto; }
+.logo-enzo img { width: auto; height: 100%; margin: 0 auto; }
 .logo-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .logo-rabo { transform-origin: 606px 300px; animation: logo-rabo 1.3s ease-in-out infinite alternate; }
+.logo-fora .logo-rabo { animation-play-state: paused; }
 @keyframes logo-rabo { from { transform: rotate(-5deg); } to { transform: rotate(9deg); } }
 
 /* --------------------------------------------------------- cabeçalho */
@@ -317,7 +318,7 @@ span.logo-enzo { display: block; }
 .hero-content.is-centered, .hero-text.is-centered { justify-content: center; text-align: center; }
 .hero-text.is-centered p { margin-inline: auto; }
 
-@keyframes foil-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@keyframes foil-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-66.667%, -66.667%, 0); } }
 
 /* Edição especial com efeito glitch (Capítulo 2): capa normal; o glitch só roda com o mouse em cima
    (ou com o foco do teclado). No celular, sem hover, fica a capa normal. */
@@ -425,6 +426,7 @@ span.logo-enzo { display: block; }
     overflow: hidden;
     box-shadow: var(--pop);
 }
+picture { display: contents; }   /* só escolhe o formato (lib/web-images.js); quem manda no layout é a <img> */
 .mapa-mundo-img { display: block; width: 100%; height: auto; }
 .mapa-area { position: absolute; display: block; border-radius: 14px; transition: background-color 0.2s, box-shadow 0.2s; }
 .mapa-area:hover { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55); }
@@ -2382,8 +2384,14 @@ button.ranking-nome:focus-visible { outline: 3px solid var(--focus); outline-off
 
 /* Épico: foil holográfico que corre com o mouse (mesmo arco-íris da estante). */
 .carta-tcg-foil,
-.carta-tcg-brilho { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
-.carta-tcg-foil {
+.carta-tcg-brilho { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; opacity: 0; }
+.carta-tcg--epico .carta-tcg-foil { opacity: 0.55; mix-blend-mode: color-dodge; }
+.carta-tcg--epico .carta-tcg-foil::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 300%;
+    height: 300%;
     background: linear-gradient(115deg,
         transparent 20%,
         rgba(255, 0, 170, 0.55) 34%,
@@ -2391,26 +2399,30 @@ button.ranking-nome:focus-visible { outline: 3px solid var(--focus); outline-off
         rgba(255, 240, 0, 0.5) 54%,
         rgba(130, 80, 255, 0.55) 64%,
         transparent 80%);
-    background-size: 300% 300%;
-    background-position: var(--mx, 50%) var(--my, 50%);
-    mix-blend-mode: color-dodge;
+    animation: foil-drift 6s linear infinite alternate;
 }
-.carta-tcg--epico .carta-tcg-foil { opacity: 0.55; animation: foil-drift 6s linear infinite alternate; }
-.carta-tcg--epico:hover .carta-tcg-foil { animation: none; opacity: 0.75; }
+.carta-tcg--epico:hover .carta-tcg-foil { opacity: 0.75; }
+.carta-tcg--epico:hover .carta-tcg-foil::before {
+    animation: none;
+    transform: translate3d(calc(var(--mx, 50%) * -2 / 3), calc(var(--my, 50%) * -2 / 3), 0);
+}
 /* Lendário: ouro com reflexo que atravessa a carta e um brilho que segue o mouse. */
 .carta-tcg--lendario .carta-tcg-foil {
     opacity: 0.5;
     background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, 0.85), rgba(255, 213, 74, 0.25) 35%, transparent 60%);
     mix-blend-mode: overlay;
 }
-.carta-tcg--lendario .carta-tcg-brilho {
-    opacity: 1;
+.carta-tcg--lendario .carta-tcg-brilho { opacity: 1; mix-blend-mode: overlay; }
+.carta-tcg--lendario .carta-tcg-brilho::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 250%;
+    height: 100%;
     background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 244, 190, 0.6) 52%, transparent 62%);
-    background-size: 250% 100%;
-    mix-blend-mode: overlay;
     animation: carta-reflexo 3.2s ease-in-out infinite;
 }
-@keyframes carta-reflexo { from { background-position: 130% 0; } 55%, to { background-position: -30% 0; } }
+@keyframes carta-reflexo { from { transform: translate3d(-78%, 0, 0); } 55%, to { transform: translate3d(18%, 0, 0); } }
 
 /* Cabo Côco sem a senha: tarja de cena do crime (e arte borrada por baixo). */
 .carta-tcg--censurada .carta-tcg-arte img { filter: blur(3cqw) grayscale(1) contrast(1.3); transform: scale(1.15); }
@@ -2554,9 +2566,16 @@ dialog.baralho-senha::backdrop { background: transparent; }
     position: absolute;
     inset: 0;
     z-index: 4;
-    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.32) 44%, transparent 56%);
-    background-size: 250% 100%;
+    overflow: hidden;
     pointer-events: none;
+}
+.pacote-tcg-brilho::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 250%;
+    height: 100%;
+    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.32) 44%, transparent 56%);
     animation: carta-reflexo 5s ease-in-out infinite;
 }
 
@@ -2918,12 +2937,12 @@ dialog.baralho-senha::backdrop { background: transparent; }
     .abertura-selo--nova { width: 50px; font-size: 0.8rem; top: -10px; right: -10px; }
 }
 @media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
-    .carta-tcg--epico .carta-tcg-foil,
-    .carta-tcg--lendario .carta-tcg-brilho,
+    .carta-tcg--epico .carta-tcg-foil::before,
+    .carta-tcg--lendario .carta-tcg-brilho::before,
     .abertura-dica,
     .abertura-raio,
     .juice-balanca,
-    .pacote-tcg-brilho,
+    .pacote-tcg-brilho::before,
     .abertura-titulo,
     .abertura-tinta,
     .abertura-carta .carta-tcg--verso,

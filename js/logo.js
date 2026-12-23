@@ -35,25 +35,42 @@
     /** Olhar (segue o mouse) e piscadas da cabeça. */
     function darVida(svg, cena) {
         const pupilas = svg.querySelector('[data-p="pupilas"]'), palpebras = svg.querySelector('[data-p="palpebras"]');
+        const imgEl = svg.querySelector('image');
         const ABERTO = '0 -90px', FECHADO = '0 0';
-        let x = 0, y = 0, alvoX = 0, alvoY = 0;
+        let x = 0, y = 0, alvoX = 0, alvoY = 0, tonto = 0, ultimoTx = '';
+        const escrever = () => {
+            const tx = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+            if (tx !== ultimoTx) { ultimoTx = tx; pupilas.style.translate = tx; }
+        };
         const vida = {
-            dormindo: false, tonto: 0,
+            dormindo: false,
+            get tonto() { return tonto; },
+            set tonto(v) { tonto = v; if (v > 0) cena.acordar(); },
             fechar: (ms) => palpebras.animate({ translate: [ABERTO, FECHADO] }, { duration: ms, fill: 'forwards', easing: 'ease-in' }),
             abrir: (ms) => palpebras.animate({ translate: [FECHADO, ABERTO] }, { duration: ms, fill: 'forwards', easing: 'ease-out' }),
             piscar() {
                 if (!vida.dormindo) palpebras.animate({ translate: [ABERTO, FECHADO, FECHADO, ABERTO], offset: [0, 0.35, 0.5, 1] }, 230);
             },
-            olhar(px, py) { alvoX = px; alvoY = py; },
+            olhar(px, py) { alvoX = px; alvoY = py; cena.acordar(); },
         };
         cena.quadro((t) => {
-            if (vida.tonto > t) { x = Math.cos(t / 60) * 22; y = 8 + Math.sin(t / 60) * 14; } else {
-                x += (alvoX - x) * 0.16; y += (alvoY - y) * 0.16;
+            if (tonto > t) {
+                x = Math.cos(t / 60) * 22; y = 8 + Math.sin(t / 60) * 14;
+                escrever();
+                return true;
             }
-            pupilas.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+            const dx = alvoX - x, dy = alvoY - y;
+            if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) {
+                x = alvoX; y = alvoY;
+                escrever();
+                return false;
+            }
+            x += dx * 0.16; y += dy * 0.16;
+            escrever();
+            return true;
         });
         cena.mouse((m) => {
-            const caixa = svg.querySelector('image').getBoundingClientRect();
+            const caixa = imgEl.getBoundingClientRect();
             const dx = m.tela.x - (caixa.left + caixa.width / 2), dy = m.tela.y - (caixa.top + caixa.height / 2);
             const longe = Math.hypot(dx, dy) || 1, forca = Math.min(1, longe / 160);
             vida.olhar(dx / longe * 34 * forca, Math.max(-4, dy / longe * 26 * forca));
@@ -74,11 +91,16 @@
         const passo = (t) => {
             pedido = 0;
             if (encerrada || !visivel || document.hidden) return;
-            for (const q of quadros) q(t);
-            pedido = requestAnimationFrame(passo);
+            let ativo = false;
+            for (const q of quadros) if (q(t) !== false) ativo = true;
+            if (ativo && !encerrada && visivel && !document.hidden) pedido = requestAnimationFrame(passo);
         };
-        const acordar = () => { if (!pedido && !encerrada && !parado) pedido = requestAnimationFrame(passo); };
-        const vigia = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) acordar(); });
+        const acordar = () => { if (!pedido && !encerrada && !parado && visivel && !document.hidden && quadros.length) pedido = requestAnimationFrame(passo); };
+        const vigia = new IntersectionObserver(([e]) => {
+            visivel = e.isIntersecting;
+            el.classList.toggle('logo-fora', !visivel);
+            if (visivel) acordar();
+        });
         vigia.observe(el);
         document.addEventListener('visibilitychange', acordar, { signal: corte.signal });
         addEventListener('pointermove', (ev) => {
@@ -86,9 +108,11 @@
             const c = el.getBoundingClientRect();
             const m = { tela: { x: ev.clientX, y: ev.clientY }, x: (ev.clientX - c.left) / c.width * L, y: (ev.clientY - c.top) / c.height * A };
             for (const o of ouvintes) o(m);
+            acordar();
         }, { passive: true, signal: corte.signal });
         const cena = {
             quadro: (f) => { quadros.push(f); acordar(); },
+            acordar,
             mouse: (f) => ouvintes.push(f),
             aoEncerrar: (f) => limpezas.push(f),
             depois(ms, f) {
@@ -250,6 +274,7 @@
         let m = null;
         cena.mouse((ev) => { m = ev; });
         cena.quadro(() => {
+            let mexeu = false;
             for (const s of soltas) {
                 let ax = 0, ay = 0;
                 if (m) {
@@ -257,10 +282,20 @@
                     if (longe < s.raio) { const f = (1 - longe / s.raio) * 20; ax = x / longe * f; ay = y / longe * f - 4; }
                 }
                 s.vx = (s.vx + (ax - s.dx) * 0.14) * 0.78; s.vy = (s.vy + (ay - s.dy) * 0.14) * 0.78;
-                if (Math.abs(s.vx) + Math.abs(s.vy) < 0.005) continue;
+                if (Math.abs(s.vx) + Math.abs(s.vy) < 0.005) {
+                    if (Math.abs(ax - s.dx) + Math.abs(ay - s.dy) < 0.02) {
+                        if (s.dx !== ax || s.dy !== ay) {
+                            s.dx = ax; s.dy = ay; s.vx = s.vy = 0;
+                            s.g.style.transform = ax || ay ? `translate(${ax.toFixed(2)}px,${ay.toFixed(2)}px) rotate(${(ax * 0.35).toFixed(2)}deg)` : '';
+                        }
+                        continue;
+                    }
+                }
                 s.dx += s.vx; s.dy += s.vy;
                 s.g.style.transform = `translate(${s.dx.toFixed(2)}px,${s.dy.toFixed(2)}px) rotate(${(s.dx * 0.35).toFixed(2)}deg)`;
+                mexeu = true;
             }
+            return mexeu;
         });
     }
 
@@ -285,11 +320,34 @@
     const LINHAS = ['#fff06a', '#ffdc3a', '#ffc21e', '#ffa40e', '#ff8608', '#f96a06'];
     const PECAS = ['#39d5ff', '#ffe14d', '#b36bff', '#5fe05a', '#ff4d4d', '#ff9a0a', '#4d7dff'];
 
+    const MIUDAS_PTS = [...'GAMES'].map((ch) => {
+        const pts = [];
+        MIUDAS[ch].forEach((linha, b) => { for (let a = 0; a < linha.length; a++) if (linha[a] === '1') pts.push(a * 3, b * 3, b); });
+        return pts;
+    });
+    const spritesHeroi = (() => {
+        const fazer = (pes, piscando) => {
+            const cv = document.createElement('canvas');
+            cv.width = 16; cv.height = 17;
+            const g = cv.getContext('2d');
+            const linhas = [...BONECO, ...pes];
+            for (let b = 0; b < linhas.length; b++) {
+                const linha = linhas[b];
+                for (let a = 0; a < linha.length; a++) {
+                    const v = linha[a];
+                    if (v !== '.') { g.fillStyle = TINTAS[piscando && v === 'w' ? 'o' : v]; g.fillRect(a, b, 1, 1); }
+                }
+            }
+            return cv;
+        };
+        return { p0: fazer(PES.parado, false), p1: fazer(PES.parado, true), s0: fazer(PES.salto, false), s1: fazer(PES.salto, true) };
+    })();
+
     function fliperama(el, img, cena) {
         const w = 190, h = 88, BX = 7, BY = 6, X0 = 20, Y0 = 26, VAO = 38;
         el.innerHTML = `<canvas class="logo-pixel" width="${w}" height="${h}" aria-hidden="true"></canvas>`;
         const c = el.firstElementChild.getContext('2d');
-        const ret = (x, y, a, b, cor) => { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), a, b); };
+        const ret = (g, x, y, a, b, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), a, b); };
 
         // Cada letra é cortada em peças de até 4 blocos vizinhos, como no Tetris; as de baixo caem primeiro.
         const letras = [...'ENZO'].map((ch, n) => ({ ch, x: X0 + n * VAO, y: 0, vy: 0 }));
@@ -311,6 +369,9 @@
         const t0 = performance.now(), heroi = { x: -24, y: 60, pulo: null, dir: 1, onde: -1 };
         const moedas = [], faiscas = [];
         let clarao = 0, ondaEm = -9999, mouseEm = -1, plano = [], pronto = false;
+        let cacheLetras = null, dormeTimer = 0;
+        const acordarFliperama = () => { clearTimeout(dormeTimer); dormeTimer = 0; cena.acordar(); };
+        cena.aoEncerrar(() => clearTimeout(dormeTimer));
 
         const faiscar = (x, y, cor, n) => { for (let i = 0; i < n; i++) faiscas.push({ x, y, vx: sorteio(-1.1, 1.1), vy: sorteio(-1.8, -0.3), cor, vida: sorteio(14, 28) }); };
         const centroDe = (n) => X0 + n * VAO + 9.5;
@@ -318,6 +379,7 @@
         const saltar = (n, t, altura = 13) => {
             heroi.dir = centroDe(n) >= heroi.x ? 1 : -1;
             heroi.pulo = { x: heroi.x, y: heroi.y, t, altura, n };
+            acordarFliperama();
         };
         const pousar = (n) => {
             heroi.onde = n;
@@ -328,7 +390,7 @@
         /** Meia-volta de seno entre `de` e `de + dura`: 0, sobe a 1 e volta a 0. */
         const arco = (t, de, dura) => Math.sin(limitar((t - de) / dura, 0, 1) * Math.PI);
 
-        function pintarLetras(t, dt) {
+        function pintarLetrasEm(g, t, dt) {
             const cubos = [], miudos = [];
             for (const p of pecas) {
                 if (dt < p.cai) continue;
@@ -337,26 +399,27 @@
                 const dy = -(1 - k * k) * 100 + l.y - 6 * arco(t, ondaEm + p.n * 90, 380) - (mouseEm === p.n ? 2 : 0);
                 for (const [x, y] of p.cel) cubos.push({ x: l.x + x * BX, y: Math.round(Y0 + y * BY + dy), cor: !parado && t < p.brilho ? '#fff' : dt > MONTADO ? LINHAS[y] : p.cor, linha: y });
             }
-            [...'GAMES'].forEach((ch, i) => {
+            for (let i = 0; i < 5; i++) {
                 const tempo = dt - MONTADO - 150 - i * 80;
-                if (tempo < 0) return;
+                if (tempo < 0) continue;
                 const y = Math.round(69 - 10 * Math.exp(-tempo / 120) * Math.cos(tempo / 60) - 3 * arco(t, ondaEm + 250 + i * 60, 320));
-                MIUDAS[ch].forEach((linha, b) => [...linha].forEach((v, a) => {
-                    if (v === '1') miudos.push({ x: 52 + i * 18 + a * 3, y: y + b * 3, cor: tempo < 70 ? '#39d5ff' : b > 2 ? '#ffe08a' : '#fff8df' });
-                }));
-            });
-            for (const q of cubos) ret(q.x - 2, q.y - 2, BX + 4, BY + 8, '#111');
-            for (const q of cubos) ret(q.x, q.y + BY, BX, 4, '#8a2600');
+                const pts = MIUDAS_PTS[i], x0 = 52 + i * 18;
+                for (let j = 0; j < pts.length; j += 3) {
+                    miudos.push({ x: x0 + pts[j], y: y + pts[j + 1], cor: tempo < 70 ? '#39d5ff' : pts[j + 2] > 2 ? '#ffe08a' : '#fff8df' });
+                }
+            }
+            for (const q of cubos) ret(g, q.x - 2, q.y - 2, BX + 4, BY + 8, '#111');
+            for (const q of cubos) ret(g, q.x, q.y + BY, BX, 4, '#8a2600');
             const luz = (t - clarao) / 4 - 20;
             for (const q of cubos) {
-                ret(q.x, q.y, BX, BY, q.cor);
-                ret(q.x, q.y, BX, 1, 'rgba(255,255,255,.6)'); ret(q.x, q.y, 1, BY, 'rgba(255,255,255,.35)');
-                ret(q.x, q.y + BY - 1, BX, 1, 'rgba(120,30,0,.35)'); ret(q.x + BX - 1, q.y, 1, BY, 'rgba(120,30,0,.35)');
-                if (clarao && Math.abs(q.x - luz - q.linha * 3) < 6) ret(q.x, q.y, BX, BY, 'rgba(255,255,255,.75)');
+                ret(g, q.x, q.y, BX, BY, q.cor);
+                ret(g, q.x, q.y, BX, 1, 'rgba(255,255,255,.6)'); ret(g, q.x, q.y, 1, BY, 'rgba(255,255,255,.35)');
+                ret(g, q.x, q.y + BY - 1, BX, 1, 'rgba(120,30,0,.35)'); ret(g, q.x + BX - 1, q.y, 1, BY, 'rgba(120,30,0,.35)');
+                if (clarao && Math.abs(q.x - luz - q.linha * 3) < 6) ret(g, q.x, q.y, BX, BY, 'rgba(255,255,255,.75)');
             }
-            for (const q of miudos) ret(q.x - 1, q.y - 1, 5, 7, '#111');
-            for (const q of miudos) ret(q.x, q.y + 3, 3, 2, '#8a2600');
-            for (const q of miudos) ret(q.x, q.y, 3, 3, q.cor);
+            for (const q of miudos) ret(g, q.x - 1, q.y - 1, 5, 7, '#111');
+            for (const q of miudos) ret(g, q.x, q.y + 3, 3, 2, '#8a2600');
+            for (const q of miudos) ret(g, q.x, q.y, 3, 3, q.cor);
         }
         function pintarBoneco(t) {
             const p = heroi.pulo;
@@ -368,57 +431,87 @@
             } else if (heroi.onde >= 0) heroi.y = topoDe(heroi.onde) + (t % 1100 < 550 ? 0 : 1);
             else return;
             const x = Math.round(heroi.x), y = Math.max(0, Math.round(heroi.y)), piscando = t % 3100 < 130;
-            [...BONECO, ...(heroi.pulo ? PES.salto : PES.parado)].forEach((linha, b) => [...linha].forEach((v, a) => {
-                if (v !== '.') ret(x + (heroi.dir > 0 ? a : 15 - a), y + b, 1, 1, TINTAS[piscando && v === 'w' ? 'o' : v]);
-            }));
+            const sp = heroi.pulo ? (piscando ? spritesHeroi.s1 : spritesHeroi.s0) : (piscando ? spritesHeroi.p1 : spritesHeroi.p0);
+            if (heroi.dir > 0) c.drawImage(sp, x, y);
+            else { c.save(); c.translate(x + 16, y); c.scale(-1, 1); c.drawImage(sp, 0, 0); c.restore(); }
         }
         function pintarMoedas() {
             for (let i = moedas.length - 1; i >= 0; i--) {
                 const q = moedas[i], larg = [5, 3, 1, 3][Math.floor(q.vida / 3) % 4];
                 q.y += q.vy; q.vy += 0.09;
                 const x = Math.round(q.x - larg / 2), y = Math.max(1, Math.round(q.y - 8));
-                ret(x - 1, y, larg + 2, 6, '#111'); ret(x, y - 1, larg, 8, '#111'); ret(x, y, larg, 6, '#ffd23f');
-                if (larg > 3) ret(x + 1, y + 1, 1, 4, '#fff8c0');
+                ret(c, x - 1, y, larg + 2, 6, '#111'); ret(c, x, y - 1, larg, 8, '#111'); ret(c, x, y, larg, 6, '#ffd23f');
+                if (larg > 3) ret(c, x + 1, y + 1, 1, 4, '#fff8c0');
                 if (--q.vida < 0) { faiscar(q.x, q.y - 6, '#ffe14d', 4); moedas.splice(i, 1); }
             }
             for (let i = faiscas.length - 1; i >= 0; i--) {
                 const f = faiscas[i];
                 f.x += f.vx; f.y += f.vy; f.vy += 0.09;
-                ret(f.x, f.y, 1, 1, f.cor);
+                ret(c, f.x, f.y, 1, 1, f.cor);
                 if (--f.vida < 0) faiscas.splice(i, 1);
             }
         }
-        function pintar(t, dt) {
-            c.clearRect(0, 0, w, h);
-            for (const l of letras) { l.vy = (l.vy - l.y * 0.22) * 0.8; l.y += l.vy; }
-            pintarLetras(t, dt); pintarBoneco(t); pintarMoedas();
+        function letrasQuietas(t, dt) {
+            if (!pronto || dt < MONTADO + 900 || mouseEm >= 0) return false;
+            if ((clarao && t - clarao < 950) || t - ondaEm < 900) return false;
+            for (const l of letras) if (Math.abs(l.y) > 0.05 || Math.abs(l.vy) > 0.05) return false;
+            return true;
         }
-        if (parado) { heroi.onde = 3; heroi.x = centroDe(3); pintar(200, 1e6); return; }
+        function pintar(t, dt, quietas) {
+            c.clearRect(0, 0, w, h);
+            if (quietas) {
+                for (const l of letras) l.y = l.vy = 0;
+                if (!cacheLetras) {
+                    cacheLetras = document.createElement('canvas');
+                    cacheLetras.width = w; cacheLetras.height = h;
+                    pintarLetrasEm(cacheLetras.getContext('2d'), t, dt);
+                }
+                c.drawImage(cacheLetras, 0, 0);
+            } else {
+                for (const l of letras) { l.vy = (l.vy - l.y * 0.22) * 0.8; l.y += l.vy; }
+                pintarLetrasEm(c, t, dt);
+            }
+            pintarBoneco(t); pintarMoedas();
+        }
+        if (parado) { heroi.onde = 3; heroi.x = centroDe(3); pintar(200, 1e6, false); return; }
 
         let ultimo = 0;
         cena.quadro((t) => {
-            if (t - ultimo < 15) return;
+            if (t - ultimo < 15) return true;
             ultimo = t;
-            if (!pronto && t - t0 > MONTADO) {
+            const dt = t - t0;
+            if (!pronto && dt > MONTADO) {
                 pronto = true; clarao = t;
                 faiscar(95, 40, '#fff', 14);
                 plano = [0, 1, 2, 3].map((n) => ({ n, t: t + 850 + n * 520 }));
             }
             if (plano.length && t >= plano[0].t && !heroi.pulo) saltar(plano.shift().n, t);
-            pintar(t, t - t0);
+            const quietas = letrasQuietas(t, dt);
+            pintar(t, dt, quietas);
+            // Tudo parado: dorme o laço e acorda só na próxima batida de respiro ou piscada do Enzo.
+            if (quietas && !heroi.pulo && !plano.length && !moedas.length && !faiscas.length && heroi.onde >= 0) {
+                const modB = t % 1100, modP = t % 3100;
+                const proxB = modB < 550 ? 550 - modB : 1100 - modB;
+                const proxP = modP < 130 ? 130 - modP : 3100 - modP;
+                clearTimeout(dormeTimer);
+                dormeTimer = setTimeout(acordarFliperama, Math.max(16, Math.min(proxB, proxP)));
+                return false;
+            }
+            return true;
         });
         // Mouse: a letra sob o cursor levanta e o Enzo pula até ela.
         cena.mouse((m) => {
             const n = m.y > 90 && m.y < 270 ? Math.floor((m.x / 4 - X0) / VAO) : -1;
             if (n !== mouseEm && n >= 0 && n < 4 && heroi.onde >= 0 && heroi.onde !== n && !heroi.pulo && !plano.length) saltar(n, performance.now(), 16);
-            mouseEm = n;
+            if (n !== mouseEm) { mouseEm = n; acordarFliperama(); }
         });
         // Em repouso: passeio pelas letras pegando moeda e onda com brilho.
         const passeio = () => {
             const t = performance.now(), ida = heroi.onde >= 2 ? [3, 2, 1, 0] : [0, 1, 2, 3];
             plano = ida.slice(ida.indexOf(heroi.onde) + 1).map((n, i) => ({ n, t: t + i * 480 }));
+            acordarFliperama();
         };
-        const onda = () => { ondaEm = clarao = performance.now(); };
+        const onda = () => { ondaEm = clarao = performance.now(); acordarFliperama(); };
         cena.brincadeiras = { passeio, onda };
         cena.depois(7000, () => cena.brincar(4500, 7500, [passeio, onda]));
     }
@@ -428,7 +521,7 @@
     const montados = new WeakMap();
     const sortear = () => Object.keys(VERSOES)[Math.floor(Math.random() * 3)];
     function montar(el, versao = sortear()) {
-        const antes = montados.get(el), img = antes?.img || el.querySelector('img').src;
+        const antes = montados.get(el), foto = el.querySelector('img'), img = antes?.img || foto.currentSrc || foto.src;
         antes?.cena.encerrar();
         el.querySelector('img, .logo-palco').remove();
         const palco = document.createElement('span');

@@ -1,7 +1,5 @@
 /* Destaque da home (js/destaque.js): gibi aberto em 3D. A folha da página 2 vira sozinha de leve
    (e mais quando o mouse chega) e mostra a página 3 fora de foco. */
-@property --vira { syntax: '<number>'; inherits: true; initial-value: 1; }
-@property --brisa { syntax: '<number>'; inherits: true; initial-value: 0; }
 
 .hero-banner { overflow: hidden; }
 .destaque-palco {
@@ -15,6 +13,7 @@
     height: calc(var(--pa) * 1.06);
     perspective: calc(var(--pl) * 5.4);
     perspective-origin: 58% 20%;
+    contain: layout style;
 }
 .destaque-livro {
     position: relative;
@@ -69,7 +68,7 @@
     transform: rotateY(-2deg);
     box-shadow: 2px 2px 0 #fffaf0, 3px 3px 0 #8d8371, 5px 5px 0 #fffaf0, 6px 6px 0 #8d8371, 8px 8px 0 #fffaf0, 9px 9px 0 var(--ink);
 }
-.destaque-pagina--3 .destaque-arte { inset: 0; filter: blur(calc(var(--pl) * 0.016)) saturate(1.1); transform: scale(1.04); }
+.destaque-pagina--3 .destaque-arte { inset: 0; filter: blur(calc(var(--pl) * 0.016)) saturate(1.1); transform: scale(1.04) translateZ(0); will-change: transform; }
 .destaque-pagina--3::after {
     content: '';
     position: absolute;
@@ -78,8 +77,7 @@
 }
 
 /* página 2: folha feita de tiras encadeadas; cada uma gira --dobra em relação à anterior */
-.destaque-pagina--2 { left: var(--pl); transform-style: preserve-3d; transform: translateZ(1px); --vira: 0; }
-.destaque-pagina--2.vira { --vira: 0.8; transition: --vira 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.destaque-pagina--2 { left: var(--pl); transform-style: preserve-3d; transform: translateZ(1px); }
 .destaque-tira {
     position: absolute;
     top: 0;
@@ -88,7 +86,10 @@
     height: var(--pa);
     transform-style: preserve-3d;
     transform-origin: 0 50%;
-    transform: rotateY(calc(var(--dobra) * (var(--vira) + var(--brisa))));
+}
+.destaque-pagina--2.vira .destaque-tira {
+    transform: rotateY(calc(var(--dobra) * 0.8));
+    transition: rotate 0.7s cubic-bezier(0.3, 0.9, 0.3, 1);
 }
 .destaque-pagina--2 > .destaque-tira { left: 0; }
 .destaque-tira > .destaque-arte {
@@ -98,12 +99,8 @@
 .destaque-tira > .destaque-arte::after { background: rgba(0, 0, 0, var(--luz)); }
 .destaque-pagina--2 > .destaque-tira > .destaque-arte::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15)); }
 
-@media (prefers-reduced-motion: no-preference) {
-    .destaque-pagina--2.vira { animation: destaque-brisa 4.6s ease-in-out infinite alternate; }
-}
-@keyframes destaque-brisa { from { --brisa: -0.05; } to { --brisa: 0.24; } }
 @media (hover: hover) {
-    .hero-banner:hover .destaque-pagina--2.vira { --vira: 1.16; }
+    .hero-banner:hover .destaque-pagina--2.vira .destaque-tira { rotate: 0 1 0 calc(var(--dobra) * 0.36); }
 }
 
 @media (max-width: 768px) {

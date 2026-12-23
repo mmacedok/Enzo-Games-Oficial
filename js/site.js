@@ -1,11 +1,22 @@
 (() => {
+    // AVIF (menor que o WebP com a mesma cara) só em navegador que com certeza abre: Chrome/Edge 121+, Firefox 107+ e Safari 17+.
+    const AVIF = CSS.supports('contain-intrinsic-size', '1px') && (CSS.supports('scrollbar-width', 'thin') || !window.chrome);
+    /** Versões da imagem, da menor para a maior: [{ width, src }]. */
+    const versoes = (info) => {
+        if (!AVIF || !info.avif) return info.variants;
+        const nome = info.nome ? `assets/web/${info.nome}` : info.variants[0].src.replace(/-\d+\.webp$/, '');
+        return info.avif.map((width) => ({ width, src: `${nome}-${width}.avif` }));
+    };
     window.applySiteImage = (img, source, sizes = '(max-width: 800px) 100vw, 800px') => {
         const info = window.SiteImages?.[source];
         if (!info) { img.src = source; return; }
         img.dataset.original = source;
         img.width = info.width; img.height = info.height;
         img.sizes = sizes;
-        img.srcset = info.variants.map(v => `${v.src} ${v.width}w`).join(', ');
+        const lista = versoes(info);
+        // O navegador arredonda a escolha para baixo; com miniaturas, a folga de 20% garante que nunca falte pixel.
+        const folga = lista[0].width < 640 ? 0.8 : 1;
+        img.srcset = lista.map(v => `${v.src} ${Math.round(v.width * folga)}w`).join(', ');
         img.src = info.variants[0].src;
     };
     /**
@@ -28,7 +39,13 @@
         }
         return window.Lancamentos ? window.Lancamentos.filtrar(db, dados || {}) : db;
     };
-    window.siteImageUrl = source => window.SiteImages?.[source]?.variants[0].src || source;
+    /** Endereço de uma versão. `largura` = px de CSS em que ela aparece (conta a densidade da tela); sem ela, a de 640 px. */
+    window.siteImageUrl = (source, largura) => {
+        const info = window.SiteImages?.[source];
+        if (!info) return source;
+        const lista = versoes(info), precisa = largura ? largura * (window.devicePixelRatio || 1) : 640;
+        return (lista.find((v) => v.width >= precisa) || lista.at(-1)).src;
+    };
     /**
      * Capas fora do formato 9:16 (ex.: 2:3) não podem ser cortadas: entram
      * inteiras e o espaço que sobra é preenchido pela própria capa desfocada.
@@ -46,13 +63,13 @@
      * Ícone de gibi: usa assets/ui/<nome>.png quando a arte já existe (o build
      * registra em SiteImages); até lá, mostra o emoji. Lista em docs/ICONES-GIBI.md.
      */
-    window.siteIcon = (nome, emoji, className = 'ui-icone') => {
+    window.siteIcon = (nome, emoji, className = 'ui-icone', largura = 128) => {
         const source = `assets/ui/${nome}.png`;
         if (window.SiteImages?.[source]) {
             const img = document.createElement('img');
             img.className = className;
             img.alt = '';
-            img.src = siteImageUrl(source);
+            img.src = siteImageUrl(source, largura);
             img.decoding = 'async';
             return img;
         }

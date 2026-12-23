@@ -9,7 +9,7 @@
 //
 // EnzoOpen.fly(gibi) resolve { acao: 'ler' | 'fechar', gibi, doComeco, trocarEndereco }
 // (trocarEndereco: a mesa já ocupou uma entrada do histórico, então o leitor entra no lugar dela).
-// gibi = { source, coverSrc, coverSource, title, spineSrc, backSrc, pageSrc, firstSrc, ficha, vizinho }
+// gibi = { source, coverSrc, coverGrande, coverSource, title, spineSrc, backSrc, pageSrc, firstSrc, ficha, vizinho }
 // Com "reduzir movimento" ativado, resolve 'ler' na hora e não anima nada.
 // ============================================================================
 (() => {
@@ -19,12 +19,8 @@
     const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let running = false;
 
-    /** Variante maior (1280px) de uma imagem do catálogo, para a página ampliada. */
-    function largeImageUrl(source) {
-        const variants = window.SiteImages?.[source]?.variants;
-        if (!variants) return source;
-        return variants[Math.min(1, variants.length - 1)].src;
-    }
+    /** Página no tamanho em que o leitor vai mostrá-la: é a mesma que ele pede depois, então já está no cache. */
+    const largeImageUrl = (source) => siteImageUrl(source, Math.min(800, innerWidth - 40));
 
     const preloaded = new Set();
     function preload(url) {
@@ -119,11 +115,22 @@
         if (src) img.src = src;
     }
 
+    /** A capa da estante é pequena: troca pela grande assim que ela estiver pronta para desenhar. */
+    async function capaGrande({ book, coverImg }, gibi) {
+        const grande = new Image();
+        grande.src = gibi.coverGrande;
+        try { await grande.decode(); } catch { return; }
+        if (coverImg.getAttribute('src') !== gibi.coverSrc) return;   // já virou outro gibi
+        coverImg.src = gibi.coverGrande;
+        book.style.setProperty('--cover', urlCss(gibi.coverGrande));
+    }
+
     /** Veste as faces do gibi 3D; chamada de novo ao trocar com ‹ ›. */
     function vestir(partes, gibi) {
         const { book, coverFront, coverImg, spine, spineText, back, pageImg } = partes;
         if (gibi.coverSrc) book.style.setProperty('--cover', urlCss(gibi.coverSrc));
         coverImg.src = gibi.coverSrc;
+        if (gibi.coverGrande && gibi.coverGrande !== gibi.coverSrc) capaGrande(partes, gibi);
         if (gibi.coverSource && window.fitCover) window.fitCover(coverFront, gibi.coverSource);
         spineText.textContent = gibi.title || '';
         spine.classList.toggle('tem-arte', Boolean(gibi.spineSrc));
@@ -210,10 +217,6 @@
         proximo.style.left = `${Math.min(vw - 52, left + width + 10)}px`;
         const close = button('comic-fly-close', stage, '✕', 'Fechar');
 
-        document.body.appendChild(stage);
-        document.documentElement.classList.add('gibi-aberto');
-        gibi.source.classList.add('is-flying-source');
-
         /** Transform que põe o gibi exatamente onde está a vaga dele na estante. */
         const naEstante = (source) => {
             const vaga = source.closest?.('.shelf-book') || source;
@@ -222,11 +225,17 @@
             const escala = Math.min(1, r.height / height) || 1;
             return `translate(${r.left + r.width / 2 - left - width / 2}px, ${r.top + r.height / 2 - top - height / 2}px) scale(${escala}) rotateY(${lado ? 90 : 22}deg)`;
         };
+        // Mede a vaga antes de mexer no DOM (evita layout síncrono depois de inserir o palco).
+        const inicioEstante = naEstante(gibi.source);
+
+        document.body.appendChild(stage);
+        document.documentElement.classList.add('gibi-aberto');
+        gibi.source.classList.add('is-flying-source');
 
         const pouso = 'translate(0, 0) scale(1) rotateY(0deg)';
         backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, fill: 'forwards', easing: 'ease-out' });
         stage.classList.add('is-inspecting');   // a ficha e o botão já valem durante o voo
-        const chegada = anima(book, [{ transform: naEstante(gibi.source) }, { transform: 'translate(0, 0) scale(1.03) rotateY(-5deg)', offset: 0.75 }, { transform: pouso }], 520);
+        const chegada = anima(book, [{ transform: inicioEstante }, { transform: 'translate(0, 0) scale(1.03) rotateY(-5deg)', offset: 0.75 }, { transform: pouso }], 520);
         ficha.ler.focus?.({ preventScroll: true });
 
         const giro = criarGiro(stage, tilt, coverFront);

@@ -17,7 +17,7 @@
         const info = window.SiteImages?.[fonte];
         const proporcao = info ? info.width / info.height : 9 / 16;
         const sobra = proporcao / (9 / 16);
-        no.style.setProperty('--arte', `url("${new URL(info?.variants[0].src || fonte, document.baseURI).href}")`);
+        no.style.setProperty('--arte', `url("${new URL(siteImageUrl(fonte), document.baseURI).href}")`);
         no.style.setProperty('--arte-l', String(Math.max(1, sobra)));
         no.style.setProperty('--arte-a', String(Math.max(1, 1 / sobra)));
     }
@@ -41,15 +41,32 @@
         const folha = div('destaque-pagina destaque-pagina--2', gibi);
         if (dois) vestir(folha, dois);
         folha.classList.toggle('vira', Boolean(tres));
+        const animar = Boolean(tres) && !matchMedia('(prefers-reduced-motion: reduce)').matches && typeof Element.prototype.animate === 'function';
+        const brisas = [];
         let pai = folha;
         for (let i = 0; i < TIRAS; i++) {
+            const ang = -dobra(i);
             pai = div('destaque-tira', pai);
             pai.style.setProperty('--i', String(i));
-            pai.style.setProperty('--dobra', `${-dobra(i).toFixed(2)}deg`);
+            pai.style.setProperty('--dobra', `${ang.toFixed(2)}deg`);
+            // Brisa com valores literais no transform (já incluindo a dobra base 0.8): roda só na GPU.
+            if (animar) {
+                brisas.push(pai.animate(
+                    [{ transform: `rotateY(${(ang * 0.75).toFixed(3)}deg)` }, { transform: `rotateY(${(ang * 1.04).toFixed(3)}deg)` }],
+                    { duration: 4600, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+                ));
+            }
             const face = div('destaque-arte', pai);
             face.style.setProperty('--luz', (0.5 * Math.pow(i / (TIRAS - 1), 2)).toFixed(3));
         }
         palco.style.setProperty('--tiras', String(TIRAS));
+
+        // Pausa a brisa da folha quando o destaque sai da tela.
+        if (brisas.length && typeof IntersectionObserver === 'function') {
+            new IntersectionObserver(([e]) => {
+                for (const a of brisas) e.isIntersecting ? a.play() : a.pause();
+            }).observe(palco);
+        }
 
         // O gibi acompanha o mouse de leve.
         if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {

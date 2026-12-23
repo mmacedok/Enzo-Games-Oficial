@@ -451,6 +451,7 @@ test('midia.js: evita seek com duração da faixa anterior e ignora resize com c
     secao.append(blocoVinis, cinemaEl, fitas);
     doc.body.appendChild(secao);
 
+    windowObj.siteImageUrl = (caminho) => caminho;   // js/site.js, que as páginas carregam antes
     const code = fs.readFileSync(path.join(RAIZ, 'js/midia.js'), 'utf8');
     vm.runInNewContext(code, windowObj);
     await new Promise((r) => setImmediate(r));

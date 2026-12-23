@@ -61,7 +61,7 @@
     }
     trilho.addEventListener('scroll', setas, { passive: true });
     addEventListener('resize', setas);
-    setas();
+    requestAnimationFrame(setas);
     trilho.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); dir.click(); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); esq.click(); }

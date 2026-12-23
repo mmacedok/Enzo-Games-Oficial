@@ -24,7 +24,10 @@
 
     // Lombada desenhada (assets/estante/lombada-<gibi>-NN.png): só entra se o build já registrou o arquivo
     // (assim não há 404); sem ele, a estante usa a lombada de cor.
-    const spineArt = (name, n) => window.SiteImages?.[`assets/estante/lombada-${name}-${String(n).padStart(2, '0')}.png`]?.variants[0].src || null;
+    const spineSource = (name, n) => {
+        const source = `assets/estante/lombada-${name}-${String(n).padStart(2, '0')}.png`;
+        return window.SiteImages?.[source] ? source : null;
+    };
 
     // Contracapas (verso do gibi), sempre a mesma para cada gibi: rodízio pelo número do capítulo.
     const contracapa = (n) => `assets/estante/contracapa-${(n % 4) + 1}.webp`;
@@ -32,7 +35,7 @@
     /**
      * Edições de uma coleção ("serie" ou o id de um spin-off). Cada edição: { comic, chapterId, cover,
      * firstPage, kicker ("Capítulo 3"), headline (nome da história), issue ("#3"),
-     * isNew, spine (texto da lombada), spineArt, back (contracapa) }.
+     * isNew, spine (texto da lombada), spineSource, back (contracapa) }.
      */
     function editionsFor(colecao) {
         if (colecao === 'serie') {
@@ -49,7 +52,7 @@
                     issue: `#${n}`,
                     isNew: index === series.length - 1,
                     spine: 'ENZO GAMES',
-                    spineArt: spineArt('serie', n),
+                    spineSource: spineSource('serie', n),
                     back: contracapa(n - 1),
                 };
             });
@@ -66,7 +69,7 @@
             issue: `#${chapter.id}`,
             isNew: index === comic.chapters.length - 1,
             spine: String(comic.title || comic.id).toUpperCase(),
-            spineArt: spineArt(comic.id, chapter.id),
+            spineSource: spineSource(comic.id, chapter.id),
             back: contracapa(Math.round((comic.order || 0) / 10) + index),
         }));
     }
@@ -114,10 +117,11 @@
             edition,
             source,
             coverSrc: coverImg?.currentSrc || siteImageUrl(edition.cover),
+            coverGrande: siteImageUrl(edition.cover, 420),
             coverSource: edition.cover,
             title: `${edition.spine} ${edition.issue}`,
-            spineSrc: edition.spineArt,
-            backSrc: edition.back,
+            spineSrc: edition.spineSource && siteImageUrl(edition.spineSource, 100),
+            backSrc: siteImageUrl(edition.back, 420),
             pageSrc: paginaGrande(edition, parou),
             firstSrc: paginaGrande(edition, 0),
             ficha: {
@@ -166,6 +170,7 @@
     }
 
     function preloadFirstPage(edition) {
+        window.EnzoOpen?.preload(siteImageUrl(edition.cover, 420));
         window.EnzoOpen?.preload(window.EnzoOpen.largeImageUrl(edition.firstPage));
     }
 

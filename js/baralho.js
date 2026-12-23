@@ -140,7 +140,8 @@
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
-        img.src = window.siteImageUrl ? window.siteImageUrl(def.arte) : def.arte;
+        if (window.applySiteImage) window.applySiteImage(img, def.arte, 'auto, 320px');
+        else img.src = def.arte;
         img.style.objectPosition = def.foco || '50% 20%';
         arte.appendChild(img);
         if (censurada(def)) {

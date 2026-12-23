@@ -10,6 +10,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const sharp = require('sharp');
 
 const RAIZ = path.join(__dirname, '..');
 const PASTAS = ['degustador', 'inimigos', 'chefes', 'efeitos', 'objetos', 'perigos', 'ui', 'npcs', 'areas'];
@@ -26,7 +28,32 @@ function listar(dir, base = '') {
     return saida;
 }
 
-const arquivos = PASTAS.flatMap((p) => listar(path.join(RAIZ, 'assets', p), p));
-const js = `// Gerado por tools/cacada-artes.js: artes da Caçada que existem em assets/.\nwindow.CACADA_ARTES_NOVAS = ${JSON.stringify(arquivos, null, 0).replace(/","/g, '",\n    "').replace('["', '[\n    "').replace(/"\]$/, '",\n]')};\n`;
-fs.writeFileSync(path.join(RAIZ, 'js', 'cacada-artes.js'), js);
-console.log(`js/cacada-artes.js: ${arquivos.length} artes`);
+/** WebP sem perda (os mesmos pixels) em assets/web/, com o hash no nome; null se o PNG já for menor. */
+async function semPerda(arquivo) {
+    const png = fs.readFileSync(path.join(RAIZ, 'assets', arquivo));
+    const rel = `assets/web/${crypto.createHash('sha256').update(png).update('sem-perda').digest('hex').slice(0, 16)}-jogo.webp`;
+    const destino = path.join(RAIZ, rel);
+    if (!fs.existsSync(destino)) {
+        const webp = await sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
+        if (webp.length >= png.length) return null;
+        fs.writeFileSync(destino, webp);
+    }
+    return rel;
+}
+
+(async () => {
+    const arquivos = PASTAS.flatMap((p) => listar(path.join(RAIZ, 'assets', p), p));
+    // De assets/ui/, o jogo não usa as artes do site; de assets/areas/, usa o fundo em JPG.
+    const doJogo = arquivos.filter((a) => a.endsWith('.png') && !/^ui\/(?:conquista|galeria|album|404|botao-hero|tag-novo)|\/fundo\.png$/.test(a));
+    const leves = {};
+    for (const a of doJogo) {
+        const web = await semPerda(a);
+        if (web) leves[a] = web;
+    }
+    const linhas = (valor) => JSON.stringify(valor, null, 4);
+    fs.writeFileSync(path.join(RAIZ, 'js', 'cacada-artes.js'), `// Gerado por tools/cacada-artes.js: artes da Caçada que existem em assets/ e a versão leve (WebP sem perda) de cada uma.
+window.CACADA_ARTES_NOVAS = ${linhas(arquivos)};
+window.CACADA_ARTES ??= ${linhas(leves)};
+`);
+    console.log(`js/cacada-artes.js: ${arquivos.length} artes, ${Object.keys(leves).length} em WebP sem perda`);
+})().catch((erro) => { console.error(erro); process.exitCode = 1; });

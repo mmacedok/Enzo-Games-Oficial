@@ -1,7 +1,7 @@
 // Empacota a API para a Cloudflare Pages: cloudflare/worker-src.mjs + api/ +
 // dependências viram dist/_worker.js (arquivo único). Também escreve em dist/
-// o _routes.json (só /api/* chama o worker) e o _headers (o mesmo cache do
-// netlify.toml). Roda depois de `node atualizar.js && node tools/dist.js`.
+// o _routes.json (só /api/* chama o worker) e o _headers (regras de
+// cache). Roda depois de `node atualizar.js && node tools/dist.js`.
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -34,10 +34,19 @@ await build({
 });
 
 writeFileSync(`${raiz}dist/_routes.json`, JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }, null, 2));
+// Cache: páginas e catálogo sempre conferidos; JS e CSS levam ?v=<hash> (tools/dist.js) e assets/web/ tem o hash no nome.
+// Na Cloudflare, regras que batem juntas somam os valores: por isso o "! Cache-Control" antes de trocar.
+const semana = 'public, max-age=604800', sempre = 'public, max-age=31536000, immutable';
+const cache = (rota, valor, troca) => [rota, ...(troca ? ['  ! Cache-Control'] : []), `  Cache-Control: ${valor}`];
 writeFileSync(`${raiz}dist/_headers`, [
-    '/*.html', '  Cache-Control: no-cache',
-    '/data/*', '  Cache-Control: no-cache',
-    '/assets/*', '  Cache-Control: public, max-age=604800',
+    ...cache('/*.html', 'no-cache'),
+    ...cache('/data/*', 'no-cache'),
+    ...cache('/js/*', semana),
+    ...cache('/css/*', semana),
+    ...cache('/estilingue/assets/*', semana),
+    ...cache('/assets/*', semana),
+    ...cache('/assets/web/*', sempre, true),
+    ...cache('/assets/fonts/*', sempre, true),
     '',
 ].join('\n'));
 console.log('⚙️  dist/_worker.js, _routes.json e _headers prontos para a Cloudflare.');

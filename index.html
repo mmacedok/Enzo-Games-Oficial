@@ -16,9 +16,10 @@
     <link rel="icon" href="assets/icones-app/favicon-48.png" type="image/png" sizes="48x48">
     <link rel="apple-touch-icon" href="assets/icones-app/icone-180.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/bangers-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/comic-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="data/database.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="css/fontes.css">
     <script src="js/movimento.js?v=2"></script>
     <link rel="stylesheet" href="css/style.css?v=home2">
     <link rel="stylesheet" href="css/estante.css?v=6">
@@ -30,7 +31,7 @@
 <body class="enzo-page">
 
     <header class="site-header">
-        <h1 class="logo-enzo" data-logo><span class="logo-texto">Enzo Games</span><img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="(max-width: 600px) 90vw, 420px" width="600" height="542" alt="" aria-hidden="true" draggable="false"></h1>
+        <h1 class="logo-enzo" data-logo><span class="logo-texto">Enzo Games</span><picture><source type="image/avif" srcset="assets/web/86ba0c6f0fe68894-128.avif 128w, assets/web/86ba0c6f0fe68894-192.avif 192w, assets/web/86ba0c6f0fe68894-256.avif 256w, assets/web/86ba0c6f0fe68894-384.avif 384w, assets/web/86ba0c6f0fe68894-600.avif 600w" sizes="600px"><img data-original="assets/enzo-cabeca-logo.png" src="assets/web/86ba0c6f0fe68894-600.webp" srcset="assets/web/86ba0c6f0fe68894-600.webp 600w" sizes="600px" width="600" height="542" alt="" aria-hidden="true" draggable="false"></picture></h1>
         <div class="conta" data-conta hidden></div>
     </header>
 
@@ -48,7 +49,7 @@
         <section class="section" id="bagunca" aria-labelledby="universo-title">
             <h2 class="section-title section-title--center" id="universo-title">Quem faz a bagunça?</h2>
             <div class="mapa-mundo">
-                <img data-original="assets/mundo-enzo-games.png" src="assets/web/0b054c076b75be8d-640.webp" srcset="assets/web/0b054c076b75be8d-640.webp 640w, assets/web/0b054c076b75be8d-1280.webp 1280w, assets/web/0b054c076b75be8d-1672.webp 1672w" sizes="(max-width: 1180px) 100vw, 1140px" width="1672" height="941" class="mapa-mundo-img" alt="Mapa do mundo Enzo Games: Casa do Enzo Games, Toradolândia, São João do Butico, Bairro das Mansões, Mansão do Inominável, Operator Village e o ZeZoVerso" loading="lazy" draggable="false">
+                <picture><source type="image/avif" srcset="assets/web/0b054c076b75be8d-128.avif 128w, assets/web/0b054c076b75be8d-192.avif 192w, assets/web/0b054c076b75be8d-256.avif 256w, assets/web/0b054c076b75be8d-384.avif 384w, assets/web/0b054c076b75be8d-640.avif 640w, assets/web/0b054c076b75be8d-1280.avif 1280w, assets/web/0b054c076b75be8d-1672.avif 1672w" sizes="(max-width: 1180px) 100vw, 1140px"><img data-original="assets/mundo-enzo-games.png" src="assets/web/0b054c076b75be8d-640.webp" srcset="assets/web/0b054c076b75be8d-640.webp 640w, assets/web/0b054c076b75be8d-1280.webp 1280w, assets/web/0b054c076b75be8d-1672.webp 1672w" sizes="(max-width: 1180px) 100vw, 1140px" width="1672" height="941" class="mapa-mundo-img" alt="Mapa do mundo Enzo Games: Casa do Enzo Games, Toradolândia, São João do Butico, Bairro das Mansões, Mansão do Inominável, Operator Village e o ZeZoVerso" loading="lazy" draggable="false"></picture>
                 <!-- Áreas clicáveis invisíveis, em % da imagem (medidas pelo Claude). -->
                 <a class="mapa-area" href="#estante-degustador" data-nav="#estante-degustador" style="left: 28.11%; top: 55.26%; width: 20.33%; height: 17.53%;" aria-label="Toradolândia: gibis do Degustador da Noite na estante"></a>
                 <a class="mapa-area" href="reader.html?comic=superkid" data-nav="reader.html?comic=superkid" style="left: 68.78%; top: 46.76%; width: 31.22%; height: 48.88%;" aria-label="Operator Village: ler o gibi do Superkid"></a>
@@ -108,7 +109,7 @@
 
     <footer class="site-footer" id="apoie">
         <div class="donation-container">
-            <img data-original="assets/enzo_money.jpg" src="assets/web/808c3b4927d71465-640.webp" srcset="assets/web/808c3b4927d71465-640.webp 640w, assets/web/808c3b4927d71465-1024.webp 1024w" sizes="(max-width: 600px) 90vw, 420px" width="1024" height="1024" alt="Enzo pedindo uma moedinha" class="donation-mascot" loading="lazy">
+            <picture><source type="image/avif" srcset="assets/web/808c3b4927d71465-128.avif 128w, assets/web/808c3b4927d71465-192.avif 192w, assets/web/808c3b4927d71465-256.avif 256w, assets/web/808c3b4927d71465-384.avif 384w, assets/web/808c3b4927d71465-640.avif 640w, assets/web/808c3b4927d71465-1024.avif 1024w" sizes="130px"><img data-original="assets/enzo_money.jpg" src="assets/web/808c3b4927d71465-640.webp" srcset="assets/web/808c3b4927d71465-640.webp 640w, assets/web/808c3b4927d71465-1024.webp 1024w" sizes="130px" width="1024" height="1024" alt="Enzo pedindo uma moedinha" class="donation-mascot" loading="lazy"></picture>
             <div class="donation-text">
                 <h2>Contribua com Enzo Games</h2>
                 <p>Curtiu a saga? Faça um PIX e ajude a financiar as próximas edições!</p>

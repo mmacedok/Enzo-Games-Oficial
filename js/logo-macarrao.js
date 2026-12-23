@@ -88,8 +88,12 @@
             cor=vec4(min(c,1.),1.);
         }`;
 
-    const V_FIO = `${CABECALHO}in vec2 pos, lado, dir; in float ao; uniform vec4 area; uniform vec2 desloca; out vec2 v, t; out float s; out vec2 mundo;
-        void main(){ v=lado; t=dir; s=ao; mundo=pos; vec2 p=(pos+desloca-area.xy)/area.zw; gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.); }`;
+    const V_FIO = `${CABECALHO}in vec2 pos, lado, dir; in float ao; uniform vec4 area; uniform vec2 desloca; uniform float ondaTempo, ondaAmp; out vec2 v, t; out float s; out vec2 mundo;
+        void main(){
+            vec2 base=pos;
+            if(ondaAmp>0.){ float idx=ao*.2; float solto=clamp((${N}.-idx)/18.,0.,1.); base+=vec2(dir.y,-dir.x)*(sin(idx*.11-ondaTempo)*ondaAmp*solto); }
+            v=lado; t=dir; s=ao; mundo=base; vec2 p=(base+desloca-area.xy)/area.zw; gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
+        }`;
     const F_FIO = `${CABECALHO}in vec2 v, t, mundo; in float s; out vec4 cor; uniform float sombra, fundo; uniform vec2 boca;
         ${RUIDO}
         void main(){
@@ -230,9 +234,17 @@
         const texAtlas = textura(gl, atlas);
         gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture());
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-        gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, Uint8Array.from({ length: 32768 }, () => Math.random() * 256));
+        const ruidoBytes = new Uint8Array(32768);
+        for (let i = 0; i < 32768; i++) ruidoBytes[i] = (Math.random() * 256) | 0;
+        gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 32, 32, 32, 0, gl.RED, gl.UNSIGNED_BYTE, ruidoBytes);
         for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
         gl.activeTexture(gl.TEXTURE0);
+        gl.clearColor(0, 0, 0, 0);
+        for (const p of Object.values(P)) {
+            gl.useProgram(p.p);
+            if (p.u.nuvem) gl.uniform1i(p.u.nuvem, 1);
+            if (p.u.area) gl.uniform4f(p.u.area, AREA.x, AREA.y, AREA.w, AREA.h);
+        }
 
         // Cabeça: os olhos são desenhados por cima da arte numa tela 2D, que vira a textura.
         const rosto = document.createElement('canvas'); rosto.width = 600; rosto.height = 542;
@@ -242,7 +254,7 @@
         const olho = { x: 0, y: 0, alvoX: 0, alvoY: 0, fecha: new Mola(0, 900, 46), aperta: new Mola(0, 300, 26), feito: '' };
         function pintarRosto() {
             const f = limitar(olho.fecha.v, 0, 1), a = limitar(olho.aperta.v, 0, 1), chave = [olho.x, olho.y, f * 60, a * 40].map((n) => n.toFixed(1)).join();
-            if (chave === olho.feito) return;
+            if (chave === olho.feito) return false;
             olho.feito = chave;
             r2.clearRect(0, 0, 600, 542); r2.drawImage(arte, 0, 0, 600, 542);
             r2.save(); r2.clip(formaOlhos);
@@ -259,6 +271,7 @@
             }
             r2.restore();
             gl.bindTexture(gl.TEXTURE_2D, texRosto); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rosto);
+            return true;
         }
 
         /* ---------------------------------------- estado */
@@ -267,44 +280,96 @@
         const molasCab = Object.values(cab).filter((m) => m instanceof Mola);
         const bolas = BOLAS.map((x, i) => ({ x, dy: 0, vy: 0, cai: false, voo: null, comida: false, dx: new Mola(0, 120, 12), rx: new Mola(0, 60, 11), ry: new Mola(0, 70, 11), sq: new Mola(0, 420, 15), semente: i * 1.37 + 0.6 }));
         const pingos = [];
-        let ini = 0, fim = 0, agito = 0, chicote = 0, mouse = null, ocupado = true, bolasSujas = true, texBolas = null, fbo = null;
+        let ini = 0, fim = 0, agito = 0, chicote = 0, mouse = null, ocupado = true, bolasSujas = true, cabNoFbo = false, fioMexido = false, texBolas = null, fbo = null;
 
-        // O fio vira uma fila de pontos; cada um é uma molinha que volta para o seu lugar no nome.
-        const guia = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        guia.setAttribute('d', FIO);
-        const total = guia.getTotalLength();
-        const pts = Array.from({ length: N + 1 }, (_, i) => { const p = guia.getPointAtLength(total * i / N); return { x: p.x, y: p.y, ox: 0, oy: 0, vx: 0, vy: 0, X: p.x, Y: p.y }; });
+        // O fio vira uma fila de pontos equidistantes (amostragem direta das curvas cúbicas, sem SVG getPointAtLength).
+        const pts = (() => {
+            const nums = FIO.match(/-?\d+(?:\.\d+)?/g).map(Number);
+            const segs = (nums.length - 2) / 6, PASSOS = 64, totalAmostras = segs * PASSOS + 1;
+            const ax = new Float32Array(totalAmostras), ay = new Float32Array(totalAmostras), ac = new Float32Array(totalAmostras);
+            let x0 = nums[0], y0 = nums[1], idx = 0, comp = 0;
+            ax[0] = x0; ay[0] = y0; ac[0] = 0;
+            for (let k = 2; k < nums.length; k += 6) {
+                const x1 = nums[k], y1 = nums[k + 1], x2 = nums[k + 2], y2 = nums[k + 3], x3 = nums[k + 4], y3 = nums[k + 5];
+                for (let s = 1; s <= PASSOS; s++) {
+                    const u = s / PASSOS, m = 1 - u, m2 = m * m, u2 = u * u;
+                    const px = m2 * m * x0 + 3 * m2 * u * x1 + 3 * m * u2 * x2 + u2 * u * x3;
+                    const py = m2 * m * y0 + 3 * m2 * u * y1 + 3 * m * u2 * y2 + u2 * u * y3;
+                    comp += Math.hypot(px - ax[idx], py - ay[idx]);
+                    idx++;
+                    ax[idx] = px; ay[idx] = py; ac[idx] = comp;
+                }
+                x0 = x3; y0 = y3;
+            }
+            const lista = new Array(N + 1);
+            let j = 0;
+            for (let i = 0; i <= N; i++) {
+                const alvo = comp * i / N;
+                while (j < idx - 1 && ac[j + 1] < alvo) j++;
+                const span = ac[j + 1] - ac[j] || 1, f = (alvo - ac[j]) / span;
+                const x = ax[j] + (ax[j + 1] - ax[j]) * f, y = ay[j] + (ay[j + 1] - ay[j]) * f;
+                lista[i] = { x, y, ox: 0, oy: 0, vx: 0, vy: 0, X: x, Y: y, nx: 0, ny: 0 };
+            }
+            return lista;
+        })();
         const norma = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [(b.y - a.y) / d, (a.x - b.x) / d]; };
         pts.forEach((p, i) => { [p.nx, p.ny] = norma(i); });
 
+        // Buffers reaproveitados em montarFita para evitar milhares de alocações por segundo.
+        const eixoI = new Float32Array(N + 4), eixoX = new Float32Array(N + 4), eixoY = new Float32Array(N + 4), rumos = new Float32Array(N + 4);
+        let fitaBaseN = 0, fitaEmCache = false;
+
         /* ---------------------------------------- desenho */
-        function montarFita(t) {
-            pts.forEach((p, i) => {
-                const solto = Math.min(1, (N - i) / 18), rabo = chicote * Math.exp(-Math.max(0, i - ini) / 22);
-                const o = (Math.sin(i * 0.11 - t / 300) * (1.1 + agito) + Math.sin(i * 0.24 - t / 46) * rabo) * solto;
+        function montarFita(t, comOnda = true) {
+            const fase1 = t / 300, amp1 = comOnda ? 1.1 + agito : 0, fase2 = t / 46;
+            for (let i = 0; i <= N; i++) {
+                const p = pts[i], solto = i > N - 18 ? (N - i) / 18 : 1;
+                const rabo = comOnda && chicote ? chicote * Math.exp(-Math.max(0, i - ini) / 22) : 0;
+                const o = comOnda ? (Math.sin(i * 0.11 - fase1) * amp1 + (rabo ? Math.sin(i * 0.24 - fase2) * rabo : 0)) * solto : 0;
                 p.X = p.x + p.ox * solto + p.nx * o; p.Y = p.y + p.oy * solto + p.ny * o;
-            });
-            const em = (f) => { const i = Math.min(N - 1, Math.floor(f)), k = f - i, a = pts[i], b = pts[i + 1]; return [a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k]; };
-            const eixo = [];
-            eixo.push([ini, ...em(ini)]);
-            for (let i = Math.floor(ini) + 1; i < fim; i++) if (i - ini > 0.3 && fim - i > 0.3) eixo.push([i, pts[i].X, pts[i].Y]);
-            eixo.push([fim, ...em(fim)]);
+            }
+            let len = 0;
+            const em = (f) => {
+                const i = Math.min(N - 1, Math.floor(f)), k = f - i, a = pts[i], b = pts[i + 1];
+                eixoI[len] = f; eixoX[len] = a.X + (b.X - a.X) * k; eixoY[len] = a.Y + (b.Y - a.Y) * k; len++;
+            };
+            em(ini);
+            for (let i = Math.floor(ini) + 1; i < fim; i++) if (i - ini > 0.3 && fim - i > 0.3) { eixoI[len] = i; eixoX[len] = pts[i].X; eixoY[len] = pts[i].Y; len++; }
+            em(fim);
+            const segs = len - 1;
+            for (let k = 0; k < segs; k++) rumos[k] = Math.atan2(eixoY[k + 1] - eixoY[k], eixoX[k + 1] - eixoX[k]);
             let n = 0;
-            const linha = (x, y, tx, ty, meio, e, s) => { for (const v of [-1, 1]) { dados.set([x - ty * v * meio, y + tx * v * meio, v, e, s, tx, ty], n); n += 7; } };
-            const rumo = (k) => { const a = eixo[limitar(k, 0, eixo.length - 2)], b = eixo[limitar(k, 0, eixo.length - 2) + 1]; return Math.atan2(b[2] - a[2], b[1] - a[1]); };
+            const linha = (x, y, tx, ty, meio, e, s) => {
+                const dx = ty * meio, dy = tx * meio;
+                dados[n] = x + dx; dados[n + 1] = y - dy; dados[n + 2] = -1; dados[n + 3] = e; dados[n + 4] = s; dados[n + 5] = tx; dados[n + 6] = ty;
+                dados[n + 7] = x - dx; dados[n + 8] = y + dy; dados[n + 9] = 1; dados[n + 10] = e; dados[n + 11] = s; dados[n + 12] = tx; dados[n + 13] = ty;
+                n += 14;
+            };
             const largura = (i) => MEIO * (1 - 0.24 * suave(limitar((i - N + 42) / 42, 0, 1)));
-            const naBoca = fim >= N - 0.01, ga = rumo(0), gb = rumo(eixo.length), [ax, ay, bx, by] = [Math.cos(ga), Math.sin(ga), Math.cos(gb), Math.sin(gb)];
-            for (let k = 6; k > 0; k--) linha(eixo[0][1] - ax * largura(ini) * k / 6, eixo[0][2] - ay * largura(ini) * k / 6, ax, ay, largura(ini), -k / 6, ini * 5 - k);
-            eixo.forEach(([i, x, y], k) => {
+            const naBoca = fim >= N - 0.01, ga = rumos[0], gb = rumos[Math.max(0, segs - 1)];
+            const ax = Math.cos(ga), ay = Math.sin(ga), bx = Math.cos(gb), by = Math.sin(gb);
+            const largIni = largura(ini);
+            for (let k = 6; k > 0; k--) linha(eixoX[0] - ax * largIni * k / 6, eixoY[0] - ay * largIni * k / 6, ax, ay, largIni, -k / 6, ini * 5 - k);
+            for (let k = 0; k < len; k++) {
                 // Curva fechada: a fita gira em torno do ponto, em leque, em vez de dobrar.
-                const de = rumo(k - 1), vira = Math.atan2(Math.sin(rumo(k) - de), Math.cos(rumo(k) - de)), partes = Math.min(12, Math.ceil(Math.abs(vira) / 0.28)) || 1;
-                for (let j = 1; j <= partes; j++) { const g = de + vira * (partes === 1 ? 0.5 : (j - 1) / (partes - 1)); linha(x, y, Math.cos(g), Math.sin(g), largura(i), 0, i * 5 + j / partes); }
-            });
-            if (!naBoca) { const u = eixo.at(-1); for (let k = 1; k <= 6; k++) linha(u[1] + bx * largura(fim) * k / 6, u[2] + by * largura(fim) * k / 6, bx, by, largura(fim), k / 6, fim * 5 + k); }
+                const de = rumos[k > 0 ? (k - 1 < segs ? k - 1 : segs - 1) : 0];
+                const para = rumos[k < segs ? k : segs - 1];
+                const vira = Math.atan2(Math.sin(para - de), Math.cos(para - de));
+                const partes = Math.min(12, Math.ceil(Math.abs(vira) / 0.28)) || 1;
+                const ei = eixoI[k], ex = eixoX[k], ey = eixoY[k], larg = largura(ei), baseS = ei * 5;
+                for (let j = 1; j <= partes; j++) {
+                    const g = de + vira * (partes === 1 ? 0.5 : (j - 1) / (partes - 1));
+                    linha(ex, ey, Math.cos(g), Math.sin(g), larg, 0, baseS + j / partes);
+                }
+            }
+            if (!naBoca) {
+                const ux = eixoX[len - 1], uy = eixoY[len - 1], largFim = largura(fim);
+                for (let k = 1; k <= 6; k++) linha(ux + bx * largFim * k / 6, uy + by * largFim * k / 6, bx, by, largFim, k / 6, fim * 5 + k);
+            }
             gl.bindBuffer(gl.ARRAY_BUFFER, memoria); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dados, 0, n);
             return n / 7;
         }
-        const usar = (p) => { gl.useProgram(p.p); if (p.u.nuvem) gl.uniform1i(p.u.nuvem, 1); gl.uniform4f(p.u.area, AREA.x, AREA.y, AREA.w, AREA.h); };
+        const usar = (p) => { gl.useProgram(p.p); };
         const quadro = (p, caixa, lugar) => { gl.uniform4f(p.u.caixa, ...caixa); gl.uniformMatrix3fv(p.u.lugar, false, lugar); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
         const lugarDe = (x, y, sx, sy, g = 0) => { const c = Math.cos(g), s = Math.sin(g); return [c * sx, s * sx, 0, -s * sy, c * sy, 0, x, y, 1]; };
 
@@ -317,25 +382,7 @@
             gl.uniform1f(P.bola.u.letra, i); gl.uniform1f(P.bola.u.semente, b.semente);
             quadro(P.bola, [-1.3, -1.3, 1.3, 1.3], lugarDe(x, y, RAIO * (1 + b.sq.v) * tam, RAIO * (1 - b.sq.v) * tam));
         }
-        function pintarBolas() {
-            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.bindVertexArray(quadrado);
-            usar(P.chao);
-            for (const b of bolas) { if (b.voo || b.comida) continue; const alto = limitar(-b.dy / 120, 0, 1); gl.uniform1f(P.chao.u.forca, 0.55 * (1 - alto)); quadro(P.chao, [-1.6, -1.6, 1.6, 1.6], lugarDe(b.x + b.dx.v + 4, BOLA_Y + RAIO * 0.98, RAIO * (1 + alto * 0.4), RAIO * 0.30)); }
-            bolas.forEach((b, i) => { if (!b.voo && !b.comida && b.dy > -330) pintarBola(b, i, b.x + b.dx.v, BOLA_Y + b.dy + RAIO * b.sq.v, 1); });
-            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-            bolasSujas = false;
-        }
-        function pintar(t) {
-            if (!tela.width) return;
-            pintarRosto();
-            gl.viewport(0, 0, tela.width, tela.height);
-            if (bolasSujas) pintarBolas();
-            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-            gl.bindVertexArray(quadrado);
-            usar(P.copia); gl.bindTexture(gl.TEXTURE_2D, texBolas); quadro(P.copia, [0, 0, 1, 1], [AREA.w, 0, 0, 0, AREA.h, 0, AREA.x, AREA.y, 1]);
-
+        function pintarCabeca() {
             // A cabeça gira e estica em torno do pescoço; a boca fica sempre na ponta do fio.
             usar(P.cabeca); gl.bindTexture(gl.TEXTURE_2D, texRosto);
             const u = P.cabeca.u;
@@ -345,11 +392,44 @@
             const pe = { x: BOCA.x, y: 500 }, base = { x: PONTA.x, y: PONTA.y + (pe.y - BOCA.y) * ESC };
             m[6] = base.x + cab.x.v - (m[0] * pe.x + m[3] * pe.y); m[7] = base.y + cab.y.v - (m[1] * pe.x + m[4] * pe.y);
             quadro(P.cabeca, [-60, -50, 660, 640], m);
+        }
+        function pintarFundo(comCabeca) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.bindVertexArray(quadrado);
+            usar(P.chao);
+            for (const b of bolas) { if (b.voo || b.comida) continue; const alto = limitar(-b.dy / 120, 0, 1); gl.uniform1f(P.chao.u.forca, 0.55 * (1 - alto)); quadro(P.chao, [-1.6, -1.6, 1.6, 1.6], lugarDe(b.x + b.dx.v + 4, BOLA_Y + RAIO * 0.98, RAIO * (1 + alto * 0.4), RAIO * 0.30)); }
+            bolas.forEach((b, i) => { if (!b.voo && !b.comida && b.dy > -330) pintarBola(b, i, b.x + b.dx.v, BOLA_Y + b.dy + RAIO * b.sq.v, 1); });
+            if (comCabeca) pintarCabeca();
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            bolasSujas = false;
+            cabNoFbo = comCabeca;
+        }
+        function pintar(t) {
+            if (!tela.width) return;
+            const rostoMudou = pintarRosto();
+            const cabQuieta = cab.lingua === 0 && !rostoMudou && olho.x === olho.alvoX && olho.y === olho.alvoY
+                && olho.fecha.quieta && olho.aperta.quieta && molasCab.every((m) => m.quieta);
+            if (bolasSujas || cabQuieta !== cabNoFbo || (cabNoFbo && rostoMudou)) pintarFundo(cabQuieta);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.bindVertexArray(quadrado);
+            usar(P.copia); gl.bindTexture(gl.TEXTURE_2D, texBolas); quadro(P.copia, [0, 0, 1, 1], [AREA.w, 0, 0, 0, AREA.h, 0, AREA.x, AREA.y, 1]);
+            if (!cabNoFbo) pintarCabeca();
 
             if (fim - ini > 1.5) {
-                const n = montarFita(t);
+                const quieta = !fioMexido && chicote === 0 && ini === 0 && fim >= N - 0.01;
+                let n;
+                if (quieta) {
+                    if (!fitaEmCache) { fitaBaseN = montarFita(t, false); fitaEmCache = true; }
+                    n = fitaBaseN;
+                } else {
+                    fitaEmCache = false;
+                    n = montarFita(t, true);
+                }
                 gl.bindVertexArray(fita);
                 usar(P.fio);
+                gl.uniform1f(P.fio.u.ondaTempo, quieta ? t / 300 : 0);
+                gl.uniform1f(P.fio.u.ondaAmp, quieta ? 1.1 + agito : 0);
                 gl.uniform1f(P.fio.u.fundo, 1); gl.uniform2f(P.fio.u.boca, PONTA.x + cab.x.v, PONTA.y);
                 for (const s of [1, 0]) { gl.uniform1f(P.fio.u.sombra, s); gl.uniform2f(P.fio.u.desloca, s * 3, s * 6); gl.drawArrays(gl.TRIANGLE_STRIP, 0, n); }
             }
@@ -366,7 +446,9 @@
             if (texBolas) { gl.deleteTexture(texBolas); gl.deleteFramebuffer(fbo); }
             texBolas = textura(gl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tela.width, tela.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
             fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texBolas, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, tela.width, tela.height);
             bolasSujas = true;
+            cabNoFbo = false;
             pintar(performance.now());
         };
         const regua = new ResizeObserver(medir);
@@ -399,11 +481,20 @@
             }
             const passo = dt * 60;
             agito *= 0.965 ** passo;
-            olho.x += (olho.alvoX - olho.x) * 0.17 * passo; olho.y += (olho.alvoY - olho.y) * 0.17 * passo;
-            for (const p of pts) {
-                let ax = 0, ay = 0;
-                if (mouse && !ocupado) { const x = p.x - mouse.x, y = p.y - mouse.y, d = Math.hypot(x, y) || 1; if (d < 60) { const f = (1 - d / 60) * 30; ax = x / d * f; ay = y / d * f; } }
-                p.vx = (p.vx + (ax - p.ox) * 0.12) * 0.84; p.vy = (p.vy + (ay - p.oy) * 0.12) * 0.84; p.ox += p.vx; p.oy += p.vy;
+            if (Math.abs(olho.alvoX - olho.x) < 0.02 && Math.abs(olho.alvoY - olho.y) < 0.02) { olho.x = olho.alvoX; olho.y = olho.alvoY; }
+            else { olho.x += (olho.alvoX - olho.x) * 0.17 * passo; olho.y += (olho.alvoY - olho.y) * 0.17 * passo; }
+            if ((mouse && !ocupado) || fioMexido) {
+                let mexeu = false;
+                for (let i = 0; i <= N; i++) {
+                    const p = pts[i];
+                    let ax = 0, ay = 0;
+                    if (mouse && !ocupado) { const x = p.x - mouse.x, y = p.y - mouse.y, d = Math.hypot(x, y) || 1; if (d < 60) { const f = (1 - d / 60) * 30; ax = x / d * f; ay = y / d * f; } }
+                    p.vx = (p.vx + (ax - p.ox) * 0.12) * 0.84; p.vy = (p.vy + (ay - p.oy) * 0.12) * 0.84;
+                    p.ox += p.vx; p.oy += p.vy;
+                    if (Math.abs(p.ox) + Math.abs(p.oy) + Math.abs(p.vx) + Math.abs(p.vy) > 0.002) mexeu = true;
+                    else p.ox = p.oy = p.vx = p.vy = 0;
+                }
+                fioMexido = mexeu;
             }
             for (let i = pingos.length - 1; i >= 0; i--) { const g = pingos[i]; g.vy += 900 * dt; g.x += g.vx * dt; g.y += g.vy * dt; if (g.y > AREA.y + AREA.h + 10) pingos.splice(i, 1); }
             pintar(t);
