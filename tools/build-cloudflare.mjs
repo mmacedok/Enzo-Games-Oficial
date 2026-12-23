@@ -44,6 +44,7 @@ writeFileSync(`${raiz}dist/_headers`, [
     ...cache('/js/*', semana),
     ...cache('/css/*', semana),
     ...cache('/estilingue/assets/*', semana),
+    ...cache('/quarto/assets/*', semana),
     ...cache('/assets/*', semana),
     ...cache('/assets/web/*', sempre, true),
     ...cache('/assets/fonts/*', sempre, true),

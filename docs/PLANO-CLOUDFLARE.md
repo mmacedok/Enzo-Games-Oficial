@@ -37,7 +37,7 @@ após 5 min parado. Sobra muito para o site.
 |---|---|
 | `cloudflare/worker-src.mjs` | a "casca" da API na Cloudflare (igual ao `netlify/functions-src/api.mjs`) |
 | `cloudflare/google-id-token.mjs` | confere o login do Google com `jose` em vez de `google-auth-library`, que não roda na Cloudflare |
-| `tools/build-cloudflare.mjs` | empacota tudo em `dist/_worker.js`, e escreve `_routes.json` (só `/api/*` usa a cota) e `_headers` (mesmo cache do `netlify.toml`) |
+| `tools/build-cloudflare.mjs` | empacota tudo em `dist/_worker.js`, e escreve `_routes.json` (só `/api/*` usa a cota) e `_headers` (cache de 1 ano só para o que tem hash no nome) |
 | `wrangler.toml` | liga o modo Node (`nodejs_compat`) e diz que a saída é `dist/` |
 | `package.json` | `npm run build:cloudflare` e a dependência `jose` |
 | `test/cloudflare.test.js` | testes do verificador do Google |

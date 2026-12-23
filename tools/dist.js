@@ -1,4 +1,4 @@
-// Monta dist/ com o que o site publica: páginas .html da raiz, css/, js/, assets/, estilingue/ e o catálogo gerado.
+// Monta dist/ com o que o site publica: páginas .html da raiz, css/, js/, assets/, estilingue/, quarto/ e o catálogo gerado.
 // Nada de docs, testes, ferramentas, output/ ou node_modules. No caminho, deixa tudo mais leve sem mudar o que se vê:
 //   - JS e CSS minificados, com ?v=<hash do conteúdo> (assim o navegador pode guardar sem risco de ficar velho);
 //   - fundos do CSS em AVIF quando o navegador aceita (o arquivo de sempre continua de reserva);
@@ -43,7 +43,7 @@ function copiar(fora) {
     for (const nome of fs.readdirSync(ROOT)) {
         if (/^[a-z0-9-]+\.html$/.test(nome) || nome === 'manifest.webmanifest') fs.copyFileSync(path.join(ROOT, nome), path.join(DIST, nome));
     }
-    for (const pasta of ['css', 'js', 'assets', 'estilingue']) {
+    for (const pasta of ['css', 'js', 'assets', 'estilingue', 'quarto']) {
         fs.cpSync(path.join(ROOT, pasta), path.join(DIST, pasta), {
             recursive: true,
             filter: (origem) => !path.basename(origem).startsWith('.') && !fora.has(path.relative(ROOT, origem).replaceAll('\\', '/')),
@@ -83,11 +83,11 @@ function fundosEmAvif(css, rel, avif = avifDe) {
 }
 
 function minificar() {
-    for (const rel of [...listar('js', /\.js$/), ...listar('estilingue/js', /\.js$/), ...listar('assets/italos-surfer', /\.mjs$/)]) {
-        if (/\.min\.js$/.test(rel)) continue;
+    for (const rel of [...listar('js', /\.js$/), ...listar('estilingue/js', /\.js$/), ...listar('quarto', /\.js$/), ...listar('assets/italos-surfer', /\.mjs$/)]) {
+        if (/\.min\.js$|\/draco\//.test(rel)) continue;
         gravar(rel, esbuild.transformSync(lerTexto(rel), { minify: true, charset: 'utf8', target: 'es2022', legalComments: 'inline' }).code);
     }
-    for (const rel of [...listar('css', /\.css$/), ...listar('estilingue/css', /\.css$/), ...listar('assets/italos-surfer', /\.css$/)]) {
+    for (const rel of [...listar('css', /\.css$/), ...listar('estilingue/css', /\.css$/), ...listar('quarto/css', /\.css$/), ...listar('assets/italos-surfer', /\.css$/)]) {
         gravar(rel, fundosEmAvif(esbuild.transformSync(lerTexto(rel), { loader: 'css', minify: true, charset: 'utf8', target: 'es2022' }).code, rel));
     }
 }
@@ -118,7 +118,8 @@ function versionar() {
         const antes = lerTexto(rel), depois = trocar(antes);
         if (depois !== antes) { gravar(rel, depois); hashes.delete(rel); }
     }
-    for (const nome of fs.readdirSync(DIST).filter((n) => n.endsWith('.html'))) gravar(nome, trocar(lerTexto(nome)));
+    // quarto/tv/jogo.html roda os jogos do site com os scripts da raiz.
+    for (const nome of [...fs.readdirSync(DIST).filter((n) => n.endsWith('.html')), 'quarto/tv/jogo.html']) gravar(nome, trocar(lerTexto(nome)));
 }
 
 function montar() {

@@ -3,6 +3,7 @@
 Leitor de HQs do Enzo Games + galeria de personagens + o easter egg **Flappy Enzo**.
 
 - **Home** (`index.html`) — destaque do último capítulo e estante com todas as coleções (série, Degustador da Noite e as outras histórias), cada uma com seu tema.
+- **Quarto do Enzo Games** (`quarto/`, entrada na home) — o quarto em 3D; copiado de `Quarto Retro/web` por `levar-para-o-site.mjs`, não editar aqui.
 - **Leitor** (`reader.html?comic=<id>&chapter=<id>`) — leitura vertical com zoom, censura por senha e easter eggs.
 - **Personagens** (`personagens.html`) — galeria de fichas com visualização em tela cheia.
 
@@ -212,8 +213,10 @@ docs/CORRECOES.md         registro das correções e da verificação
 
 ## Imagens e publicação
 
-`npm run build` gera WebP em até três larguras, registra dimensões e usa nomes com
-hash em `assets/web/`. Os originais são preservados. `data/images.json`,
+`npm run build` gera WebP em até três larguras e AVIF em mais tamanhos (miniaturas
+inclusive), registra dimensões e usa nomes com hash em `assets/web/`. O site pede AVIF e
+cai para WebP em navegador antigo. `tools/dist.js` minifica js e css e deixa fora do
+deploy as artes originais que só aparecem pelas versões web. Os originais são preservados. `data/images.json`,
 `js/images.generated.js` e `css/images.generated.css` são gerados automaticamente.
 Imagens estáticas nos HTMLs mantêm `data-original` para builds futuros. Não edite
 arquivos gerados manualmente. Publique o resultado completo do build.
