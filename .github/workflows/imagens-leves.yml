@@ -1,0 +1,48 @@
+# Entrou arte nova (HQ, carta, capa...): gera uma vez só as versões leves (WebP e AVIF) e salva em assets/web/.
+# O deploy não espera por isto: a arte nova entra no ar em WebP e passa para AVIF no deploy seguinte.
+name: Imagens leves
+
+on:
+  push:
+    branches: [main]
+    paths: ['assets/**', '!assets/web/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imagens-leves
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Medidores de qualidade (libjxl)
+        run: |
+          sudo apt-get install -y lzip
+          curl -fsSL -o jxl.tar.lz https://github.com/libjxl/libjxl/releases/download/v0.13.0/jxl-linux-x86_64-static.tar.lz
+          echo "637599dae477dbb4e6d6ee71b0554e8a65c20dc25fd2892cf2bebb935d54d527  jxl.tar.lz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/jxl" && tar --lzip -xf jxl.tar.lz -C "$RUNNER_TEMP/jxl" && rm jxl.tar.lz
+      - name: WebP
+        run: node atualizar.js
+      - name: AVIF
+        run: node tools/avif-qualidade.mjs "$RUNNER_TEMP/jxl/tools" "$RUNNER_TEMP" 4
+      - name: Salva no main
+        run: |
+          git add assets/web
+          git diff --cached --quiet && { echo "Nada novo."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # O prefixo faz a Cloudflare pular este commit: ele não gasta deploy.
+          git commit -qm "[CF-Pages-Skip] Imagens leves da arte nova"
+          git checkout -q -- .
+          for vez in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1

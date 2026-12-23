@@ -34,3 +34,10 @@ test('arte que não sobe não é usada direto por nenhuma página, estilo ou lis
         for (const original of fora) assert.ok(!texto.includes(original), `${rel} usa ${original}`);
     }
 });
+
+test('todo AVIF citado no catálogo de imagens existe', () => {
+    const imagens = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/images.json'), 'utf8'));
+    const prontos = new Set(fs.readdirSync(path.join(__dirname, '../assets/web')));
+    const faltam = Object.values(imagens).flatMap((info) => (info.avif || []).map((w) => `${info.nome || path.basename(info.variants[0].src).replace(/-\d+\.webp$/, '')}-${w}.avif`)).filter((nome) => !prontos.has(nome));
+    assert.deepEqual(faltam, []);
+});

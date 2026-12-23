@@ -2955,13 +2955,13 @@
     "variants": [
       {
         "width": 640,
-        "src": "assets/web/192f81ce39da00a6-640.webp",
-        "bytes": 269902
+        "src": "assets/web/312e196e035491ee-640.webp",
+        "bytes": 257598
       },
       {
         "width": 941,
-        "src": "assets/web/192f81ce39da00a6-941.webp",
-        "bytes": 477612
+        "src": "assets/web/312e196e035491ee-941.webp",
+        "bytes": 463770
       }
     ],
     "avif": [
@@ -6609,6 +6609,584 @@
       640,
       900
     ]
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG1.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG1.webp",
+        "bytes": 560960
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "b1f65c4a2c35bc11"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG10.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG10.webp",
+        "bytes": 594720
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "5c047cd9b5bb587b"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG11.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG11.webp",
+        "bytes": 488582
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "ab727b6b14cdcb0f"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG12.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG12.webp",
+        "bytes": 611692
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "92e06e25a551bc84"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG13.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG13.webp",
+        "bytes": 655434
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "d67ea5e7cedcc2a9"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG14.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG14.webp",
+        "bytes": 657562
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "b58e9628e9e19853"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG15.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG15.webp",
+        "bytes": 666338
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "1fbbd50ea060d71a"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG16.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG16.webp",
+        "bytes": 682938
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "a93cbb21cba149f0"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG17.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG17.webp",
+        "bytes": 576424
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "e53bcf7bea401d62"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG18.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG18.webp",
+        "bytes": 655046
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "bc3fa2edbaa3a021"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG19.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG19.webp",
+        "bytes": 660526
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "f497d4d176673d97"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG2.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG2.webp",
+        "bytes": 3774
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "2289e12988139c56"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG20.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG20.webp",
+        "bytes": 644144
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "0add906785818e93"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG21.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG21.webp",
+        "bytes": 666720
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "e7166dfc5171414b"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG22.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG22.webp",
+        "bytes": 681456
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "c6f35a4435919edd"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG23.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG23.webp",
+        "bytes": 594938
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "8aabbcaa80819e58"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG24.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG24.webp",
+        "bytes": 534932
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "c47d1096bfcb1218"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG25.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG25.webp",
+        "bytes": 541826
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "4eb84fbf1dfa112b"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG26.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG26.webp",
+        "bytes": 502698
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "c05b5c5c7b8e9adb"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG27.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG27.webp",
+        "bytes": 579542
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "a6a64acd042a49cd"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG28.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG28.webp",
+        "bytes": 469386
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "c338c11f99c3c948"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG29.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG29.webp",
+        "bytes": 561100
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "b06e8d87f56b1c3e"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG3.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG3.webp",
+        "bytes": 639344
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "2c81164dae365f14"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG30.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG30.webp",
+        "bytes": 618762
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "d4ca0214aed20a5f"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG31.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG31.webp",
+        "bytes": 633576
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "476c733713db3c42"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG32.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG32.webp",
+        "bytes": 622326
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "9d8795cfc429dd61"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG33.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG33.webp",
+        "bytes": 586184
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "960b136fd83fa6d8"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG34.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG34.webp",
+        "bytes": 503386
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "287eae6d2c374c2c"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG4.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG4.webp",
+        "bytes": 701678
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "3512ce91619a5841"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG5.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG5.webp",
+        "bytes": 618184
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "850a89138f2061a0"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG6.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG6.webp",
+        "bytes": 560738
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "ef7b54705f281257"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG7.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG7.webp",
+        "bytes": 523396
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "5db1ee7ac2d27638"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG8.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG8.webp",
+        "bytes": 546958
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "f15fb2c62223a6a4"
+  },
+  "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG9.webp": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 1080,
+        "src": "assets/Revs/capitulo-11/capitulo-11-unico/rmy09lksv/PAG9.webp",
+        "bytes": 624600
+      }
+    ],
+    "avif": [
+      640,
+      800,
+      1080
+    ],
+    "nome": "a4ede49327b868fa"
   },
   "assets/Spin Offs/CLT MEN/Capitulo 1/Capa/capa.png": {
     "width": 1024,

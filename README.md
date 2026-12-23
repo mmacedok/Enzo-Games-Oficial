@@ -213,9 +213,10 @@ docs/CORRECOES.md         registro das correções e da verificação
 
 ## Imagens e publicação
 
-`npm run build` gera WebP em até três larguras e AVIF em mais tamanhos (miniaturas
-inclusive), registra dimensões e usa nomes com hash em `assets/web/`. O site pede AVIF e
-cai para WebP em navegador antigo. `tools/dist.js` minifica js e css e deixa fora do
+`npm run build` gera WebP em até três larguras, registra dimensões e usa nomes com hash em
+`assets/web/`. O AVIF, mais leve e em mais tamanhos, o GitHub gera e salva sozinho quando
+entra arte nova (`.github/workflows/imagens-leves.yml`); até lá, e em navegador antigo, o
+site usa o WebP. `tools/dist.js` minifica js e css e deixa fora do
 deploy as artes originais que só aparecem pelas versões web. Os originais são preservados. `data/images.json`,
 `js/images.generated.js` e `css/images.generated.css` são gerados automaticamente.
 Imagens estáticas nos HTMLs mantêm `data-original` para builds futuros. Não edite

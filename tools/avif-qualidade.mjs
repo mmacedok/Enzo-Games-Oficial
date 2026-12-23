@@ -1,6 +1,6 @@
 // Gera os AVIF de assets/web/ com a menor qualidade que NÃO fica pior que o WebP que o site já usava, medida contra o
-// original por duas métricas de percepção (SSIMULACRA2 e Butteraugli, do pacote libjxl). Roda só no PC, quando se quer
-// refazer a escolha; imagem nova sai do build normal (lib/web-images.js) com a qualidade padrão.
+// original por duas métricas de percepção (SSIMULACRA2 e Butteraugli, do pacote libjxl). Só faz o
+// que falta. O GitHub roda sozinho quando entra arte nova (.github/workflows/imagens-leves.yml).
 // Uso: node tools/avif-qualidade.mjs <pasta com ssimulacra2 e butteraugli_main> [pasta temporária] [processos] [filtro]
 import { createRequire } from 'node:module';
 import { execFile } from 'node:child_process';
@@ -80,7 +80,10 @@ async function largura(arquivo, source, hash, w, webps, marca, palpite, completa
     const atual = arquivo.endsWith('.webp') ? arquivo : path.join(WEB, `${hash}-${webps.find((x) => x >= w)}.webp`);
     await png(sharp(atual).resize({ width: w, withoutEnlargement: true }), teste);
     // 90 no SSIMULACRA2 já é "sem diferença visível": acima disso não há o que exigir.
-    const alvo = Math.min(await ssimu2(base, teste), 90), alvoB = completa ? Math.max(await butter(base, teste), 0.45) : 0;
+    // Arte que já chega em WebP é a própria referência, e exigir uma cópia dela daria um AVIF maior: basta 85, em que a troca
+    // de uma pela outra no mesmo lugar não se percebe, e sem Butteraugli.
+    const jaWebp = arquivo.endsWith('.webp');
+    const alvo = Math.min(await ssimu2(base, teste), jaWebp ? 85 : 90), alvoB = completa && !jaWebp ? Math.max(await butter(base, teste), 0.45) : 0;
     return gravarMenor({ imagem: () => reduzir(source, w), base, teste, alvo, alvoB, destino, palpite, bytesAntes: fs.statSync(atual).size });
 }
 

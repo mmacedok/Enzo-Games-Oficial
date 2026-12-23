@@ -23,7 +23,6 @@
 - [ ] **Autores no site no ar** (painel publicado em 2026-12-11). 🧑 em Contas → perfil → "Tornar autor", no Henrique e no Rafa; depois em
   Gibis → "Dar crédito em vários gibis de uma vez": série principal, Torado, Superkid, Hatsune Neves e Felipe Robozão = Henrique; o resto
   ("Marcar os sem autor") = Rafa. Sem isso o fim do capítulo sai sem autor.
-- [ ] **Site mais leve:** 🧑 liberar a publicação do branch `otimizacao`.
 - [ ] **Home nova:** 🧑 testar num celular de verdade (só foi testada em tela simulada).
 - [ ] **Quarto do Enzo Games:** 🧑 testar num celular de verdade (só foi testado em tela simulada; baixa ~16 MB).
 - [ ] **Cartas complementares (Resenha) — motor pronto, faltam as cartas** (branch `tcg-anexos`, REGRAS_VERSAO 12,
@@ -95,7 +94,8 @@
 ---
 
 ## ✅ Feito recentemente
-- 2026-12-23: **Site mais leve** (branch `otimizacao`, com o Neon; ainda não publicado): imagens em AVIF no tamanho em que aparecem, js e css minificados, fontes no próprio site, originais fora do deploy, logo e jogos só redesenham quando algo muda.
+- 2026-12-23: **Site mais leve** (com o Neon): imagens em AVIF no tamanho em que aparecem, js e css minificados, fontes no próprio site, originais fora do deploy, logo e jogos só redesenham quando algo muda. Arte nova ganha as versões leves pelo GitHub, sem atrasar o deploy.
+- 2026-12-23: **Rev 1 da T2·E1** (Homem Brinquedo novo, HB-04): vale para todos; a capa do cap. 11 foi trocada. O original continua na lista dos de verdade.
 - 2026-12-23: **Quarto do Enzo Games no site**, em `/quarto/`, com entrada na home no lugar do mapa do mundo. Modelos consertados na luz assada (caixas de som, tênis, chão, toca-discos, bonecos). A home continua a mesma.
 - 2026-12-23: **Tag "os de verdade" e Revs** : liga na ficha da conta (Contas) ou `deverdade on` no terminal; Revs são versões novas do capítulo enviadas em Gibis; todo mundo lê a última (ou a escolhida ali) e os de verdade trocam entre elas no leitor. A tag só esconde a lista: as imagens são arquivos públicos. Falta ver na tela.
 - 2026-12-23: **Temporada 2 · Episódio 1** ("A queda do Enzo Games") no site: capa (Codex, Astra 6.3) e 34 páginas, na pasta `assets/Capitulo 11`. Falta a lombada desenhada nº 11 (hoje usa a de cor).
