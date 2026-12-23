@@ -93,6 +93,78 @@
         return quadro;
     }
 
+    /** Rascunho vai em WebP com até 1080 px de largura: não passa pelo build que gera as variantes e pesa pouco. */
+    async function encolher(file) {
+        const bitmap = await createImageBitmap(file);
+        const largura = Math.min(1080, bitmap.width);
+        const tela = document.createElement('canvas');
+        tela.width = largura;
+        tela.height = Math.round(bitmap.height * largura / bitmap.width);
+        tela.getContext('2d').drawImage(bitmap, 0, 0, tela.width, tela.height);
+        bitmap.close();
+        const blob = await new Promise((resolve) => tela.toBlob(resolve, 'image/webp', 0.88));
+        return new File([blob], file.name, { type: blob.type });
+    }
+
+    /** Quadro "Revs" de um capítulo (só admin): versões novas e qual delas todo mundo lê. API: api/revs.js. */
+    function quadroRevs(c, k) {
+        const { el, botao, api, confirmar } = window.EnzoOS.util;
+        const alvo = { comic: c.id, capitulo: String(k.id) };
+        const lista = el('div', 'creditos');
+        const estado = el('span', 'suave');
+        const nome = el('input', 'campo-texto'); nome.placeholder = 'Nome (ex.: v01, primeiro rascunho)'; nome.maxLength = 60;
+        const nota = el('input', 'campo-texto'); nota.placeholder = 'Nota para quem lê (opcional)'; nota.maxLength = 200;
+        const escolha = el('input'); escolha.type = 'file'; escolha.multiple = true; escolha.accept = 'image/*';
+        const padraoSel = el('select');
+        padraoSel.setAttribute('aria-label', 'Versão que todo mundo lê');
+        const linhaPadrao = el('div', 'ferramentas', [el('span', 'suave', 'Todo mundo lê'), padraoSel]);
+        linhaPadrao.hidden = true;
+        padraoSel.addEventListener('change', async () => {
+            try {
+                const r = await api('/api/admin/revs/padrao', { ...alvo, padrao: padraoSel.value || null });
+                estado.textContent = r.modo === 'github' ? 'Padrão salvo! Vale no site em cerca de 2 minutos.' : 'Padrão salvo na pasta do projeto.';
+            } catch (x) { estado.textContent = x.message; await carregar(); }
+        });
+
+        async function carregar() {
+            try {
+                const { revs, padrao } = await api(`/api/admin/revs?${new URLSearchParams(alvo)}`);
+                linhaPadrao.hidden = !revs.length;
+                padraoSel.replaceChildren(...[['', 'a última Rev enviada'], ['original', 'o original (antes das Revs)'], ...revs.map((r) => [r.id, `sempre a Rev "${r.nome}"`])].map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
+                padraoSel.value = padrao || '';
+                lista.replaceChildren(...(revs.length ? revs.map((r) => el('div', 'ferramentas', [el('b', '', r.nome), el('span', 'suave', `${r.paginas.length} pág. · ${new Date(r.criadaEm).toLocaleDateString('pt-BR')}`), botao('apagar', () => apagar(r))])) : [el('p', 'suave', 'Nenhuma Rev neste capítulo.')]));
+            } catch (x) { estado.textContent = x.message; }
+        }
+        async function apagar(rev) {
+            if (!await confirmar(`Apagar a Rev "${rev.nome}"?`, 'Apagar')) return;
+            try { await api('/api/admin/revs/apagar', { ...alvo, id: rev.id }); await carregar(); } catch (x) { estado.textContent = x.message; }
+        }
+        const bEnviar = botao('Enviar Rev', async () => {
+            const arquivos = [...escolha.files].filter((f) => EXT.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true }));
+            if (!nome.value.trim() || !arquivos.length) { estado.textContent = 'Dê um nome e escolha as páginas.'; return; }
+            bEnviar.disabled = true;
+            try {
+                const paginas = [];
+                for (const file of arquivos) {
+                    estado.textContent = `Enviando páginas… ${paginas.length}/${arquivos.length}`;
+                    paginas.push(await enviarArquivo(await encolher(file)));
+                }
+                estado.textContent = 'Publicando…';
+                const r = await api('/api/admin/revs', { ...alvo, nome: nome.value, nota: nota.value, paginas });
+                nome.value = ''; nota.value = ''; escolha.value = '';
+                estado.textContent = r.modo === 'github' ? 'Rev enviada! Aparece no site em cerca de 2 minutos.' : 'Rev gravada na pasta do projeto.';
+                await carregar();
+            } catch (x) { estado.textContent = `Não deu: ${x.message || 'o envio falhou'}`; }
+            bEnviar.disabled = false;
+        }, 'btn on');
+
+        const quadro = el('details', 'cartao', [el('summary', '', 'Revs (versões novas do capítulo)'), linhaPadrao, lista,
+            el('p', 'suave', 'Uma Rev é o capítulo inteiro numa versão nova: escolha todas as páginas de uma vez, a ordem segue o nome dos arquivos. Os de verdade podem ler as versões anteriores.'),
+            el('div', 'ferramentas', [nome, nota]), el('div', 'ferramentas', [escolha, bEnviar, estado])]);
+        quadro.addEventListener('toggle', () => { if (quadro.open) carregar(); }, { once: true });
+        return quadro;
+    }
+
     /** admin = também muda o crédito. O Autor só vê os capítulos dele. */
     async function gibis(corpo, admin) {
         const U = window.EnzoOS.util;
@@ -167,7 +239,7 @@
             const grade = el('div', 'paginas');
             const topo = el('div', 'ferramentas', [botao('← Voltar', voltar), el('b', '', `${c.title}${c.featured ? '' : ` · capítulo ${k.id}`}`), el('span', 'suave', `${itens.length} imagens`)]);
             const barra = el('div', 'ferramentas', [bPublicar, bLimpar]);
-            palco.replaceChildren(topo, quadroAutores(c, k, autores, admin), barra, zona, grade);
+            palco.replaceChildren(topo, quadroAutores(c, k, autores, admin), admin ? quadroRevs(c, k) : '', barra, zona, grade);
 
             const urlDe = (file) => (file._url ??= URL.createObjectURL(file));
             function propor(item, file) {

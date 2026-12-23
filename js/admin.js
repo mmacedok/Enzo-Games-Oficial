@@ -488,6 +488,7 @@
             ['papel', [c.role, ' ', ...(souEu || c.admin ? [] : [banido ? botao('desbanir', 'unban') : botaoSeguro('banir', 'ban --sim')])]],
             ['cargo', [cargoTexto(c.cargo), ' ', ...botoesDeCargo(c, souEu)]],
             ['censura', [c.censuraLiberada ? span('ok', 'liberada') : span('apagado', 'travada'), ' ', c.censuraLiberada ? botao('travar', 'censura off') : botao('liberar', 'censura on')]],
+            ['os de verdade', [c.deVerdade ? span('ok', 'sim') : span('apagado', 'não'), ' ', c.deVerdade ? botao('tirar', 'deverdade off') : botao('pôr', 'deverdade on')]],
             ['desde', data(c.criadoEm)],
             ['último login', data(c.ultimoLogin)],
             ['sessões ativas', [sessoes, ...(souEu ? [] : [' ', botaoSeguro('derrubar', 'kick --sim')])]],
@@ -1379,6 +1380,21 @@
                 alvo.censuraLiberada = liberar;
                 if (!r.mudou) notificar(`censura de ${primeiroNome(alvo.name)} já estava ${liberar ? 'liberada' : 'travada'}.`, 'aviso');
                 else ok(`censura de ${primeiroNome(alvo.name)} ${liberar ? 'LIBERADA (vê o Cabo Côco sem tarja)' : 'travada de novo'}.`);
+                await recarregarConta();
+            },
+        },
+        deverdade: {
+            uso: 'deverdade [on|off]',
+            desc: 'põe (on) ou tira (off) a conta aberta da tag "os de verdade" (lê as Revs); sem argumento inverte',
+            async fn(args) {
+                const alvo = exigirAlvo();
+                const pedido = (args[0] || '').toLowerCase();
+                if (pedido && !['on', 'off'].includes(pedido)) throw new Error('uso: deverdade [on|off].');
+                const deVerdade = pedido ? pedido === 'on' : !alvo.deVerdade;
+                const r = await pedir(`/api/admin/users/${alvo.id}/de-verdade`, { deVerdade });
+                alvo.deVerdade = deVerdade;
+                if (!r.mudou) notificar(`${primeiroNome(alvo.name)} já ${deVerdade ? 'era' : 'não era'} dos de verdade.`, 'aviso');
+                else ok(`${primeiroNome(alvo.name)} ${deVerdade ? 'agora é dos de verdade' : 'saiu dos de verdade'}.`);
                 await recarregarConta();
             },
         },

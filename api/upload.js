@@ -316,4 +316,4 @@ const rotas = [
     },
 ];
 
-module.exports = { rotas, criarBackend, backendDisco, backendGithub, slug, extensaoDe, abrirManifesto };
+module.exports = { rotas, EXTENSOES, MAX_PAGINAS, criarBackend, backendDisco, backendGithub, slug, extensaoDe, abrirManifesto };

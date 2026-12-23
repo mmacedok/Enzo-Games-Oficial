@@ -213,6 +213,24 @@ test('reveal: só admin revela/esconde um gibi hidden; a lista de revelados é p
     assert.ok(acoes.includes('reveal:capitulo-8') && acoes.includes('hide:capitulo-8'), JSON.stringify(acoes));
 });
 
+test('os de verdade: só o admin põe e tira a tag, e o log registra', async (t) => {
+    const { db, chefe, leitor, ele } = await cenario();
+    t.after(() => db.close());
+
+    assert.equal((await leitor('GET', '/api/auth/me')).dados.user.deVerdade, false);
+    assert.equal((await leitor('POST', `/api/admin/users/${ele.id}/de-verdade`, { deVerdade: true })).status, 404);
+    assert.equal((await chefe('POST', `/api/admin/users/${ele.id}/de-verdade`, { deVerdade: 'sim' })).status, 400);
+    assert.deepEqual((await chefe('POST', `/api/admin/users/${ele.id}/de-verdade`, { deVerdade: true })).dados, { deVerdade: true, mudou: true });
+    assert.equal((await leitor('GET', '/api/auth/me')).dados.user.deVerdade, true);
+    assert.equal((await chefe('GET', `/api/admin/users/${ele.id}`)).dados.deVerdade, true);
+    assert.equal((await chefe('GET', '/api/admin/users')).dados.users.find((u) => u.id === ele.id).deVerdade, true);
+    assert.equal((await chefe('POST', `/api/admin/users/${ele.id}/de-verdade`, { deVerdade: false })).dados.mudou, true);
+    assert.equal((await leitor('GET', '/api/auth/me')).dados.user.deVerdade, false);
+    const log = (await chefe('GET', '/api/admin/log')).dados;
+    const acoes = (log.log || log.acoes || log).map((l) => l.acao);
+    assert.ok(acoes.includes('de-verdade-on') && acoes.includes('de-verdade-off'), JSON.stringify(acoes));
+});
+
 test('censura: começa travada para todos; só o admin libera/trava uma conta e o log registra', async (t) => {
     const { db, chefe, leitor, ele } = await cenario();
     t.after(() => db.close());

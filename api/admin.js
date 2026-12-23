@@ -10,6 +10,7 @@
 //   POST /api/admin/users/:id/role                { role: 'player' | 'banned' }
 //   POST /api/admin/users/:id/fala                { fala }
 //   POST /api/admin/users/:id/censura             { liberada } libera/trava a censura (tarja do Cabo Côco) só para esta conta
+//   POST /api/admin/users/:id/de-verdade          { deVerdade } põe/tira a tag "os de verdade" (lê as Revs)
 //   POST /api/admin/users/:id/kick                derruba as sessões
 //   GET  /api/admin/scores?game=                  partidas recentes de todo mundo
 //   POST /api/admin/scores/:id/verify             { verified } (entra/sai do ranking)
@@ -140,7 +141,7 @@ const rotas = [
             const busca = String(ctx.url.searchParams.get('q') || '').trim().slice(0, 80);
             const filtro = busca ? `%${busca.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
             const linhas = await ctx.db.query(
-                `SELECT u.id, u.display_name, u.nome_google, u.nome_editado, u.email, u.role, u.cargo, u.autor, u.avatar_url, u.fala, u.censura_liberada, u.created_at, u.last_login_at,
+                `SELECT u.id, u.display_name, u.nome_google, u.nome_editado, u.email, u.role, u.cargo, u.autor, u.avatar_url, u.fala, u.censura_liberada, u.de_verdade, u.created_at, u.last_login_at,
                         COALESCE(a.conquistas, 0) AS conquistas, COALESCE(a.secretos, 0) AS secretos,
                         COALESCE(s.partidas, 0) AS partidas
                    FROM users u
@@ -156,7 +157,7 @@ const rotas = [
             return {
                 users: linhas.slice(0, POR_PAGINA).map((l) => ({
                     id: l.id, name: l.display_name, nomeOriginal: l.nome_google || l.display_name, nomeEditado: l.nome_editado === true, email: l.email, role: l.role, avatarUrl: l.avatar_url || null,
-                    fala: l.fala || null, censuraLiberada: l.censura_liberada === true,
+                    fala: l.fala || null, censuraLiberada: l.censura_liberada === true, deVerdade: l.de_verdade === true,
                     criadoEm: Number(l.created_at), ultimoLogin: Number(l.last_login_at),
                     conquistas: Number(l.conquistas), secretos: Number(l.secretos), partidas: Number(l.partidas),
                     admin: ehAdmin(ctx.config, l), cargo: cargoDe(ctx.config, l), autor: ehAutor(l),
@@ -196,7 +197,7 @@ const rotas = [
             return {
                 id: u.id, name: u.display_name, nomeOriginal: u.nome_google || u.display_name, nomeEditado: u.nome_editado === true,
                 email: u.email, role: u.role, avatarUrl: u.avatar_url || null,
-                fala: u.fala || null, censuraLiberada: u.censura_liberada === true,
+                fala: u.fala || null, censuraLiberada: u.censura_liberada === true, deVerdade: u.de_verdade === true,
                 criadoEm: Number(u.created_at), ultimoLogin: Number(u.last_login_at),
                 admin: ehAdmin(ctx.config, u), cargo: cargoDe(ctx.config, u), autor: ehAutor(u), sessoes: Number(sessoes),
                 achievements: conquistas.map((c) => ({ id: c.achievement_id, em: Number(c.unlocked_at) })),
@@ -293,6 +294,19 @@ const novo = String(nome ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/
             const mudou = (antes?.censura_liberada === true) !== liberada;
             if (mudou) await registrar(ctx, liberada ? 'censura-on' : 'censura-off', alvo.id);
             return { liberada, mudou };
+        },
+    },
+    {
+        metodo: 'POST', caminho: new RegExp(`^/api/admin/users/${SEGMENTO}/de-verdade$`), admin: true,
+        async executar(ctx) {
+            const alvo = await exigirUsuario(ctx, ctx.params[0]);
+            const { deVerdade } = await ctx.corpo();
+            if (typeof deVerdade !== 'boolean') throw new HttpError(400, 'deVerdade deve ser true ou false');
+            const [antes] = await ctx.db.query('SELECT de_verdade FROM users WHERE id = $1', [alvo.id]);
+            await ctx.db.query('UPDATE users SET de_verdade = $2 WHERE id = $1', [alvo.id, deVerdade]);
+            const mudou = (antes?.de_verdade === true) !== deVerdade;
+            if (mudou) await registrar(ctx, deVerdade ? 'de-verdade-on' : 'de-verdade-off', alvo.id);
+            return { deVerdade, mudou };
         },
     },
     {

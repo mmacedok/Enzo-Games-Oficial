@@ -59,9 +59,9 @@
     /** Nome de gente para o que fica no histórico (registrar() em api/). */
     const NOMES_ACAO = {
         'area-nova': 'criou área interativa', 'area-rm': 'apagou área interativa', midia: 'enviou arquivo', 'midia-rm': 'apagou arquivo',
-        publish: 'publicou', schedule: 'agendou', unpublish: 'escondeu', upload: 'enviou capítulo', 'gibi-troca': 'trocou páginas',
+        publish: 'publicou', schedule: 'agendou', unpublish: 'escondeu', upload: 'enviou capítulo', 'gibi-troca': 'trocou páginas', rev: 'enviou uma Rev', 'rev-apagar': 'apagou uma Rev', 'rev-padrao': 'mudou a Rev padrão',
         ban: 'baniu', unban: 'desbaniu', kick: 'derrubou a sessão', cargo: 'mudou a função', 'autor-on': 'tornou autor', 'autor-off': 'tirou de autor', autores: 'mudou os autores', nome: 'mudou o nome', fala: 'mudou a fala do Enzo',
-        'censura-on': 'liberou sem censura', 'censura-off': 'tirou o sem censura', 'early-access': 'deu acesso antecipado', 'early-revoke': 'tirou o acesso antecipado',
+        'censura-on': 'liberou sem censura', 'censura-off': 'tirou o sem censura', 'de-verdade-on': 'pôs nos de verdade', 'de-verdade-off': 'tirou dos de verdade', 'early-access': 'deu acesso antecipado', 'early-revoke': 'tirou o acesso antecipado',
         grant: 'deu conquista', revoke: 'tirou conquista', 'grant-lote': 'deu conquistas', 'revoke-lote': 'tirou conquistas', reveal: 'revelou conquista', hide: 'escondeu conquista',
         'score-on': 'validou placar', 'score-off': 'invalidou placar', 'rm-score': 'apagou placar', 'comment-rm': 'apagou carta', 'comment-censor': 'passou tarja em carta',
         baralho: 'mexeu no baralho', carta: 'mexeu em carta', 'pacote-rm': 'tirou pacotes', 'deck-postar': 'postou deck', 'deck-remover': 'removeu deck', 'deck-despublicar': 'despublicou deck',

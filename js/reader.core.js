@@ -21,6 +21,8 @@
         zoomResetBtn: qs('zoom-reset-btn'),
         zoomText: qs('zoom-level-text'),
         fullscreenBtn: qs('fullscreen-btn'),
+        revLabel: qs('rev-label'),
+        revSelect: qs('rev-select'),
     };
 
     const state = {
@@ -36,6 +38,7 @@
         interacted: false,
         jumped: false,           // já pulou para a página salva
         finishedKey: null,       // edição já gravada como concluída
+        rev: null,               // versão fora do padrão aberta por um "os de verdade"
     };
     // "Testar no leitor" do painel (js/os-areas.js): capítulo e áreas vêm da janela de cima. Sem conta, sem contagem e sem gravar nada.
     const teste = new URLSearchParams(window.location.search).has('teste') && window.parent !== window ? window.parent.EnzoTeste : null;
@@ -176,6 +179,18 @@
             openPageViewer(url, index);
         });
         return button;
+    }
+
+    /** Páginas deitadas ficam ilegíveis no celular: oferece tela cheia com rolagem. */
+    function addExpandIfWide(wrapper, image, url, index) {
+        if (image.width > image.height) wrapper.appendChild(buildExpandButton(url, index));
+        else if (!image.width && !image.height) {
+            image.addEventListener('load', () => {
+                if (image.naturalWidth > image.naturalHeight && !wrapper.querySelector('.page-expand-btn')) {
+                    wrapper.appendChild(buildExpandButton(url, index));
+                }
+            }, { once: true });
+        }
     }
 
     let pageViewer = null;
@@ -377,10 +392,14 @@
         if (side && shift) ui.imageContainer.style.translate = `${-Math.ceil(shift)}px 0`;
     }
 
+    const censorshipOf = (chapter) => (state.db.censorship?.[state.comic.id] || []).filter((entry) => !entry.chapterId || entry.chapterId === chapter.id);
+
     function renderChapter() {
         const chapter = state.comic.chapters[state.chapterIndex];
         window.EnzoMusicas?.parar();
         ui.imageContainer.innerHTML = '';
+
+        if (state.rev) { renderRev(); return; }
 
         if (!chapter || !chapter.pages?.length) {
             const empty = document.createElement('p');
@@ -403,7 +422,7 @@
             ui.imageContainer.appendChild(coverWrapper);
         }
 
-        const masks = (state.db.censorship?.[state.comic.id] || []).filter(entry => !entry.chapterId || entry.chapterId === chapter.id);
+        const masks = censorshipOf(chapter);
         chapter.pages.forEach((url, index) => {
             if (!mostra(index)) return;
             const wrapper = document.createElement('div');
@@ -411,15 +430,7 @@
             wrapper.dataset.pagina = index;
             const image = buildPageImage(url, index);
             wrapper.appendChild(image);
-            // Páginas deitadas ficam ilegíveis no celular: oferece tela cheia com rolagem.
-            if (image.width > image.height) wrapper.appendChild(buildExpandButton(url, index));
-            else if (!image.width && !image.height) {
-                image.addEventListener('load', () => {
-                    if (image.naturalWidth > image.naturalHeight && !wrapper.querySelector('.page-expand-btn')) {
-                        wrapper.appendChild(buildExpandButton(url, index));
-                    }
-                }, { once: true });
-            }
+            addExpandIfWide(wrapper, image, url, index);
 
             const mask = masks.find((entry) => entry.pageIndex === index);
             if (mask && !state.unlocked) wrapper.appendChild(buildCaboCocoMask(mask.box));
@@ -444,6 +455,79 @@
         ui.viewport.classList.toggle('zoomed', state.zoom > 1);
         updateZoomUI();
         window.EnzoAreas?.abrir(state.comic.id, chapter.id, ui.imageContainer, ui.viewport, teste);   // áreas interativas (js/areas.js)
+    }
+
+    // -------------------------------------------------------------------- revs
+    // data/revs.json (api/revs.js): a versão padrão de um capítulo entra no lugar das páginas publicadas e vale para todo
+    // mundo, como o capítulo normal. Quem tem a tag "os de verdade" escolhe as outras; nelas só há páginas e tarjas, sem
+    // capa, áreas, segredos, música, cartas ou progresso de leitura.
+    async function applyRevs(db) {
+        let index;
+        try {
+            const response = await fetch('data/revs.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            index = await response.json();
+        } catch (error) {
+            console.error('Não deu para carregar as Revs:', error.message);
+            return;
+        }
+        for (const comic of db.comics) {
+            for (const chapter of comic.chapters || []) {
+                const item = index[`${comic.id}/${chapter.id}`];
+                if (!item?.revs.length) continue;
+                chapter.versions = [{ id: 'original', nome: 'Original', paginas: chapter.pages }, ...item.revs];
+                const chosen = chapter.versions.find((v) => v.id === item.padrao) || chapter.versions[chapter.versions.length - 1];
+                chapter.defaultVersion = chosen.id;
+                chapter.pages = chosen.paginas;
+            }
+        }
+    }
+
+    function renderRev() {
+        const chapter = state.comic.chapters[state.chapterIndex];
+        const notice = document.createElement('p');
+        notice.className = 'rev-aviso';
+        notice.textContent = [state.rev.nome, state.rev.nota, 'versão só para os de verdade'].filter(Boolean).join(' · ');
+        ui.imageContainer.appendChild(notice);
+        const masks = censorshipOf(chapter);
+        state.rev.paginas.forEach((url, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'page-wrapper';
+            const image = buildPageImage(url, index);
+            wrapper.appendChild(image);
+            addExpandIfWide(wrapper, image, url, index);
+            const mask = masks.find((entry) => entry.pageIndex === index);
+            if (mask && !state.unlocked) wrapper.appendChild(buildCaboCocoMask(mask.box));
+            ui.imageContainer.appendChild(wrapper);
+        });
+        ui.viewport.scrollTop = 0;
+        updateZoomUI();
+    }
+
+    /** Lista das versões: só para os de verdade, e só em capítulo que tem Rev. */
+    function updateRevSelect() {
+        if (!ui.revSelect) return;
+        const chapter = state.comic.chapters[state.chapterIndex];
+        const versions = (conta()?.deVerdade?.() && chapter?.versions) || [];
+        if (state.rev && !versions.includes(state.rev)) openRev(chapter.defaultVersion);   // saiu da conta
+        ui.revLabel.hidden = !versions.length;
+        ui.revSelect.replaceChildren(...versions.map((v) => new Option(v.id === chapter.defaultVersion ? `${v.nome} (atual)` : v.nome, v.id)));
+        ui.revSelect.value = state.rev?.id || chapter?.defaultVersion || '';
+    }
+
+    function openRev(id) {
+        const chapter = state.comic.chapters[state.chapterIndex];
+        const rev = id === chapter.defaultVersion ? null : chapter.versions?.find((v) => v.id === id) || null;
+        if (rev === state.rev) return;
+        clearTimeout(saveTimer);
+        saveProgress();   // guarda onde estava no capítulo antes de trocar
+        state.rev = rev;
+        renderChapter();
+        if (!rev) {   // voltou à versão atual: retoma a página salva
+            state.restoredKey = null;
+            state.interacted = false;
+            applyAccount();
+        }
     }
 
     // -------------------------------------------------------------------- zoom
@@ -508,7 +592,7 @@
 
     function saveProgress(leaving = false) {
         const chapter = state.comic?.chapters?.[state.chapterIndex];
-        if (!chapter || !conta()?.usuario) return;
+        if (!chapter || !conta()?.usuario || state.rev) return;
         const { page, total, completed } = readToEnd();
         if (!total) return;
         conta().salvarLeitura({ comicId: state.comic.id, chapterId: chapter.id, page, zoom: state.zoom, completed }, leaving);
@@ -526,7 +610,7 @@
     function saveIfFinished() {
         const chapter = state.comic?.chapters?.[state.chapterIndex];
         const key = chapter && `${state.comic.id}/${chapter.id}`;
-        if (!key || state.finishedKey === key || !conta()?.usuario || !readToEnd().completed) return;
+        if (!key || state.rev || state.finishedKey === key || !conta()?.usuario || !readToEnd().completed) return;
         state.finishedKey = key;
         clearTimeout(saveTimer);
         saveProgress();
@@ -536,7 +620,8 @@
     function applyAccount() {
         const account = conta();
         if (!state.unlocked && account?.censuraLiberada?.()) unlockCensorship();   // sem login ou sem liberação do admin: continua censurado
-        if (!account?.usuario || !state.comic) return;
+        if (state.comic) updateRevSelect();
+        if (!account?.usuario || !state.comic || state.rev) return;
         // Edições lidas antes desta conquista existir também contam.
         account.verificarColecoes?.(state.db);
         buildChapterPanel();
@@ -604,6 +689,7 @@
             document.addEventListener('click', (event) => { if (!recordatorio.contains(event.target)) setChapterPanel(false); });
         }
 
+        ui.revSelect?.addEventListener('change', () => openRev(ui.revSelect.value));
         ui.zoomInBtn?.addEventListener('click', () => changeZoom(ZOOM_STEP));
         ui.zoomOutBtn?.addEventListener('click', () => changeZoom(-ZOOM_STEP));
         ui.zoomResetBtn?.addEventListener('click', resetZoom);
@@ -694,6 +780,7 @@
         // Trocou de capítulo: guarda onde parou no anterior antes de redesenhar.
         if (state.comic) { clearTimeout(saveTimer); saveProgress(); }
         state.comic = comic;
+        state.rev = null;
         state.unlocked = false;
         state.interacted = false;
         state.jumped = false;
@@ -808,6 +895,7 @@
         try {
             state.db = await window.carregarCatalogo();
             if (!Array.isArray(state.db?.comics)) throw new Error('database.json sem a lista "comics"');
+            await applyRevs(state.db);
             await window.EnzoMusicas?.carregar();   // botões e balões que tocam música (data/musicas.json); sem ele, nada muda
             loadComic(comicId, chapterId);
             state.doComeco = false;

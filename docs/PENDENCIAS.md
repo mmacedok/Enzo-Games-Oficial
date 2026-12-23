@@ -93,6 +93,7 @@
 ---
 
 ## ✅ Feito recentemente
+- 2026-12-23: **Tag "os de verdade" e Revs** : liga na ficha da conta (Contas) ou `deverdade on` no terminal; Revs são versões novas do capítulo enviadas em Gibis; todo mundo lê a última (ou a escolhida ali) e os de verdade trocam entre elas no leitor. A tag só esconde a lista: as imagens são arquivos públicos. Falta ver na tela.
 - 2026-12-23: **Temporada 2 · Episódio 1** ("A queda do Enzo Games") no site: capa (Codex, Astra 6.3) e 34 páginas, na pasta `assets/Capitulo 11`. Falta a lombada desenhada nº 11 (hoje usa a de cor).
 - 2026-12-11: **Home nova publicada** (os dois itens abaixo). Moderador também bane e desbane leitores, pelo programa Cartas e no fim do capítulo (nunca alguém da equipe).
 - 2026-12-10: **Home nova:** três logos animados sorteados ao abrir e a cada clique, com a conquista "Três Caras do Enzo";

@@ -856,6 +856,8 @@
         temConquista,
         /** A censura só some para quem o admin liberou no terminal (`censura on`); sem login, sempre censurado. */
         censuraLiberada: () => estado.usuario?.censuraLiberada === true,
+        /** Tag "os de verdade" (o admin liga na ficha): mostra as Revs no leitor. */
+        deVerdade: () => estado.usuario?.deVerdade === true,
         conquista,
         anunciarConquista,
         verificarColecoes,

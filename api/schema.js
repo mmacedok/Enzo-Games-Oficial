@@ -19,6 +19,8 @@ module.exports = [
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS fala TEXT',
     // Censura (tarja do Cabo Côco) liberada para esta conta. Só o admin muda, pelo terminal (`censura on|off`).
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS censura_liberada BOOLEAN NOT NULL DEFAULT FALSE',
+    // Tag "os de verdade": o admin liga na ficha da conta; quem tem escolhe entre as versões (Revs) dos capítulos (api/revs.js).
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS de_verdade BOOLEAN NOT NULL DEFAULT FALSE',
     // cargo da equipe: 'moderador' | 'admin' (o dono vem de ADMIN_EMAILS; ver api/cargos.js)
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS cargo TEXT',
     // função Autor: publica gibis e mexe nos capítulos em que tem crédito (capitulo_autores)

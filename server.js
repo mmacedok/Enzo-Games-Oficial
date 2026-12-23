@@ -110,7 +110,7 @@ app.use('/api', (req, res, next) => (['/admin/upload/arquivo', '/admin/midia/arq
         next(erro);
     }
 });
-for (const file of ['database.json', 'images.json']) {
+for (const file of ['database.json', 'images.json', 'revs.json']) {
     app.get(`/data/${file}`, (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(DATA_DIR, file)); });
 }
 // Página (navegador pedindo HTML): 404 ilustrada. Arquivo de imagem/dado ou API: texto curto.

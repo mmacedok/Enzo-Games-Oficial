@@ -194,6 +194,7 @@
         selos.append(...U().selosDe(d));
         if (banida) selos.append(el('span', 'selo-cargo ruim', 'banida'));
         if (d.censuraLiberada) selos.append(el('span', 'selo-cargo bom', 'censura liberada'));
+        if (d.deVerdade) selos.append(el('span', 'selo-cargo bom', 'os de verdade'));
         const ficha = el('div', 'ficha', [foto, el('div', '', [
             el('h2', '', d.name),
             ...(d.nomeEditado ? [el('div', 'suave', `Nome original (Google): ${d.nomeOriginal}`)] : []),
@@ -223,7 +224,8 @@
             el('div', 'ferramentas', [
                 botao(banida ? 'Desbanir' : 'Banir', agir('role', { role: banida ? 'player' : 'banned' }, banida ? 'Conta desbanida.' : 'Conta banida.', banida ? null : `Banir ${d.name}? As sessões dela caem agora.`)),
                 botao('Derrubar sessões', agir('kick', {}, (r) => `${r.sessoes} sessão(ões) derrubada(s).`, `Derrubar as sessões de ${d.name}?`)),
-                botao(d.censuraLiberada ? 'Travar censura' : 'Liberar censura', agir('censura', { liberada: !d.censuraLiberada }, d.censuraLiberada ? 'Censura travada.' : 'Censura liberada.'))]),
+                botao(d.censuraLiberada ? 'Travar censura' : 'Liberar censura', agir('censura', { liberada: !d.censuraLiberada }, d.censuraLiberada ? 'Censura travada.' : 'Censura liberada.')),
+                botao(d.deVerdade ? 'Tirar dos de verdade' : 'Pôr nos de verdade', agir('de-verdade', { deVerdade: !d.deVerdade }, d.deVerdade ? 'Saiu dos de verdade.' : 'Agora é dos de verdade: vê as Revs.'), d.deVerdade ? 'btn on' : 'btn')]),
             el('div', 'ferramentas', [el('span', 'suave', 'Fala'), falaCampo, botao('Salvar fala', () => agir('fala', { fala: falaCampo.value }, 'Fala atualizada.')())])]);
 
         // conquistas

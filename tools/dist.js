@@ -21,7 +21,7 @@ for (const pasta of ['css', 'js', 'assets', 'estilingue']) {
         filter: (origem) => !path.basename(origem).startsWith('.'),
     });
 }
-for (const arquivo of ['database.json', 'images.json']) {
+for (const arquivo of ['database.json', 'images.json', 'revs.json']) {
     const origem = path.join(ROOT, 'data', arquivo);
     if (!fs.existsSync(origem)) throw new Error(`Falta data/${arquivo}: rode "node atualizar.js" antes.`);
     fs.copyFileSync(origem, path.join(DIST, 'data', arquivo));

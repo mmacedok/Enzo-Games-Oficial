@@ -26,9 +26,10 @@ const leituras = require('./leituras.js');
 const areas = require('./areas.js');
 const midia = require('./midia.js');
 const eventos = require('./eventos.js');
+const revs = require('./revs.js');
 const SCHEMA = require('./schema.js');
 
-const ROTAS = [...auth.rotas, ...games.rotas, ...user.rotas, ...leitores.rotas, ...admin.rotas, ...lancamentos.rotas, ...comentarios.rotas, ...baralho.rotas, ...tcg.rotas, ...acessos.rotas, ...upload.rotas, ...leituras.rotas, ...autores.rotas, ...areas.rotas, ...midia.rotas, ...eventos.rotas];
+const ROTAS = [...auth.rotas, ...games.rotas, ...user.rotas, ...leitores.rotas, ...admin.rotas, ...lancamentos.rotas, ...comentarios.rotas, ...baralho.rotas, ...tcg.rotas, ...acessos.rotas, ...upload.rotas, ...leituras.rotas, ...autores.rotas, ...areas.rotas, ...midia.rotas, ...eventos.rotas, ...revs.rotas];
 
 function acharRota(metodo, caminho) {
     let caminhoExiste = false;

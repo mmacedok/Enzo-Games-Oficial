@@ -50,6 +50,7 @@ function usuarioPublico(usuario) {
         avatarUrl: usuario.avatar_url || null,
         fala: usuario.fala || null,
         censuraLiberada: usuario.censura_liberada === true,
+        deVerdade: usuario.de_verdade === true,
     };
 }
 
