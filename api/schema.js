@@ -393,4 +393,17 @@ module.exports = [
         soma BIGINT NOT NULL DEFAULT 0,
         PRIMARY KEY (dia, tipo, comic_id, chapter_id, chave)
     )`,
+    // Feedback dos leitores (api/feedback.js). estado = JSON do retrato da página; remetente = conta ou aparelho.
+    `CREATE TABLE IF NOT EXISTS feedbacks (
+        id TEXT PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        texto TEXT NOT NULL,
+        estado TEXT NOT NULL,
+        remetente TEXT NOT NULL,
+        user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        versao TEXT,
+        criado_em BIGINT NOT NULL,
+        feito_em BIGINT
+    )`,
+    'CREATE INDEX IF NOT EXISTS idx_feedbacks_criado ON feedbacks(criado_em)',
 ];

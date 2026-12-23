@@ -1,0 +1,29 @@
+/* Janela de feedback (js/feedback.js). Vale em qualquer página ou jogo, então não depende de nenhuma outra folha. */
+@font-face { font-family: 'Bangers'; src: url('../assets/fonts/bangers-latin.woff2') format('woff2'); font-display: swap; }
+.fb { --tinta: #141014; box-sizing: border-box; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; overflow: auto; color: var(--tinta); background: #fdf6e3; border: 4px solid var(--tinta); border-radius: 6px; box-shadow: 8px 8px 0 var(--tinta); font: 700 16px/1.35 'Comic Neue', 'Trebuchet MS', system-ui, sans-serif; letter-spacing: 0; text-align: left; text-shadow: none; text-transform: none; user-select: text; cursor: auto; }
+.fb::backdrop { background: rgba(20, 16, 20, 0.6); }
+.fb *, .fb-apontar * { box-sizing: border-box; }
+.fb [hidden] { display: none; }
+.fb h2 { margin: 0 0 12px; color: var(--tinta); font: 400 32px/1 'Bangers', Impact, sans-serif; letter-spacing: 1px; text-shadow: none; -webkit-text-stroke: 0; }
+.fb p { margin: 0; color: inherit; font-size: 16px; }
+.fb-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.fb-tipos label { cursor: pointer; }
+.fb-tipos input { position: absolute; opacity: 0; }
+.fb-tipos span { display: block; padding: 7px 12px; background: #fff; border: 2px solid var(--tinta); border-radius: 4px; }
+.fb-tipos input:checked + span { background: #ffdf3f; box-shadow: 2px 2px 0 var(--tinta); }
+.fb-tipos input:focus-visible + span, .fb button:focus-visible, .fb-texto:focus-visible { outline: 3px solid #1e6fff; outline-offset: 2px; }
+.fb-texto { display: block; width: 100%; min-height: 92px; padding: 10px 12px; color: var(--tinta); background: #fff; border: 2px solid var(--tinta); border-radius: 4px; font: inherit; resize: vertical; }
+.fb button { min-height: 44px; padding: 8px 16px; color: var(--tinta); background: #fff; border: 2px solid var(--tinta); border-radius: 4px; box-shadow: 2px 2px 0 var(--tinta); font: inherit; cursor: pointer; }
+.fb button:hover { background: #fff3b8; }
+.fb button:disabled { opacity: 0.6; cursor: default; }
+.fb .fb-mira { max-width: 100%; margin: 12px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb .fb-nota { color: #5b5258; font-size: 14px; }
+.fb .fb-aviso { min-height: 1.4em; margin-top: 6px; color: #b3200f; }
+.fb-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.fb .fb-enviar { background: #ff8a1e; }
+.fb-obrigado .fb-cancelar { margin-top: 16px; }
+
+.fb-apontar { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; cursor: crosshair; touch-action: none; }
+.fb-apontar i { position: absolute; border: 3px solid #ff2f8e; background: rgba(255, 47, 142, 0.16); border-radius: 4px; pointer-events: none; }
+.fb-apontar p { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 8px 8px 16px; color: #fff; background: #141014; border-radius: 6px; transform: translateX(-50%); font: 700 16px/1.2 'Comic Neue', 'Trebuchet MS', system-ui, sans-serif; white-space: nowrap; }
+.fb-apontar button { min-height: 40px; padding: 6px 12px; color: #141014; background: #ffdf3f; border: 0; border-radius: 4px; font: inherit; cursor: pointer; }

@@ -56,6 +56,44 @@
             ]));
     }
 
+    // ---------------------------------------------------------------- Feedback
+    /** O que os leitores mandaram (js/feedback.js). "Copiar para a IA" leva o relatório inteiro, pronto para colar na conversa. */
+    async function feedback(corpo, jan) {
+        const { el, botao, api, quando, abas, carregando, falhou, confirmar, alertar } = U();
+        let situacao = 'aberto', painel = null;
+        const copiar = async (b, texto) => {
+            const antes = b.textContent;
+            try { await navigator.clipboard.writeText(texto); b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = antes; }, 1500); } catch { alertar('O navegador não deixou copiar. Abra "Ver tudo" e copie à mão.'); }
+        };
+        async function mostrar() {
+            carregando(painel);
+            try {
+                const d = await api(`/api/admin/feedback?situacao=${situacao}`);
+                jan.status(d.abertos === 1 ? '1 aberto' : `${d.abertos} abertos`);
+                const mudar = (f, fn) => async () => { try { await fn(f); mostrar(); } catch (e) { alertar(e.message); } };
+                const cartoes = d.feedbacks.map((f) => {
+                    const copia = botao('Copiar para a IA', () => copiar(copia, f.relatorio), 'btn principal');
+                    const tudo = el('details', '', [el('summary', '', 'Ver tudo'), el('pre', 'feedback-relatorio', f.relatorio)]);
+                    return el('section', 'cartao', [
+                        el('h3', '', `${f.tipo} · ${f.onde}`),
+                        el('p', 'feedback-texto', f.texto || '(só apontou na tela)'),
+                        el('p', 'suave', `${f.quem || 'visitante'} · ${quando(f.em)}`),
+                        el('div', 'ferramentas', [copia,
+                            botao(situacao === 'aberto' ? 'Marcar como resolvido' : 'Reabrir', mudar(f, () => api('/api/admin/feedback/situacao', { id: f.id, situacao: situacao === 'aberto' ? 'feito' : 'aberto' }))),
+                            botao('Apagar', async () => { if (await confirmar('Apagar este feedback para sempre?', 'Apagar')) mudar(f, () => api('/api/admin/feedback/apagar', { id: f.id }))(); })]),
+                        tudo,
+                    ]);
+                });
+                const todos = botao(`Copiar todos (${d.feedbacks.length})`, () => copiar(todos, d.feedbacks.map((f) => f.relatorio).join('\n\n---\n\n')));
+                painel.replaceChildren(el('div', 'ferramentas', [botao('↻ Atualizar', mostrar), ...(d.feedbacks.length > 1 ? [todos] : [])]),
+                    ...(cartoes.length ? cartoes : [el('p', 'vazio', situacao === 'aberto' ? 'Nenhum feedback aberto.' : 'Nenhum feedback resolvido.')]));
+            } catch (e) { falhou(painel, e); }
+        }
+        const a = abas([{ id: 'aberto', nome: 'Abertos' }, { id: 'feito', nome: 'Resolvidos' }], (id, p) => { situacao = id; painel = p; mostrar(); });
+        corpo.replaceChildren(a.no);
+        a.ir('aberto');
+    }
+
     /** Nome de gente para o que fica no histórico (registrar() em api/). */
     const NOMES_ACAO = {
         'area-nova': 'criou área interativa', 'area-rm': 'apagou área interativa', midia: 'enviou arquivo', 'midia-rm': 'apagou arquivo',
@@ -277,5 +315,5 @@
         mostrar();
     }
 
-    window.OsProgramas = { visao, leitores, contas, equipe, acessos, partidas, placares, cartas, historico, baixarCsv };
+    window.OsProgramas = { visao, leitores, contas, equipe, acessos, partidas, placares, cartas, feedback, historico, baixarCsv };
 })();

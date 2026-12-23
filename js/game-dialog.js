@@ -31,6 +31,7 @@
         dialog.innerHTML = `
             <div class="game-topo">
                 <p class="game-aviso" aria-live="polite"></p>
+                <button type="button" class="btn btn--small game-feedback" data-feedback aria-label="Mandar feedback">💬<span> Feedback</span></button>
                 <button type="button" class="btn btn--small game-ranking" hidden><span>Ranking</span></button>
                 <button type="button" class="btn btn--small game-close" aria-label="Fechar o jogo">Fechar ×</button>
             </div>

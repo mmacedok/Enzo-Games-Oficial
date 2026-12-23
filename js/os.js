@@ -172,6 +172,7 @@
         { id: 'monitor', nome: 'Monitor', icone: 'ic-monitor', grupo: 'Leitores', w: 1080, h: 700, mod: true, autor: true, render: (c, ctx, jan) => window.OsMonitor.render(c, ctx, jan, estado) },
         { id: 'visao', nome: 'Visão geral', icone: 'ic-visao-geral', grupo: 'Leitores', w: 880, h: 620, mod: true, autor: true, render: (c) => P().visao(c, estado) },
         { id: 'cartas', nome: 'Cartas dos leitores', icone: 'ic-cartas', grupo: 'Leitores', w: 800, h: 620, mod: true, render: (c, ctx, jan) => P().cartas(c, estado, jan) },
+        { id: 'feedback', nome: 'Feedback', icone: 'ic-info', grupo: 'Leitores', w: 820, h: 640, render: (c, ctx, jan) => P().feedback(c, jan) },
         { id: 'leitores', nome: 'Leitores', icone: 'ic-leitores', grupo: 'Leitores', w: 900, h: 620, mod: true, render: (c) => P().leitores(c, estado) },
         { id: 'contas', nome: 'Contas', icone: 'ic-contas', grupo: 'Leitores', w: 900, h: 620, render: (c) => P().contas(c) },
         { id: 'placares', nome: 'Placares', icone: 'ic-jogos', grupo: 'Jogos', w: 860, h: 580, render: (c, ctx, jan) => P().placares(c, jan) },

@@ -923,6 +923,11 @@
             m.menu.children[i].setAttribute('aria-label', rotulo);
             m.menu.children[i].title = rotulo;
         });
+        const feedback = botao('bt-icone', '💬');
+        feedback.dataset.feedback = '';
+        feedback.title = 'Mandar feedback';
+        feedback.setAttribute('aria-label', 'Mandar feedback');
+        m.menu.prepend(feedback);   // na frente: a conta cobre o fim da fila
         // Voltar no canto superior esquerdo (o mesmo "Voltar ao menu" do 🏠, que fica atrás da conta no canto direito).
         m.voltar = botao('bt-voltar', null, sair);
         m.voltar.append(el('span', 'bt-voltar-seta', '←'), el('span', 'bt-voltar-txt', 'Voltar'));
@@ -3733,6 +3738,13 @@
     }
 
     // ---------------------------------------------------------------- início
+    window.EnzoEstado = {   // js/feedback.js
+        batalha: () => (estado ? {
+            onde: `Batalha: turno ${estado.turno}, fase ${estado.fase}${online ? ', online' : ESPECTADOR ? ', assistindo' : ', contra o robô'}`,
+            semente: estado.semente, vez: estado.vez, eu: EU, modo: modo?.tipo, campo: estado.campo?.carta?.id,
+            jogadores: estado.jogadores.map((j) => ({ vida: j.vida, mao: j.mao?.length, ativo: j.ativo, banco: j.banco })),
+        } : { onde: 'Batalha: menu' }),
+    };
     window.EnzoBatalha = {
         get estado() { return estado; },
         get online() { return online; },

@@ -18083,6 +18083,30 @@
     ],
     "nome": "7196379e32e6413a"
   },
+  "assets/fliperama-3d/jogos/degustador-patos.webp": {
+    "width": 800,
+    "height": 600,
+    "variants": [
+      {
+        "width": 800,
+        "src": "assets/fliperama-3d/jogos/degustador-patos.webp",
+        "bytes": 189610
+      }
+    ],
+    "nome": "0c1129012f64c9fe"
+  },
+  "assets/fliperama-3d/jogos/enzo64.webp": {
+    "width": 800,
+    "height": 600,
+    "variants": [
+      {
+        "width": 800,
+        "src": "assets/fliperama-3d/jogos/enzo64.webp",
+        "bytes": 226384
+      }
+    ],
+    "nome": "1b08fb545a5d8ded"
+  },
   "assets/fliperama-3d/jogos/estilingue.webp": {
     "width": 560,
     "height": 560,

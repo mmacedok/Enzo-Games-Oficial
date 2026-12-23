@@ -542,6 +542,9 @@
 
         const corpo = el('div', 'pagina-corpo');
         const rodape = el('footer', 'pagina-rodape');
+        const feedback = botaoEl('feedback-botao', 'Feedback');
+        feedback.dataset.feedback = '';
+        rodape.append(feedback);
         if (vista === 'minha') {
             corpo.appendChild(gradeDoPerfil(perfilProprio()));
             const sair = botaoEl('ficha-sair', 'Sair da conta');

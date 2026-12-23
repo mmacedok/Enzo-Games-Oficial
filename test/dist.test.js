@@ -41,3 +41,12 @@ test('todo AVIF citado no catálogo de imagens existe', () => {
     const faltam = Object.values(imagens).flatMap((info) => (info.avif || []).map((w) => `${info.nome || path.basename(info.variants[0].src).replace(/-\d+\.webp$/, '')}-${w}.avif`)).filter((nome) => !prontos.has(nome));
     assert.deepEqual(faltam, []);
 });
+
+test('páginas e jogos têm a janela de feedback, e nada passa do limite de 25 MB por arquivo da Cloudflare', () => {
+    for (const rel of ['index.html', 'reader.html', 'personagens.html', 'batalha.html', 'italos-surfer.html', '404.html', 'quarto/index.html', 'estilingue/index.html', 'enzo64/index.html', 'enzo64/toradolandia.html', 'degustador-de-patos/index.html']) {
+        assert.match(fs.readFileSync(path.join(RAIZ, rel), 'utf8'), /js\/feedback\.js/, rel);
+    }
+    for (const pasta of ['enzo64', 'degustador-de-patos', 'estilingue', 'quarto']) {
+        for (const f of fs.readdirSync(path.join(RAIZ, pasta), { recursive: true })) assert.ok(fs.statSync(path.join(RAIZ, pasta, f)).size < 25 * 1024 * 1024, `${pasta}/${f}`);
+    }
+});

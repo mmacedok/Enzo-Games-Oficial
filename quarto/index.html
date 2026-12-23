@@ -27,7 +27,10 @@
     <p class="progresso">Arrumando o quarto… 0%</p>
 </div>
 
-<a id="sair" href="/index.html">← Voltar ao site</a>
+<div id="saida">
+    <button type="button" data-feedback>Feedback</button>
+    <a href="/index.html">← Voltar ao site</a>
+</div>
 
 <div id="escolha" hidden>
     <button id="entrar" class="botao grande">🎮 Explorar</button>
@@ -52,7 +55,7 @@
             <li><kbd>Esc</kbd> pausar</li>
         </ul>
         <label>Sensibilidade do mouse <input id="sensibilidade" type="range" min="0.3" max="2.5" step="0.1"></label>
-        <p><a class="botao" href="/index.html">← Voltar ao site</a></p>
+        <p><a class="botao" href="/index.html">← Voltar ao site</a> <button type="button" class="botao" data-feedback>Feedback</button></p>
     </div>
 </div>
 
@@ -87,5 +90,6 @@
 <noscript><p style="color:#fff;padding:24px">Ative o JavaScript para entrar no quarto.</p></noscript>
 
 <script type="module" src="js/main.js"></script>
+<script src="../js/feedback.js" defer></script>
 </body>
 </html>

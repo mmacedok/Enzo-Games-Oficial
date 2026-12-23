@@ -29,7 +29,10 @@ await build({
     banner: { js: "import * as __nodeCrypto from 'node:crypto'; const require = (nome) => { if (nome === 'node:crypto') return __nodeCrypto; if (nome === 'node:fs' || nome === 'node:path') return {}; throw new Error('módulo indisponível na Cloudflare: ' + nome); };" },
     // O verificador do Google da versão Node nunca roda aqui (o worker passa o dele).
     alias: { 'google-auth-library': `${raiz}cloudflare/sem-google-auth-library.mjs` },
-    define: { 'process.env.ENZO_CAPITULOS': JSON.stringify(JSON.stringify(capitulos)) },
+    define: {
+        'process.env.ENZO_CAPITULOS': JSON.stringify(JSON.stringify(capitulos)),
+        'process.env.ENZO_VERSAO': JSON.stringify(process.env.CF_PAGES_COMMIT_SHA || ''),   // vai em cada feedback
+    },
     logLevel: 'warning',
 });
 
@@ -45,6 +48,7 @@ writeFileSync(`${raiz}dist/_headers`, [
     ...cache('/css/*', semana),
     ...cache('/estilingue/assets/*', semana),
     ...cache('/quarto/assets/*', semana),
+    ...cache('/enzo64/assets/*', sempre), // o Vite põe o hash no nome
     ...cache('/assets/*', semana),
     ...cache('/assets/web/*', sempre, true),
     ...cache('/assets/fonts/*', sempre, true),

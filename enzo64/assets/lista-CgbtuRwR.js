@@ -1,0 +1,1 @@
+var e=[`enzo`,`otis`,`degustador`,`inominavel`,`superkid`,`italolol`,`chorao`,`hatsune-neves`,`felipe-robozao`,`torado`],t=[`fabrica`,`barraco`,`mansao`,`onix`,`moeda`,`piscina`,`banca`,`arvore`,`pedra`],n=[`vaso`,`caixote`,`poste`,`cerca`,`banco`,`tufo`,`placarua`,`lixeira`,`caixasmarmita`],r=[...e,...t,...n];export{r as i,t as n,e as r,n as t};

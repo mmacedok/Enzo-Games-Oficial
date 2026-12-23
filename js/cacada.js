@@ -3740,5 +3740,9 @@
         quadro = requestAnimationFrame(laco);
     }
 
+    (window.EnzoEstado ??= {}).cacada = () => {   // js/feedback.js
+        const j = document.body.classList.contains('game-dialog-open') && jogo.jogador;
+        return j ? { onde: `Caçada: sala ${jogo.sala}, ${jogo.fase}`, x: Math.round(j.x), y: Math.round(j.y), vida: j.vida, banco: jogo.progresso.banco } : undefined;
+    };
     window.CacadaInominavel = { abrir, jogo, entrada, visual, core, salvar, novoJogo, lerSave };
 })();

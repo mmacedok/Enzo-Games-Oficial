@@ -1,0 +1,1 @@
+export{t as bracosLargos,n as cabeloCurto,r as default,i as desenho,a as junta,o as mao,s as oculos,c as oficina,l as pernasLargas,u as rosto,d as tinta}from"./rian-DDBQY_nt.js";

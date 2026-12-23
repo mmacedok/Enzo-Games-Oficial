@@ -24,6 +24,9 @@
   let ultimoPontos = -1;
   let quadroId = 0;
 
+  // Para o feedback do site.
+  window.EnzoEstado = { estilingue: () => (partida ? { onde: `Estilingue: fase ${atual + 1}, ${pausado ? 'pausa' : partida.estado}`, pontos: partida.pontos } : { onde: 'Estilingue: menus' }) };
+
   function pararLoop() {
     if (quadroId) {
       cancelAnimationFrame(quadroId);

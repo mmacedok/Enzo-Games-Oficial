@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enzo 64</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Enzo Games num planetinha de gibi: passeie, converse e ache as fases.">
+<style>:root{--tinta:#2b211c;--papel:#fdfbf7;--laranja:#ff8c00;--amarelo:#ffd54f}html,body{background:var(--papel);height:100%;color:var(--tinta);-webkit-user-select:none;user-select:none;margin:0;font-family:Bangers,Impact,sans-serif;overflow:hidden}canvas{touch-action:none;cursor:grab;width:100%;height:100%;display:block}canvas:active{cursor:grabbing}#ui{pointer-events:none;position:fixed;inset:0}.balao{border:3px solid var(--tinta);letter-spacing:.6px;text-align:center;white-space:pre-wrap;background:#fff;border-radius:22px;min-width:40px;max-width:280px;min-height:24px;padding:8px 16px;font-size:21px;position:absolute;transform:translate(-50%,calc(-100% - 18px))}.balao:after{content:"";border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);background:#fff;width:18px;height:18px;position:absolute;bottom:-17px;left:50%;transform:translate(-30%)skew(25deg)rotate(45deg)scaleY(1.2)}.onom{transform:translate(-50%, -100%) rotate(var(--giro));color:var(--amarelo);-webkit-text-stroke:2px var(--tinta);text-shadow:3px 3px 0 var(--tinta);white-space:nowrap;font-size:44px;animation:1.1s ease-out forwards pop;position:absolute}@keyframes pop{0%{opacity:0;scale:.2}15%{opacity:1;scale:1.25}30%{scale:1}80%{opacity:1}to{opacity:0}}#dica{background:var(--amarelo);border:2.5px solid var(--tinta);letter-spacing:1px;box-shadow:3px 3px 0 var(--tinta);padding:2px 10px;font-size:17px;display:none;position:absolute;transform:translate(-50%,-100%)}@keyframes pula{to{transform:translateY(-8px)}}#capa,#carregando{pointer-events:auto;background:#fdfbf7d1;place-items:center;transition:opacity .5s;display:grid;position:fixed;inset:0}#capa.some{opacity:0;pointer-events:none}.cartao{background:var(--papel);border:4px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);text-align:center;max-width:min(520px,100vw - 72px);padding:22px 30px;transform:rotate(-1deg)}.cartao h1{color:var(--laranja);-webkit-text-stroke:2px var(--tinta);text-shadow:4px 4px 0 var(--tinta);letter-spacing:2px;margin:0;font-size:clamp(40px,9vw,72px);line-height:.95}.cartao .sub{letter-spacing:1px;margin:6px 0 14px;font-size:clamp(20px,4vw,28px)}.cartao p{letter-spacing:.5px;margin:6px 0;font-size:18px}.cartao .botao{background:var(--amarelo);border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);margin-top:12px;padding:6px 18px;font-size:24px;animation:.7s ease-in-out infinite alternate pula;display:inline-block}.tecla{border:2px solid var(--tinta);background:#fff;min-width:14px;margin:0 2px;padding:0 6px;display:inline-block}#iris{width:0;height:0;box-shadow:0 0 0 200vmax var(--tinta);pointer-events:none;opacity:0;border-radius:50%;position:fixed;top:50%;left:50%}#iris.fechada{opacity:1;animation:.5s ease-in both iris}@keyframes iris{0%{width:220vmax;height:220vmax;translate:-50% -50%}to{width:0;height:0;translate:-50% -50%}}#almondegas{background:var(--papel);border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);letter-spacing:1px;padding:2px 12px;font-size:20px;position:fixed;bottom:16px;left:16px;transform:rotate(-1deg)}#perf{z-index:20;color:#fdfbf7;letter-spacing:0;pointer-events:none;white-space:pre;background:#181412c7;border:1px solid #ffffff2e;border-radius:6px;padding:6px 10px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;position:fixed;top:12px;right:12px}</style>
+  <script type="module" crossorigin src="./assets/main-Qlad7Ll4.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/toon-BmidewSz.js">
+  <link rel="modulepreload" crossorigin href="./assets/BufferGeometryUtils-BaY5O6eo.js">
+  <link rel="modulepreload" crossorigin href="./assets/progresso-DdNtXP_e.js">
+  <link rel="modulepreload" crossorigin href="./assets/lista-CgbtuRwR.js">
+  <link rel="modulepreload" crossorigin href="./assets/_fusor-DchGDbYK.js">
+  <link rel="stylesheet" crossorigin href="./assets/progresso-B1xqOHyP.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-_eTpf5u-.css">
+  <script src="../js/feedback.js" defer></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="dica"></div>
+  <div id="almondegas" hidden></div>
+</div>
+<div id="carregando"><div class="cartao"><p class="sub">ESQUENTANDO A MACARRONADA...</p></div></div>
+<div id="iris"></div>
+<div id="capa"><div class="cartao">
+  <h1>ENZO 64</h1>
+  <div class="sub">MUNDINHO BUTICO</div>
+  <p>É QUARTA-FEIRA. O ENZO ODEIA QUARTA-FEIRA.<br>ENTÃO ELE FOI DAR UMA VOLTA.</p>
+  <p><span class="tecla" data-acao="frente">W</span><span class="tecla" data-acao="esquerda">A</span><span class="tecla" data-acao="tras">S</span><span class="tecla" data-acao="direita">D</span> ANDAR · <span class="tecla" data-acao="pulo">ESPAÇO</span> PULAR (DE NOVO NO POUSO: DUPLO E TRIPLO) · <span class="tecla" data-acao="agachar">SHIFT</span> AGACHAR · <span class="tecla" data-acao="ataque">F</span> SOCO · <span class="tecla" data-acao="falar">E</span> FALAR<br>
+  MOUSE GIRA A CÂMERA · RODINHA: DISTÂNCIA · <span class="tecla" data-acao="opcoes">TAB</span> OPÇÕES E BOTÕES<br>
+  CORRENDO: <span class="tecla" data-acao="agachar">SHIFT</span>+<span class="tecla" data-acao="pulo">ESPAÇO</span> PULO LONGO · <span class="tecla" data-acao="ataque">F</span> MERGULHO · NO AR: <span class="tecla" data-acao="agachar">SHIFT</span> PANÇADA</p>
+  <div class="botao">CLIQUE PARA COMEÇAR</div>
+</div></div>
+</body>
+</html>

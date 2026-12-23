@@ -25,10 +25,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--fund
 #pausa ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 0 0 14px; padding: 0; list-style: none; text-align: left; font-size: 14px; }
 #pausa kbd { padding: 1px 6px; border: 1px solid currentColor; border-radius: 5px; font: 700 12px system-ui, sans-serif; }
 #pausa label { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; cursor: default; }
-#sair { position: fixed; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 8px 12px; border-radius: 20px; background: #000a; color: var(--papel); font-size: 14px; text-decoration: none; z-index: 41; }
-#sair:hover, #sair:focus-visible { background: var(--destaque); color: var(--tinta); }
+#saida { position: fixed; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); display: flex; gap: 8px; z-index: 41; }
+#saida > * { padding: 8px 12px; border: 0; border-radius: 20px; background: #000a; color: var(--papel); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
+#saida > :hover, #saida > :focus-visible { background: var(--destaque); color: var(--tinta); }
 /* some quando a tela é de outra coisa: painel de um canto, jogo, janela, pausa (que tem o próprio botão) */
-body:has(:is(#painel, #tela.cheia, #janela, #pausa, #mira):not([hidden])) #sair { display: none; }
+body:has(:is(#painel, #tela.cheia, #janela, #pausa, #mira):not([hidden])) #saida { display: none; }
 #pausa .botao { margin-top: 14px; }
 #topo { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; pointer-events: none; z-index: 20; }
 #topo > * { pointer-events: auto; }

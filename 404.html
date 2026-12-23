@@ -37,6 +37,8 @@
         }
         .botao:hover, .botao:focus-visible { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); outline: none; }
         .botao:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+        .avisar { margin: 22px auto 0; }
+        .avisar button { padding: 6px 4px; color: var(--yellow); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
         @keyframes balanca { 50% { transform: rotate(3deg) translateY(-6px); } }
         @keyframes desenha { to { stroke-dashoffset: 0; } }
         @media (prefers-reduced-motion: reduce) { .cabeca { animation: none; } .fio path { animation: none; stroke-dashoffset: 0; } }
@@ -53,6 +55,8 @@
         <h2>O Enzo comeu essa página</h2>
         <p>Procuramos em todo o prato e só achamos macarronada. O endereço pode estar errado ou a página mudou de lugar.</p>
         <a class="botao" href="/"><span class="ico ico-seta-esq" aria-hidden="true"></span> Voltar para as HQs</a>
+        <p class="avisar">Era para ter algo aqui? <button type="button" data-feedback>Avise a gente</button></p>
     </main>
+    <script src="/js/feedback.js" defer></script>
 </body>
 </html>

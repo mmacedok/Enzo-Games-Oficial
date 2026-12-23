@@ -48,6 +48,20 @@
         document.querySelector('[data-conta]')?.remove();
     }
     const conta = () => window.EnzoConta;
+    // Para o feedback (js/feedback.js): o que está aberto e em que página a pessoa parou.
+    (window.EnzoEstado ??= {}).leitor = () => {
+        const chapter = state.comic?.chapters[state.chapterIndex];
+        if (!chapter) return { onde: 'Leitor sem gibi aberto' };
+        const paginas = [...document.querySelectorAll('.page-wrapper[data-pagina]')];
+        const vista = paginas.find((p) => p.getBoundingClientRect().bottom > innerHeight / 2) ?? paginas.at(-1);
+        const n = Number(vista?.dataset.pagina ?? -1) + 1;
+        const img = vista?.querySelector('img');
+        return {
+            onde: `${state.comic.title || state.comic.id}${state.comic.chapters.length > 1 ? `, ${chapter.title || chapter.id}` : ''}, ${n ? `página ${n} de ${Number(paginas.at(-1).dataset.pagina) + 1}` : 'capa'}`,
+            gibi: state.comic.id, capitulo: chapter.id, imagem: img?.dataset.original || img?.currentSrc.replace(location.origin, ''),
+            rev: ui.revSelect?.value || state.rev, zoom: state.zoom,
+        };
+    };
 
     // ---------------------------------------------------------------- helpers
     function readStoredZoom() {
@@ -366,16 +380,20 @@
         const letters = window.EnzoComentarios?.criar({ comicId: state.comic.id, chapterId: chapter.id });
         const autores = window.EnzoAutores?.criar(state.comic.id, chapter.id);   // quem fez (js/autores.js)
         const disco = window.EnzoMusicas?.criarDiscografia(state.comic.id);   // músicas do gibi, completas
+        const feedback = document.createElement('p');
+        feedback.className = 'site-feedback';
+        feedback.innerHTML = 'Viu algo errado neste capítulo? <button type="button" class="feedback-botao" data-feedback>Feedback</button>';
         if (!lastPage || !letters) {
             if (autores) ui.imageContainer.appendChild(autores);
             if (nextCard) ui.imageContainer.appendChild(nextCard);
             if (disco) ui.imageContainer.appendChild(disco);
+            ui.imageContainer.appendChild(feedback);
             return;
         }
         const end = document.createElement('div');
         end.className = 'fim-capitulo';
         lastPage.replaceWith(end);
-        end.append(lastPage, ...(autores ? [autores] : []), ...(nextCard ? [nextCard] : []), ...(disco ? [disco] : []), letters);
+        end.append(lastPage, ...(autores ? [autores] : []), ...(nextCard ? [nextCard] : []), feedback, ...(disco ? [disco] : []), letters);
     }
 
     /** Cartas ao lado da página quando cabem (empurra as páginas um pouco para a esquerda se precisar). */

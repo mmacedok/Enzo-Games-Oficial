@@ -46,3 +46,7 @@
 
 /* No celular o desenho encolhe: letra maior para continuar legível. */
 @media (max-width: 600px) { .mon-palco text { font-size: 17px; } }
+
+/* Feedback (js/os-programas.js) */
+.feedback-texto { margin: 6px 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-relatorio { max-height: 320px; margin: 8px 0 0; padding: 8px; overflow: auto; background: var(--papel); box-shadow: var(--baixo); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }

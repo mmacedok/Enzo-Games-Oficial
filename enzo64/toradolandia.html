@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toradolândia · Enzo 64</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A caverna do Degustador: ache a vírgula, pause as telas possuídas e vença a Tela de DERROTA.">
+  <script type="module" crossorigin src="./assets/toradolandia-DUNks8W1.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/toon-BmidewSz.js">
+  <link rel="modulepreload" crossorigin href="./assets/BufferGeometryUtils-BaY5O6eo.js">
+  <link rel="modulepreload" crossorigin href="./assets/progresso-DdNtXP_e.js">
+  <link rel="stylesheet" crossorigin href="./assets/progresso-B1xqOHyP.css">
+  <link rel="stylesheet" crossorigin href="./assets/toradolandia-DsoDAJZL.css">
+  <script src="../js/feedback.js" defer></script>
+</head>
+<body>
+<canvas id="tela" tabindex="0"></canvas>
+<div id="efeitos"></div>
+<div id="hud" hidden>
+  <div id="vidas" aria-label="Vida"></div>
+  <div id="conta-cartas"><img src="./ui/hud/carta.webp" alt="Cartas"><b>0</b></div>
+  <div id="conta-almondegas" aria-label="Almôndegas Lendárias"></div>
+  <div id="poder-virgula" hidden><svg viewBox="0 0 70 124" aria-label="Vírgula"><path d="M64 48C70 14 32-2 12 18S6 68 34 66C36 90 22 106 2 116 44 114 64 82 64 48Z"/></svg><kbd></kbd><i></i></div>
+  <div id="vida-chefe" hidden><b>TELA DE DERROTA</b><span></span></div>
+</div>
+<div id="radio" hidden><img src="./ui/retratos/degustador.webp" alt="Degustador"><p></p></div>
+<div id="aviso" hidden></div>
+<div id="cartaz" hidden></div>
+<div id="fim" hidden><div class="folha">
+  <h1>VITÓRIA!</h1>
+  <p class="resumo"></p>
+  <button type="button" id="voltar">Voltar pro Mundinho</button>
+  <button type="button" id="ficar">Continuar explorando</button>
+</div></div>
+<div id="iris"></div>
+<div id="carregando">DESCENDO O ALÇAPÃO…</div>
+</body>
+</html>

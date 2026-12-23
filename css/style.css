@@ -188,7 +188,13 @@ span.logo-enzo { display: block; }
     text-align: center;
 }
 .site-header--inner { position: relative; padding-top: 70px; }
-.site-header--inner .back-link { position: absolute; top: 20px; left: 20px; }
+.site-header--inner > .back-link { position: absolute; top: 20px; left: 20px; }
+/* Canto de cima à esquerda: voltar e feedback (js/feedback.js), do lado oposto da conta. */
+.site-header-esq { position: absolute; top: 20px; left: 20px; display: flex; align-items: center; gap: 10px; }
+.feedback-botao { min-height: 38px; padding: 5px 14px; font-family: var(--font-heading); font-size: 1.1rem; letter-spacing: 1px; color: var(--ink); background: var(--paper); border: var(--stroke); border-radius: 4px; box-shadow: var(--pop-sm); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.feedback-botao:hover { background: var(--caption); transform: translate(-1px, -1px); }
+.feedback-botao:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.site-feedback { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-weight: 700; }
 
 .site-nav {
     display: flex;
@@ -686,6 +692,8 @@ picture { display: contents; }   /* só escolhe o formato (lib/web-images.js); q
 .tira-balao:focus-visible,
 .tira-casa:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+.tira-feedback svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+
 /* Tela cheia: uma moldura de quadro com as quatro quinas */
 .tira-moldura span {
     position: relative;
@@ -1062,7 +1070,10 @@ body :is(button, select, input):disabled { cursor: not-allowed; }
 @media (max-width: 768px) {
     .site-header { padding-top: 22px; }
     .site-header--inner { padding-top: 64px; }
-    .site-header--inner .back-link { top: 14px; left: 14px; }
+    .site-header-esq { top: 14px; left: 14px; gap: 6px; }
+    .site-header-esq .back-link { padding-inline: 12px; font-size: 1.05rem; }
+    .site-header-esq .feedback-botao { padding-inline: 9px; font-size: 1rem; }
+    .site-header:not(.site-header--inner) .site-header-esq { position: static; }   /* o logo ocupa a largura toda */
 
     .hero-banner { min-height: 0; }
     .hero-content { flex-direction: column; gap: 22px; padding: 26px 20px 28px; text-align: center; }
@@ -1858,6 +1869,8 @@ img.conta-chave { padding: 6px; object-fit: contain; }
 @media (max-width: 768px) {
     .conta { top: 14px; right: 14px; }
     .game-aviso { font-size: 0.95rem; }
+    .game-topo .btn { white-space: nowrap; }
+    .game-feedback span { display: none; }
 }
 @media (max-width: 600px) {
     .site-header .conta-nome { display: none; }
@@ -2027,6 +2040,7 @@ button.ranking-nome:focus-visible { outline: 3px solid var(--focus); outline-off
    ------------------------------------------------------------------ */
 .fim-capitulo { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
 .fim-capitulo .next-chapter-container { padding-bottom: 30px; }
+.reader-mode .site-feedback { margin: 0 0 28px; padding: 0 12px; color: var(--text); text-shadow: 1px 1px 0 var(--ink); }
 .cartas { width: 100%; max-width: 640px; margin: 0 auto 80px; color: var(--ink); text-align: left; }
 .fim-capitulo--lado .cartas {
     position: absolute;
@@ -3093,6 +3107,26 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
     letter-spacing: 0.4px;
     text-transform: uppercase;
 }
+/* Adesivo de vinil: borda branca recortada e um canto descolando. Fica embaixo, longe do letreiro da capa. */
+.jogo-cartao__beta {
+    position: absolute;
+    right: 6px;
+    bottom: 50px;
+    padding: 3px 14px 2px;
+    color: #fff;
+    background: linear-gradient(225deg, #fff 0 9px, #c9c2b4 9px 11px, #e6007e 11px);
+    border: 3px solid #fff;
+    border-radius: 7px;
+    box-shadow: 0 0 0 2px var(--ink), 3px 4px 0 2px rgba(0, 0, 0, 0.45);
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    letter-spacing: 1.5px;
+    line-height: 1.15;
+    text-shadow: 2px 2px 0 var(--ink);
+    text-transform: uppercase;
+    transform: rotate(-8deg);
+    pointer-events: none;
+}
 
 /* Celular: os jogos viram ícones de app (quadrados, 3 por linha, nome embaixo). */
 @media (max-width: 700px) {
@@ -3110,6 +3144,8 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
     .jogo-cartao img { height: auto; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 22%; background: #111; box-shadow: 3px 3px 0 var(--ink); }
     .jogo-cartao__nome { position: static; width: 100%; padding: 0; color: #fff; background: none; font-size: 0.95rem; }
     .jogo-cartao__breve { top: -6px; right: -4px; padding: 0 5px; font-size: 0.7rem; }
+    .jogo-cartao { container-type: inline-size; }
+    .jogo-cartao__beta { top: calc(100cqw - 22px); right: -5px; bottom: auto; padding: 1px 8px 0; border-width: 2px; font-size: 0.95rem; letter-spacing: 1px; }
 }
 
 /* Faixa "Novo capítulo!" da home (js/main.js): só quando o admin publica com aviso. */

@@ -406,7 +406,7 @@ async function start() {
         }
     });
     // pausa: qualquer clique fora dos controles volta ao jogo
-    $('pausa').addEventListener('click', (e) => { if (!e.target.closest('label, a')) lock(); });
+    $('pausa').addEventListener('click', (e) => { if (!e.target.closest('label, a, button')) lock(); });
     const sensitivity = $('sensibilidade');
     sensitivity.value = localStorage.getItem('quarto.sensibilidade') ?? '1';
     sensitivity.addEventListener('input', () => localStorage.setItem('quarto.sensibilidade', sensitivity.value));
@@ -783,6 +783,7 @@ async function start() {
         }
     });
 
+    window.EnzoEstado = { quarto: () => ({ onde: `Quarto: ${state}${spot ? `, em ${spot}` : ''}`, posicao: camera.position.toArray().map((n) => Math.round(n * 100) / 100), jogando: playing?.title ?? playing?.kind, quadros: frames }) };   // js/feedback.js
     // usado pelos testes automáticos
     window.quarto = {
         get state() { return state; },

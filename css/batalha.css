@@ -688,11 +688,15 @@ html:has(.pagina-batalha), .pagina-batalha { overscroll-behavior: none; }
     cursor: pointer;
 }
 .bt-voltar { text-decoration: none; }
+.bt-feedback { left: 112px; }
+.bt-canto { position: relative; }
+body:has(.bt-mesa) > .bt-canto { display: none; }
 .bt-voltar:hover { background: rgba(0, 0, 0, 0.8); }
 .bt-voltar-seta { font-size: 1.2rem; line-height: 1; }
 @media (max-width: 700px) {
     .bt-voltar { top: 4px; left: 4px; width: 34px; padding: 0; justify-content: center; border-radius: 50%; }
     .bt-voltar-txt { display: none; }
+    .bt-feedback { left: 46px; }
 }
 .bt-icone {
     width: 34px;
@@ -1062,7 +1066,7 @@ dialog.bt-regras::backdrop { background: rgba(0, 0, 0, 0.6); }
 
 /* Quem só assiste: sem mão, sem botões de jogar, sem dica de vez e sem clique nas cartas. */
 .bt-espectador .bt-mao--eu, .bt-espectador .bt-aura, .bt-espectador .bt-passar, .bt-espectador .bt-cancelar,
-.bt-espectador .bt-dica, .bt-espectador .bt-menu-jogo > :nth-child(4) { display: none; }
+.bt-espectador .bt-dica, .bt-espectador .bt-menu-jogo > :last-child { display: none; }
 .bt-espectador .bt-carta { pointer-events: none; }
 
 /* Comentários da partida (chat temporário). */

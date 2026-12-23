@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0512">
+<title>Degustador de Patos · Enzo Games</title>
+<meta name="description" content="Ação vista de cima: o Degustador da Noite invade o prédio, andar por andar.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0512; color: #fff; font: 700 18px/1.4 ui-monospace, Consolas, monospace; touch-action: none; }
+  #canvas { display: block; outline: none; }
+  #carregando { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; text-align: center; background: repeating-linear-gradient(135deg, #0f0822 0 28px, #1a0d33 28px 56px); }
+  #carregando h1 { margin: 0; font-size: clamp(30px, 7vw, 64px); line-height: 1; letter-spacing: -1px; text-transform: uppercase; color: #35f0ff; text-shadow: 4px 4px 0 #ff2f8e, 7px 7px 0 #000; transform: rotate(-2deg); }
+  #carregando p { margin: 0; max-width: 34ch; color: #cdbcff; }
+  progress { width: min(320px, 80vw); height: 14px; appearance: none; border: 3px solid #000; background: #2a1650; }
+  progress::-webkit-progress-bar { background: #2a1650; }
+  progress::-webkit-progress-value { background: #ffd23c; }
+  progress::-moz-progress-bar { background: #ffd23c; }
+  #feedback { position: fixed; inset: 8px auto auto 50%; transform: translateX(-50%); margin: 0; padding: 5px 14px; border: 2px solid #35f0ff; background: #0a0512; color: #fff; font: inherit; font-size: 15px; text-transform: uppercase; cursor: pointer; }
+  #feedback:hover, #feedback:focus-visible { background: #ff2f8e; outline: none; }
+  [hidden] { display: none !important; }
+</style>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="carregando">
+  <h1>Degustador<br>de Patos</h1>
+  <progress id="barra"></progress>
+  <p id="recado">Carregando…</p>
+</div>
+<button type="button" id="feedback" popover="manual" data-feedback>Feedback</button>
+<script src="../js/feedback.js"></script>
+<script src="index.js"></script>
+<script>
+(() => {
+  const barra = document.getElementById('barra'), recado = document.getElementById('recado'), tela = document.getElementById('carregando');
+  const parar = (texto) => { barra.hidden = true; recado.textContent = texto; };
+
+  // O jogo avisa quando muda de tela. O botão é um popover para aparecer também por cima da tela cheia.
+  const botao = document.getElementById('feedback'), canvas = document.getElementById('canvas');
+  let estado = {};
+  window.EnzoJogo = (e) => {
+    estado = e;
+    botao.hidePopover();
+    if ((e.tela === 'titulo' && !e.menu_coop) || e.pausado) botao.showPopover();
+  };
+  window.EnzoEstado = { patos: () => ({ onde: estado.tela ? `Degustador de Patos: ${estado.tela === 'titulo' ? 'título' : estado.nome}` : 'Degustador de Patos: carregando', ...estado }) };
+  document.addEventListener('fullscreenchange', () => window.EnzoJogo(estado));
+  document.addEventListener('feedback:fechou', () => canvas.focus());
+
+  // O motor sobe compactado (inteiro ele passa do limite de 25 MB por arquivo da hospedagem) e é aberto aqui.
+  const buscar = window.fetch.bind(window);
+  window.fetch = async (alvo, opcoes) => {
+    if (!/\.wasm$/.test(String(alvo?.url ?? alvo))) return buscar(alvo, opcoes);
+    const r = await buscar(`${alvo?.url ?? alvo}.gz`, opcoes);
+    if (!r.ok) return r;
+    return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': 'application/wasm' } });
+  };
+
+  const falta = Engine.getMissingFeatures({ threads: false });
+  if (falta.length || !window.DecompressionStream) return parar('Este navegador não consegue rodar o jogo. Atualize-o ou tente em outro.');
+  const jogo = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":253492,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, onPrintError: (...partes) => { console.error(...partes); window.EnzoFeedback?.erro(partes.join(' ')); } });
+  jogo.preloadFile('arte.pck', 'arte.pck');
+  jogo.startGame({
+    onProgress(atual, total) {
+      if (total > 0) { barra.max = total; barra.value = atual; }
+    },
+  }).then(() => tela.remove(), (erro) => { console.error(erro); parar('O jogo não abriu. Recarregue a página para tentar de novo.'); });
+})();
+</script>
+</body>
+</html>
+

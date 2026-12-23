@@ -23,6 +23,7 @@
 - [ ] **Autores no site no ar** (painel publicado em 2026-12-11). 🧑 em Contas → perfil → "Tornar autor", no Henrique e no Rafa; depois em
   Gibis → "Dar crédito em vários gibis de uma vez": série principal, Torado, Superkid, Hatsune Neves e Felipe Robozão = Henrique; o resto
   ("Marcar os sem autor") = Rafa. Sem isso o fim do capítulo sai sem autor.
+- [ ] **Enzo 64 e Degustador de Patos no celular:** não têm controle de toque; o cartão avisa que é só no computador. 🧑 decidir se vale fazer.
 - [ ] **Home nova:** 🧑 testar num celular de verdade (só foi testada em tela simulada).
 - [ ] **Quarto do Enzo Games:** 🧑 testar num celular de verdade (só foi testado em tela simulada; baixa ~16 MB).
 - [ ] **Cartas complementares (Resenha) — motor pronto, faltam as cartas** (branch `tcg-anexos`, REGRAS_VERSAO 12,
@@ -94,6 +95,8 @@
 ---
 
 ## ✅ Feito recentemente
+- 2026-12-23: **Enzo 64 e Degustador de Patos no site, em beta** (`/enzo64/` e `/degustador-de-patos/`), só para computador; capas do Codex. As pastas são cópias prontas: atualizar com `npm run site -- --outDir …/enzo64` (Mundinho Butico) e `node tools/web/exportar.mjs …/degustador-de-patos` (Degustador Jogo).
+- 2026-12-23: **Feedback em todas as páginas e jogos** (`js/feedback.js`, `api/feedback.js`): a pessoa escreve uma frase e a página manda junto onde estava, a hora, cliques, erros e o estado. No painel, programa Feedback → "Copiar para a IA".
 - 2026-12-23: **Site mais leve** (com o Neon): imagens em AVIF no tamanho em que aparecem, js e css minificados, fontes no próprio site, originais fora do deploy, logo e jogos só redesenham quando algo muda. Arte nova ganha as versões leves pelo GitHub, sem atrasar o deploy.
 - 2026-12-23: **Rev 1 da T2·E1** (Homem Brinquedo novo, HB-04): vale para todos; a capa do cap. 11 foi trocada. O original continua na lista dos de verdade.
 - 2026-12-23: **Quarto do Enzo Games no site**, em `/quarto/`, com entrada na home no lugar do mapa do mundo. Modelos consertados na luz assada (caixas de som, tênis, chão, toca-discos, bonecos). A home continua a mesma.

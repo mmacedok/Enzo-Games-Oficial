@@ -83,7 +83,7 @@
         <button class="grande" data-acao="mapa">▶ JOGAR</button>
         <button data-acao="album">📖 ÁLBUM DA TURMA</button>
         ${ET.conta.noSite ? '<button data-acao="ranking">🏆 RANKING</button>' : ''}
-        <div class="linha">${botaoSom()}${ET.conta.noSite ? '<a class="voltar-site" href="../">← SITE</a>' : ''}</div>
+        <div class="linha">${botaoSom()}${ET.conta.noSite ? '<button class="pequeno" data-feedback>💬 FEEDBACK</button><a class="voltar-site" href="../">← SITE</a>' : ''}</div>
         <p class="total">★ ${total} / 30${ET.conta.nome() ? ` · ${escapar(ET.conta.nome())}` : ''}</p>
       </div>`, 'titulo');
   }
@@ -147,7 +147,7 @@
         <p>#${m + 1} · ${ET.MUNDOS[m].fase.nome}</p>
         <button class="grande" data-acao="continuar">▶ CONTINUAR</button>
         <div class="linha"><button data-acao="reiniciar">↻ RECOMEÇAR</button><button data-acao="historia" data-m="${m}">🎬 CENA</button><button data-acao="mapa">☰ MAPA</button></div>
-        <div class="linha">${botaoSom()}</div>
+        <div class="linha">${botaoSom()}${ET.conta.noSite ? '<button class="pequeno" data-feedback>💬 FEEDBACK</button>' : ''}</div>
       </div>`, 'modal');
   }
 
