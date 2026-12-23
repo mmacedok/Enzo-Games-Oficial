@@ -2003,6 +2003,566 @@
       }
     ]
   },
+  "assets/Capitulo 11/Capa/CAP11 CAPA.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/192f81ce39da00a6-640.webp",
+        "bytes": 269902
+      },
+      {
+        "width": 941,
+        "src": "assets/web/192f81ce39da00a6-941.webp",
+        "bytes": 477612
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG1.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/527f9ccfbd03ee64-640.webp",
+        "bytes": 249688
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/527f9ccfbd03ee64-1080.webp",
+        "bytes": 476702
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG10.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3ffaf1f432bcf11f-640.webp",
+        "bytes": 238268
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/3ffaf1f432bcf11f-1080.webp",
+        "bytes": 508828
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG11.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2dede0fdb5804e33-640.webp",
+        "bytes": 264856
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/2dede0fdb5804e33-1080.webp",
+        "bytes": 538708
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG12.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4e9cc6f828f8387e-640.webp",
+        "bytes": 269274
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/4e9cc6f828f8387e-1080.webp",
+        "bytes": 593494
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG13.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a4a4708a7637d826-640.webp",
+        "bytes": 269736
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/a4a4708a7637d826-1080.webp",
+        "bytes": 560578
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG14.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4ae53bd81493e56e-640.webp",
+        "bytes": 278804
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/4ae53bd81493e56e-1080.webp",
+        "bytes": 589676
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG15.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/68d15f4ea7b66ed1-640.webp",
+        "bytes": 280274
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/68d15f4ea7b66ed1-1080.webp",
+        "bytes": 578294
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG16.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1bbd72be917f689b-640.webp",
+        "bytes": 267430
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/1bbd72be917f689b-1080.webp",
+        "bytes": 580854
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG17.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/307499d25ec7ff0e-640.webp",
+        "bytes": 240022
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/307499d25ec7ff0e-1080.webp",
+        "bytes": 484408
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG18.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/671bf3ad084d3554-640.webp",
+        "bytes": 270938
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/671bf3ad084d3554-1080.webp",
+        "bytes": 577554
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG19.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ce51362a94bca410-640.webp",
+        "bytes": 274144
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/ce51362a94bca410-1080.webp",
+        "bytes": 578082
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG2.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ebc24d1e1a68a1f0-640.webp",
+        "bytes": 1372
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/ebc24d1e1a68a1f0-1080.webp",
+        "bytes": 3776
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG20.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/412d846ab5e3a0a3-640.webp",
+        "bytes": 261720
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/412d846ab5e3a0a3-1080.webp",
+        "bytes": 554044
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG21.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/37c0576dcef8e4e1-640.webp",
+        "bytes": 269526
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/37c0576dcef8e4e1-1080.webp",
+        "bytes": 577904
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG22.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/cf8f129e72397507-640.webp",
+        "bytes": 289378
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/cf8f129e72397507-1080.webp",
+        "bytes": 595482
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG23.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/20f7f2ebb82a0a21-640.webp",
+        "bytes": 242070
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/20f7f2ebb82a0a21-1080.webp",
+        "bytes": 497038
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG24.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/37086db18547a7c7-640.webp",
+        "bytes": 216502
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/37086db18547a7c7-1080.webp",
+        "bytes": 466796
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG25.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7ed376eb62f0362c-640.webp",
+        "bytes": 234318
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/7ed376eb62f0362c-1080.webp",
+        "bytes": 457232
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG26.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/728e465a746db42a-640.webp",
+        "bytes": 214318
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/728e465a746db42a-1080.webp",
+        "bytes": 415894
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG27.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/018379ca38492dd6-640.webp",
+        "bytes": 247290
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/018379ca38492dd6-1080.webp",
+        "bytes": 497020
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG28.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/8b4e7ac41a80202f-640.webp",
+        "bytes": 184412
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/8b4e7ac41a80202f-1080.webp",
+        "bytes": 398756
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG29.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bf83ef7b28c755f2-640.webp",
+        "bytes": 253722
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/bf83ef7b28c755f2-1080.webp",
+        "bytes": 495172
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG3.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3fb6fe3b906a1b32-640.webp",
+        "bytes": 255474
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/3fb6fe3b906a1b32-1080.webp",
+        "bytes": 549710
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG30.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b1d9a5bfbe7ef95d-640.webp",
+        "bytes": 267862
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/b1d9a5bfbe7ef95d-1080.webp",
+        "bytes": 535294
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG31.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b92cd8669353d7c8-640.webp",
+        "bytes": 267514
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/b92cd8669353d7c8-1080.webp",
+        "bytes": 553396
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG32.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b1108669349386ce-640.webp",
+        "bytes": 240220
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/b1108669349386ce-1080.webp",
+        "bytes": 528776
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG33.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b63ce211e9f295f7-640.webp",
+        "bytes": 246452
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/b63ce211e9f295f7-1080.webp",
+        "bytes": 493578
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG34.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/54dec84030dc5fc2-640.webp",
+        "bytes": 206756
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/54dec84030dc5fc2-1080.webp",
+        "bytes": 424212
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG4.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/df12f369687d7c93-640.webp",
+        "bytes": 272166
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/df12f369687d7c93-1080.webp",
+        "bytes": 594134
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG5.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/adf07fff11e7e1b0-640.webp",
+        "bytes": 263970
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/adf07fff11e7e1b0-1080.webp",
+        "bytes": 528798
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG6.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/993829e54fd8dbce-640.webp",
+        "bytes": 257422
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/993829e54fd8dbce-1080.webp",
+        "bytes": 541002
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG7.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d269210ebe14a792-640.webp",
+        "bytes": 230586
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/d269210ebe14a792-1080.webp",
+        "bytes": 498460
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG8.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b4b32ebe284f9b8f-640.webp",
+        "bytes": 244106
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/b4b32ebe284f9b8f-1080.webp",
+        "bytes": 484288
+      }
+    ]
+  },
+  "assets/Capitulo 11/Paginas/PAG9.png": {
+    "width": 1080,
+    "height": 1920,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/528e4548192ea90c-640.webp",
+        "bytes": 276138
+      },
+      {
+        "width": 1080,
+        "src": "assets/web/528e4548192ea90c-1080.webp",
+        "bytes": 571520
+      }
+    ]
+  },
   "assets/Capitulo 1/Capa/Capa CAP1.png": {
     "width": 1536,
     "height": 2752,
@@ -3077,6 +3637,70 @@
       }
     ]
   },
+  "assets/Cartas/cade-meu-jungle.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/8ca8af9f116c9742-640.webp",
+        "bytes": 236304
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/8ca8af9f116c9742-1122.webp",
+        "bytes": 619076
+      }
+    ]
+  },
+  "assets/Cartas/caiam.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f2998ad6384f6a5a-640.webp",
+        "bytes": 241492
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/f2998ad6384f6a5a-1122.webp",
+        "bytes": 559784
+      }
+    ]
+  },
+  "assets/Cartas/calibra-o-smite-anuah.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a2897e14f868697e-640.webp",
+        "bytes": 265420
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/a2897e14f868697e-1122.webp",
+        "bytes": 693768
+      }
+    ]
+  },
+  "assets/Cartas/calibra-o-smite.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/32c1375a2a085911-640.webp",
+        "bytes": 206138
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/32c1375a2a085911-1122.webp",
+        "bytes": 550296
+      }
+    ]
+  },
   "assets/Cartas/cara-de-coracao.png": {
     "width": 1024,
     "height": 1280,
@@ -3125,6 +3749,38 @@
       }
     ]
   },
+  "assets/Cartas/clubexx.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c0dfc02a4045cf97-640.webp",
+        "bytes": 271202
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/c0dfc02a4045cf97-1122.webp",
+        "bytes": 760644
+      }
+    ]
+  },
+  "assets/Cartas/dar-ff.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bee3dc9ac863a5e9-640.webp",
+        "bytes": 224028
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/bee3dc9ac863a5e9-1122.webp",
+        "bytes": 555168
+      }
+    ]
+  },
   "assets/Cartas/degustador-da-noite.png": {
     "width": 1024,
     "height": 1280,
@@ -3138,6 +3794,22 @@
         "width": 1024,
         "src": "assets/web/b8858fdcb3024200-1024.webp",
         "bytes": 378528
+      }
+    ]
+  },
+  "assets/Cartas/douglas.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d8ebcc8509c73912-640.webp",
+        "bytes": 257758
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/d8ebcc8509c73912-1122.webp",
+        "bytes": 647022
       }
     ]
   },
@@ -3221,6 +3893,22 @@
       }
     ]
   },
+  "assets/Cartas/hanna.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/cbee6454ddb61b5c-640.webp",
+        "bytes": 238790
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/cbee6454ddb61b5c-1122.webp",
+        "bytes": 640822
+      }
+    ]
+  },
   "assets/Cartas/hatsune-neves.png": {
     "width": 1024,
     "height": 1280,
@@ -3234,6 +3922,38 @@
         "width": 1024,
         "src": "assets/web/65c63b507a08e7ef-1024.webp",
         "bytes": 460272
+      }
+    ]
+  },
+  "assets/Cartas/hoje-e-quarta-feira.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a5d9c32262fb6bd6-640.webp",
+        "bytes": 260130
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/a5d9c32262fb6bd6-1122.webp",
+        "bytes": 692244
+      }
+    ]
+  },
+  "assets/Cartas/itallo-de-viego.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/179b66724a792a79-640.webp",
+        "bytes": 244450
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/179b66724a792a79-1122.webp",
+        "bytes": 660826
       }
     ]
   },
@@ -3253,6 +3973,38 @@
       }
     ]
   },
+  "assets/Cartas/julia.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/48654c698e0b5ad8-640.webp",
+        "bytes": 248548
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/48654c698e0b5ad8-1122.webp",
+        "bytes": 687252
+      }
+    ]
+  },
+  "assets/Cartas/lavras-mg.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2da049367814b2e7-640.webp",
+        "bytes": 279300
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/2da049367814b2e7-1122.webp",
+        "bytes": 725980
+      }
+    ]
+  },
   "assets/Cartas/mansao-do-inominavel.png": {
     "width": 1024,
     "height": 1280,
@@ -3266,6 +4018,22 @@
         "width": 1024,
         "src": "assets/web/ff7448eaefb6a4bb-1024.webp",
         "bytes": 495494
+      }
+    ]
+  },
+  "assets/Cartas/mariana.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d2d272bd1b0007b5-640.webp",
+        "bytes": 223730
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/d2d272bd1b0007b5-1122.webp",
+        "bytes": 592716
       }
     ]
   },
@@ -3333,6 +4101,38 @@
       }
     ]
   },
+  "assets/Cartas/pedra-mole.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b3ba9589cef50299-640.webp",
+        "bytes": 261630
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/b3ba9589cef50299-1122.webp",
+        "bytes": 692000
+      }
+    ]
+  },
+  "assets/Cartas/pidao-do-vape.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4ebdae14e6332955-640.webp",
+        "bytes": 240762
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/4ebdae14e6332955-1122.webp",
+        "bytes": 664678
+      }
+    ]
+  },
   "assets/Cartas/piscina-de-macarronada.png": {
     "width": 1024,
     "height": 1280,
@@ -3346,6 +4146,38 @@
         "width": 1024,
         "src": "assets/web/83283fedbb56a41d-1024.webp",
         "bytes": 575266
+      }
+    ]
+  },
+  "assets/Cartas/pmldm-ezreal.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/e97f32996d3ec0bd-640.webp",
+        "bytes": 231516
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/e97f32996d3ec0bd-1122.webp",
+        "bytes": 594212
+      }
+    ]
+  },
+  "assets/Cartas/pmldm.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0fd2e5fd9c8cf78a-640.webp",
+        "bytes": 182986
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/0fd2e5fd9c8cf78a-1122.webp",
+        "bytes": 485590
       }
     ]
   },
@@ -3413,6 +4245,38 @@
       }
     ]
   },
+  "assets/Cartas/teemo.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/9a7e773b60dba615-640.webp",
+        "bytes": 286078
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/9a7e773b60dba615-1122.webp",
+        "bytes": 756392
+      }
+    ]
+  },
+  "assets/Cartas/tiago-cassio.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/02eeab868c3c50af-640.webp",
+        "bytes": 249046
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/02eeab868c3c50af-1122.webp",
+        "bytes": 659536
+      }
+    ]
+  },
   "assets/Cartas/toradolandia.png": {
     "width": 1024,
     "height": 1280,
@@ -3447,6 +4311,22 @@
         "width": 2000,
         "src": "assets/web/deca72384fd8fcdc-2000.webp",
         "bytes": 1051558
+      }
+    ]
+  },
+  "assets/Pacotes/pedra-mole.png": {
+    "width": 1122,
+    "height": 1402,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4d3f47e471c81484-640.webp",
+        "bytes": 236610
+      },
+      {
+        "width": 1122,
+        "src": "assets/web/4d3f47e471c81484-1122.webp",
+        "bytes": 638290
       }
     ]
   },
@@ -3759,6 +4639,894 @@
         "width": 900,
         "src": "assets/web/c8c1d0cd2fe1ef32-900.webp",
         "bytes": 86786
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Capa/capa.png": {
+    "width": 1024,
+    "height": 1536,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ad2d59d063218dc9-640.webp",
+        "bytes": 122720
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/ad2d59d063218dc9-1024.webp",
+        "bytes": 231580
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG1.png": {
+    "width": 1024,
+    "height": 1536,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/fa0e585a15713eb8-640.webp",
+        "bytes": 147032
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/fa0e585a15713eb8-1024.webp",
+        "bytes": 266370
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/33d61dd48d53b743-640.webp",
+        "bytes": 82648
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/33d61dd48d53b743-1280.webp",
+        "bytes": 200212
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/33d61dd48d53b743-1536.webp",
+        "bytes": 251168
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/28e83fbb181716ab-640.webp",
+        "bytes": 84102
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/28e83fbb181716ab-1280.webp",
+        "bytes": 222578
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/28e83fbb181716ab-1536.webp",
+        "bytes": 284526
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f2b9d8acc9c0ea9c-640.webp",
+        "bytes": 90664
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f2b9d8acc9c0ea9c-1280.webp",
+        "bytes": 237076
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f2b9d8acc9c0ea9c-1536.webp",
+        "bytes": 298654
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4963dac8274c1393-640.webp",
+        "bytes": 97252
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/4963dac8274c1393-1280.webp",
+        "bytes": 280096
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/4963dac8274c1393-1536.webp",
+        "bytes": 366030
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/149f4b7328c1c7df-640.webp",
+        "bytes": 85864
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/149f4b7328c1c7df-1280.webp",
+        "bytes": 240122
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/149f4b7328c1c7df-1536.webp",
+        "bytes": 305118
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/e333013d4786aa65-640.webp",
+        "bytes": 83332
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/e333013d4786aa65-1280.webp",
+        "bytes": 230766
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/e333013d4786aa65-1536.webp",
+        "bytes": 295018
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/961f4f803ff6f1ce-640.webp",
+        "bytes": 99110
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/961f4f803ff6f1ce-1280.webp",
+        "bytes": 278286
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/961f4f803ff6f1ce-1536.webp",
+        "bytes": 363990
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bab895f9320fd6e2-640.webp",
+        "bytes": 89516
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/bab895f9320fd6e2-1280.webp",
+        "bytes": 249102
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/bab895f9320fd6e2-1536.webp",
+        "bytes": 319882
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d279a0e72d61bc5d-640.webp",
+        "bytes": 70258
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d279a0e72d61bc5d-1280.webp",
+        "bytes": 173816
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d279a0e72d61bc5d-1536.webp",
+        "bytes": 220174
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1df83bd31422f978-640.webp",
+        "bytes": 97358
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/1df83bd31422f978-1280.webp",
+        "bytes": 265762
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/1df83bd31422f978-1536.webp",
+        "bytes": 336744
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2d5610d14b1ddeeb-640.webp",
+        "bytes": 67030
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2d5610d14b1ddeeb-1280.webp",
+        "bytes": 170806
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2d5610d14b1ddeeb-1536.webp",
+        "bytes": 215216
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0080fd907197ffce-640.webp",
+        "bytes": 85250
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/0080fd907197ffce-1280.webp",
+        "bytes": 218684
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/0080fd907197ffce-1536.webp",
+        "bytes": 272344
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6e0b08daec237b32-640.webp",
+        "bytes": 81788
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6e0b08daec237b32-1280.webp",
+        "bytes": 210730
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6e0b08daec237b32-1536.webp",
+        "bytes": 259960
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a4f866013ef1acc6-640.webp",
+        "bytes": 22486
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a4f866013ef1acc6-1280.webp",
+        "bytes": 53246
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a4f866013ef1acc6-1536.webp",
+        "bytes": 66476
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/557f616b0a4370bd-640.webp",
+        "bytes": 77828
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/557f616b0a4370bd-1280.webp",
+        "bytes": 200818
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/557f616b0a4370bd-1536.webp",
+        "bytes": 251730
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c26dd244fbf3aa21-640.webp",
+        "bytes": 71204
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/c26dd244fbf3aa21-1280.webp",
+        "bytes": 178572
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/c26dd244fbf3aa21-1536.webp",
+        "bytes": 226786
+      }
+    ]
+  },
+  "assets/Spin Offs/CLT MEN/Capitulo 1/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6263574ce7950fc4-640.webp",
+        "bytes": 72100
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6263574ce7950fc4-1280.webp",
+        "bytes": 192192
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6263574ce7950fc4-1536.webp",
+        "bytes": 241878
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Capa/capa.png": {
+    "width": 948,
+    "height": 1659,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/652af788bbe3688a-640.webp",
+        "bytes": 165212
+      },
+      {
+        "width": 948,
+        "src": "assets/web/652af788bbe3688a-948.webp",
+        "bytes": 273592
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG1.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3526fa5afd63b32c-640.webp",
+        "bytes": 135020
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/3526fa5afd63b32c-1280.webp",
+        "bytes": 415938
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/3526fa5afd63b32c-1536.webp",
+        "bytes": 555854
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2c028d470ee10e19-640.webp",
+        "bytes": 108782
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2c028d470ee10e19-1280.webp",
+        "bytes": 283888
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2c028d470ee10e19-1536.webp",
+        "bytes": 364708
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/18b0448129ef6db0-640.webp",
+        "bytes": 131400
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/18b0448129ef6db0-1280.webp",
+        "bytes": 360080
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/18b0448129ef6db0-1536.webp",
+        "bytes": 455836
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/77dcf2ae0affd873-640.webp",
+        "bytes": 131478
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/77dcf2ae0affd873-1280.webp",
+        "bytes": 350218
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/77dcf2ae0affd873-1536.webp",
+        "bytes": 446350
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/e894f5f55e521640-640.webp",
+        "bytes": 133118
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/e894f5f55e521640-1280.webp",
+        "bytes": 365946
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/e894f5f55e521640-1536.webp",
+        "bytes": 462992
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/78c97ff608567677-640.webp",
+        "bytes": 126552
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/78c97ff608567677-1280.webp",
+        "bytes": 333210
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/78c97ff608567677-1536.webp",
+        "bytes": 420212
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/aba07b0d5e1a07a6-640.webp",
+        "bytes": 133594
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/aba07b0d5e1a07a6-1280.webp",
+        "bytes": 392918
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/aba07b0d5e1a07a6-1536.webp",
+        "bytes": 508152
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/cc09f5520e989988-640.webp",
+        "bytes": 151624
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/cc09f5520e989988-1280.webp",
+        "bytes": 444624
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/cc09f5520e989988-1536.webp",
+        "bytes": 573862
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/30a1579a9e895f28-640.webp",
+        "bytes": 147898
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/30a1579a9e895f28-1280.webp",
+        "bytes": 430854
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/30a1579a9e895f28-1536.webp",
+        "bytes": 560546
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c009303edc65f1f3-640.webp",
+        "bytes": 117538
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/c009303edc65f1f3-1280.webp",
+        "bytes": 318928
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/c009303edc65f1f3-1536.webp",
+        "bytes": 411254
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG19.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/eb29a7a4592d69c3-640.webp",
+        "bytes": 133560
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/eb29a7a4592d69c3-1280.webp",
+        "bytes": 382266
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/eb29a7a4592d69c3-1536.webp",
+        "bytes": 497230
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b7557d3debfba064-640.webp",
+        "bytes": 142334
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/b7557d3debfba064-1280.webp",
+        "bytes": 434554
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/b7557d3debfba064-1536.webp",
+        "bytes": 574012
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG20.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/60a95d6a4c74d93e-640.webp",
+        "bytes": 140622
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/60a95d6a4c74d93e-1280.webp",
+        "bytes": 400290
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/60a95d6a4c74d93e-1536.webp",
+        "bytes": 512998
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG21.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/84ec63df408c7ba0-640.webp",
+        "bytes": 139832
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/84ec63df408c7ba0-1280.webp",
+        "bytes": 406300
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/84ec63df408c7ba0-1536.webp",
+        "bytes": 530146
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG22.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a4e046345f7ec9e9-640.webp",
+        "bytes": 110352
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a4e046345f7ec9e9-1280.webp",
+        "bytes": 329492
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a4e046345f7ec9e9-1536.webp",
+        "bytes": 434996
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG23.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d5e297fe3d6b48e7-640.webp",
+        "bytes": 113190
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d5e297fe3d6b48e7-1280.webp",
+        "bytes": 328974
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d5e297fe3d6b48e7-1536.webp",
+        "bytes": 444310
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3854809ac522739a-640.webp",
+        "bytes": 137656
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/3854809ac522739a-1280.webp",
+        "bytes": 398414
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/3854809ac522739a-1536.webp",
+        "bytes": 523928
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2c4219f35dad2240-640.webp",
+        "bytes": 130828
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2c4219f35dad2240-1280.webp",
+        "bytes": 371036
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2c4219f35dad2240-1536.webp",
+        "bytes": 467232
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/8f05d31533e3a993-640.webp",
+        "bytes": 127802
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/8f05d31533e3a993-1280.webp",
+        "bytes": 348972
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/8f05d31533e3a993-1536.webp",
+        "bytes": 439864
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/8b80337171bab50e-640.webp",
+        "bytes": 137940
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/8b80337171bab50e-1280.webp",
+        "bytes": 393580
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/8b80337171bab50e-1536.webp",
+        "bytes": 507540
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/97e951fd7dda04e7-640.webp",
+        "bytes": 152058
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/97e951fd7dda04e7-1280.webp",
+        "bytes": 464116
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/97e951fd7dda04e7-1536.webp",
+        "bytes": 607898
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3133a16a68e6e59d-640.webp",
+        "bytes": 137516
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/3133a16a68e6e59d-1280.webp",
+        "bytes": 425834
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/3133a16a68e6e59d-1536.webp",
+        "bytes": 563578
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 10/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/16eb9582fc7ede3a-640.webp",
+        "bytes": 132358
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/16eb9582fc7ede3a-1280.webp",
+        "bytes": 391994
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/16eb9582fc7ede3a-1536.webp",
+        "bytes": 516626
       }
     ]
   },
@@ -5419,6 +7187,1340 @@
       }
     ]
   },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Capa/capa.png": {
+    "width": 1024,
+    "height": 1536,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2416efe17c8b647c-640.webp",
+        "bytes": 254276
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/2416efe17c8b647c-1024.webp",
+        "bytes": 556432
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG1.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f048f751cf9bd31e-640.webp",
+        "bytes": 94322
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f048f751cf9bd31e-1280.webp",
+        "bytes": 309162
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f048f751cf9bd31e-1536.webp",
+        "bytes": 408968
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4c6eadfaa361125f-640.webp",
+        "bytes": 125142
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/4c6eadfaa361125f-1280.webp",
+        "bytes": 413476
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/4c6eadfaa361125f-1536.webp",
+        "bytes": 556360
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/650144f1557beb67-640.webp",
+        "bytes": 138466
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/650144f1557beb67-1280.webp",
+        "bytes": 457612
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/650144f1557beb67-1536.webp",
+        "bytes": 617950
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/9c3d25fdc016609f-640.webp",
+        "bytes": 130560
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/9c3d25fdc016609f-1280.webp",
+        "bytes": 427776
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/9c3d25fdc016609f-1536.webp",
+        "bytes": 569700
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/777afd56569d836a-640.webp",
+        "bytes": 117212
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/777afd56569d836a-1280.webp",
+        "bytes": 384930
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/777afd56569d836a-1536.webp",
+        "bytes": 504866
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/414b4e477637f381-640.webp",
+        "bytes": 132182
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/414b4e477637f381-1280.webp",
+        "bytes": 412778
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/414b4e477637f381-1536.webp",
+        "bytes": 560738
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d0aac8b025b8bf2f-640.webp",
+        "bytes": 121802
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d0aac8b025b8bf2f-1280.webp",
+        "bytes": 388208
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d0aac8b025b8bf2f-1536.webp",
+        "bytes": 504554
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/21f21f6d8b150299-640.webp",
+        "bytes": 117672
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/21f21f6d8b150299-1280.webp",
+        "bytes": 374098
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/21f21f6d8b150299-1536.webp",
+        "bytes": 501818
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ae990b5a9e844ae1-640.webp",
+        "bytes": 117290
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/ae990b5a9e844ae1-1280.webp",
+        "bytes": 369926
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/ae990b5a9e844ae1-1536.webp",
+        "bytes": 489816
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f50160124aef5ef6-640.webp",
+        "bytes": 120400
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f50160124aef5ef6-1280.webp",
+        "bytes": 390850
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f50160124aef5ef6-1536.webp",
+        "bytes": 523328
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG19.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2469bb5c0d4db6f4-640.webp",
+        "bytes": 122810
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2469bb5c0d4db6f4-1280.webp",
+        "bytes": 397988
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2469bb5c0d4db6f4-1536.webp",
+        "bytes": 540984
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a14c11eb193c363b-640.webp",
+        "bytes": 96448
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a14c11eb193c363b-1280.webp",
+        "bytes": 316884
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a14c11eb193c363b-1536.webp",
+        "bytes": 428158
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG20.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/8e9830aadd503dc3-640.webp",
+        "bytes": 131020
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/8e9830aadd503dc3-1280.webp",
+        "bytes": 388536
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/8e9830aadd503dc3-1536.webp",
+        "bytes": 494480
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG21.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/525a57db04485550-640.webp",
+        "bytes": 139030
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/525a57db04485550-1280.webp",
+        "bytes": 441064
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/525a57db04485550-1536.webp",
+        "bytes": 584016
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG22.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0f1f03a153c991be-640.webp",
+        "bytes": 116428
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/0f1f03a153c991be-1280.webp",
+        "bytes": 368428
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/0f1f03a153c991be-1536.webp",
+        "bytes": 487424
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG23.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ceb9920a8ac124e0-640.webp",
+        "bytes": 131530
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/ceb9920a8ac124e0-1280.webp",
+        "bytes": 422580
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/ceb9920a8ac124e0-1536.webp",
+        "bytes": 546672
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG24.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/565dba15be5f754a-640.webp",
+        "bytes": 125960
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/565dba15be5f754a-1280.webp",
+        "bytes": 391886
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/565dba15be5f754a-1536.webp",
+        "bytes": 509094
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG25.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7dc48a0cc1710701-640.webp",
+        "bytes": 135110
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/7dc48a0cc1710701-1280.webp",
+        "bytes": 448296
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/7dc48a0cc1710701-1536.webp",
+        "bytes": 603000
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG26.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/5a3a4adbb8c76f66-640.webp",
+        "bytes": 135904
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/5a3a4adbb8c76f66-1280.webp",
+        "bytes": 452320
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/5a3a4adbb8c76f66-1536.webp",
+        "bytes": 612176
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG27.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/47c20f61e7f53ea9-640.webp",
+        "bytes": 117466
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/47c20f61e7f53ea9-1280.webp",
+        "bytes": 380474
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/47c20f61e7f53ea9-1536.webp",
+        "bytes": 502774
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG28.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/27ee7652658ccff7-640.webp",
+        "bytes": 123324
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/27ee7652658ccff7-1280.webp",
+        "bytes": 387994
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/27ee7652658ccff7-1536.webp",
+        "bytes": 520284
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG29.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2cf56b3a3c5b3ff2-640.webp",
+        "bytes": 139916
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2cf56b3a3c5b3ff2-1280.webp",
+        "bytes": 463274
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2cf56b3a3c5b3ff2-1536.webp",
+        "bytes": 618882
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d5ebfd38586175b5-640.webp",
+        "bytes": 99332
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d5ebfd38586175b5-1280.webp",
+        "bytes": 308542
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d5ebfd38586175b5-1536.webp",
+        "bytes": 411664
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG30.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c6cd2e68969c93bf-640.webp",
+        "bytes": 135730
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/c6cd2e68969c93bf-1280.webp",
+        "bytes": 438702
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/c6cd2e68969c93bf-1536.webp",
+        "bytes": 587096
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG31.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ba32c88983b26dfb-640.webp",
+        "bytes": 138594
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/ba32c88983b26dfb-1280.webp",
+        "bytes": 441240
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/ba32c88983b26dfb-1536.webp",
+        "bytes": 592470
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG32.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/17fc5ba57b2a0670-640.webp",
+        "bytes": 129858
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/17fc5ba57b2a0670-1280.webp",
+        "bytes": 386016
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/17fc5ba57b2a0670-1536.webp",
+        "bytes": 511582
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG33.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4b2706d6ef04c73f-640.webp",
+        "bytes": 128226
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/4b2706d6ef04c73f-1280.webp",
+        "bytes": 382358
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/4b2706d6ef04c73f-1536.webp",
+        "bytes": 490676
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG34.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2e2164863b31669b-640.webp",
+        "bytes": 124230
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2e2164863b31669b-1280.webp",
+        "bytes": 374414
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2e2164863b31669b-1536.webp",
+        "bytes": 502344
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG35.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2c35649b882ff09e-640.webp",
+        "bytes": 113070
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2c35649b882ff09e-1280.webp",
+        "bytes": 333986
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2c35649b882ff09e-1536.webp",
+        "bytes": 435092
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a79c99fb422f17f4-640.webp",
+        "bytes": 91410
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a79c99fb422f17f4-1280.webp",
+        "bytes": 280496
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a79c99fb422f17f4-1536.webp",
+        "bytes": 366366
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7a5ad6cbb4622631-640.webp",
+        "bytes": 89852
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/7a5ad6cbb4622631-1280.webp",
+        "bytes": 264678
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/7a5ad6cbb4622631-1536.webp",
+        "bytes": 345448
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bb7cd2f0039f73be-640.webp",
+        "bytes": 96762
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/bb7cd2f0039f73be-1280.webp",
+        "bytes": 296440
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/bb7cd2f0039f73be-1536.webp",
+        "bytes": 391150
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/de76b9f4de9e97c4-640.webp",
+        "bytes": 107634
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/de76b9f4de9e97c4-1280.webp",
+        "bytes": 358190
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/de76b9f4de9e97c4-1536.webp",
+        "bytes": 478178
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/68e460d5ccd311b7-640.webp",
+        "bytes": 128822
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/68e460d5ccd311b7-1280.webp",
+        "bytes": 421694
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/68e460d5ccd311b7-1536.webp",
+        "bytes": 567536
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 8/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/64d82b938745c949-640.webp",
+        "bytes": 117594
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/64d82b938745c949-1280.webp",
+        "bytes": 388970
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/64d82b938745c949-1536.webp",
+        "bytes": 520714
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Capa/capa.png": {
+    "width": 948,
+    "height": 1659,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/fb4494bfceaac148-640.webp",
+        "bytes": 124732
+      },
+      {
+        "width": 948,
+        "src": "assets/web/fb4494bfceaac148-948.webp",
+        "bytes": 203694
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG1.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f427c460d5904477-640.webp",
+        "bytes": 80110
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f427c460d5904477-1280.webp",
+        "bytes": 200670
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f427c460d5904477-1536.webp",
+        "bytes": 251470
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a01bb58da8f9e606-640.webp",
+        "bytes": 98570
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a01bb58da8f9e606-1280.webp",
+        "bytes": 265856
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a01bb58da8f9e606-1536.webp",
+        "bytes": 328802
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f6c189dfe3793f7c-640.webp",
+        "bytes": 105406
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f6c189dfe3793f7c-1280.webp",
+        "bytes": 289098
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f6c189dfe3793f7c-1536.webp",
+        "bytes": 368836
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/72e9c7729e98cb64-640.webp",
+        "bytes": 108366
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/72e9c7729e98cb64-1280.webp",
+        "bytes": 296292
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/72e9c7729e98cb64-1536.webp",
+        "bytes": 380076
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f49d81c2f7f79648-640.webp",
+        "bytes": 91052
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f49d81c2f7f79648-1280.webp",
+        "bytes": 243850
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f49d81c2f7f79648-1536.webp",
+        "bytes": 308952
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d39f74a03064e86e-640.webp",
+        "bytes": 88922
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d39f74a03064e86e-1280.webp",
+        "bytes": 241368
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d39f74a03064e86e-1536.webp",
+        "bytes": 309168
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/eab6c4c931109adc-640.webp",
+        "bytes": 91636
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/eab6c4c931109adc-1280.webp",
+        "bytes": 240276
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/eab6c4c931109adc-1536.webp",
+        "bytes": 309066
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/dcbf4e59284d1fd5-640.webp",
+        "bytes": 116754
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/dcbf4e59284d1fd5-1280.webp",
+        "bytes": 332262
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/dcbf4e59284d1fd5-1536.webp",
+        "bytes": 428970
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/235a36eb3a3fbcca-640.webp",
+        "bytes": 111132
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/235a36eb3a3fbcca-1280.webp",
+        "bytes": 313356
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/235a36eb3a3fbcca-1536.webp",
+        "bytes": 402504
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/15e3338d0d6f8124-640.webp",
+        "bytes": 109072
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/15e3338d0d6f8124-1280.webp",
+        "bytes": 295284
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/15e3338d0d6f8124-1536.webp",
+        "bytes": 380018
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG19.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d1d911a7048d21b0-640.webp",
+        "bytes": 87122
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d1d911a7048d21b0-1280.webp",
+        "bytes": 232104
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d1d911a7048d21b0-1536.webp",
+        "bytes": 299676
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4af46e4a280b6c3d-640.webp",
+        "bytes": 89748
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/4af46e4a280b6c3d-1280.webp",
+        "bytes": 244724
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/4af46e4a280b6c3d-1536.webp",
+        "bytes": 311832
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG20.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/74e7ac9616e633e0-640.webp",
+        "bytes": 69238
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/74e7ac9616e633e0-1280.webp",
+        "bytes": 174344
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/74e7ac9616e633e0-1536.webp",
+        "bytes": 218806
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG21.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/59a38eed77d17cc7-640.webp",
+        "bytes": 95224
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/59a38eed77d17cc7-1280.webp",
+        "bytes": 260542
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/59a38eed77d17cc7-1536.webp",
+        "bytes": 326332
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG22.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7f93895079eb0d72-640.webp",
+        "bytes": 51534
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/7f93895079eb0d72-1280.webp",
+        "bytes": 118104
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/7f93895079eb0d72-1536.webp",
+        "bytes": 142678
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG23.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a678825dcfacd38f-640.webp",
+        "bytes": 92000
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a678825dcfacd38f-1280.webp",
+        "bytes": 249848
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a678825dcfacd38f-1536.webp",
+        "bytes": 323604
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG24.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/270acb39e680add7-640.webp",
+        "bytes": 97918
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/270acb39e680add7-1280.webp",
+        "bytes": 264488
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/270acb39e680add7-1536.webp",
+        "bytes": 327822
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG25.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d2a6cae33c38b54d-640.webp",
+        "bytes": 106510
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d2a6cae33c38b54d-1280.webp",
+        "bytes": 299784
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d2a6cae33c38b54d-1536.webp",
+        "bytes": 388598
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG26.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/cb78e9dfab5e1b1a-640.webp",
+        "bytes": 118200
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/cb78e9dfab5e1b1a-1280.webp",
+        "bytes": 359792
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/cb78e9dfab5e1b1a-1536.webp",
+        "bytes": 474216
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG27.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6eb226f8193d7017-640.webp",
+        "bytes": 112866
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6eb226f8193d7017-1280.webp",
+        "bytes": 314904
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6eb226f8193d7017-1536.webp",
+        "bytes": 406926
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ac33327808bf52af-640.webp",
+        "bytes": 88590
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/ac33327808bf52af-1280.webp",
+        "bytes": 227754
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/ac33327808bf52af-1536.webp",
+        "bytes": 290178
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/858c63568eefaf2d-640.webp",
+        "bytes": 89876
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/858c63568eefaf2d-1280.webp",
+        "bytes": 241230
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/858c63568eefaf2d-1536.webp",
+        "bytes": 299378
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/fb3bb8a35a1e7a2b-640.webp",
+        "bytes": 103098
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/fb3bb8a35a1e7a2b-1280.webp",
+        "bytes": 279424
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/fb3bb8a35a1e7a2b-1536.webp",
+        "bytes": 346296
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/9d24a52a03cfd85a-640.webp",
+        "bytes": 111862
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/9d24a52a03cfd85a-1280.webp",
+        "bytes": 290192
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/9d24a52a03cfd85a-1536.webp",
+        "bytes": 366700
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/76dc9507918973a0-640.webp",
+        "bytes": 98726
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/76dc9507918973a0-1280.webp",
+        "bytes": 278472
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/76dc9507918973a0-1536.webp",
+        "bytes": 350658
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/15f649296da4f11a-640.webp",
+        "bytes": 97498
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/15f649296da4f11a-1280.webp",
+        "bytes": 268792
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/15f649296da4f11a-1536.webp",
+        "bytes": 336870
+      }
+    ]
+  },
+  "assets/Spin Offs/Degustador da noite/Capitulo 9/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/dba8f595ccc3d5b5-640.webp",
+        "bytes": 90446
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/dba8f595ccc3d5b5-1280.webp",
+        "bytes": 236810
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/dba8f595ccc3d5b5-1536.webp",
+        "bytes": 300880
+      }
+    ]
+  },
   "assets/Spin Offs/DougXbox/Capitulo 1/Capa/capa.png": {
     "width": 941,
     "height": 1672,
@@ -5955,6 +9057,463 @@
       }
     ]
   },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Capa/capa.png": {
+    "width": 948,
+    "height": 1659,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c73ac0f6d5619a9e-640.webp",
+        "bytes": 245352
+      },
+      {
+        "width": 948,
+        "src": "assets/web/c73ac0f6d5619a9e-948.webp",
+        "bytes": 414310
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG1.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/75965e85ca44d7af-640.webp",
+        "bytes": 100268
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/75965e85ca44d7af-1280.webp",
+        "bytes": 267218
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/75965e85ca44d7af-1536.webp",
+        "bytes": 337188
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/59e9b554ec3e3c5c-640.webp",
+        "bytes": 109766
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/59e9b554ec3e3c5c-1280.webp",
+        "bytes": 322628
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/59e9b554ec3e3c5c-1536.webp",
+        "bytes": 415542
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bcc4f0b2293e5e21-640.webp",
+        "bytes": 112202
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/bcc4f0b2293e5e21-1280.webp",
+        "bytes": 343870
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/bcc4f0b2293e5e21-1536.webp",
+        "bytes": 462916
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b91ecbd7d93b6f2b-640.webp",
+        "bytes": 130408
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/b91ecbd7d93b6f2b-1280.webp",
+        "bytes": 390088
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/b91ecbd7d93b6f2b-1536.webp",
+        "bytes": 517128
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/907019deeb048509-640.webp",
+        "bytes": 125858
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/907019deeb048509-1280.webp",
+        "bytes": 372242
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/907019deeb048509-1536.webp",
+        "bytes": 477616
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a9fbd67f06eea8da-640.webp",
+        "bytes": 122084
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a9fbd67f06eea8da-1280.webp",
+        "bytes": 329072
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a9fbd67f06eea8da-1536.webp",
+        "bytes": 418430
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bc83e50289daaadb-640.webp",
+        "bytes": 124352
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/bc83e50289daaadb-1280.webp",
+        "bytes": 363792
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/bc83e50289daaadb-1536.webp",
+        "bytes": 473908
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7c4c9775782b4937-640.webp",
+        "bytes": 135030
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/7c4c9775782b4937-1280.webp",
+        "bytes": 399754
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/7c4c9775782b4937-1536.webp",
+        "bytes": 514840
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/46844a0eab5b30d0-640.webp",
+        "bytes": 135234
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/46844a0eab5b30d0-1280.webp",
+        "bytes": 414356
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/46844a0eab5b30d0-1536.webp",
+        "bytes": 544482
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1abfacaf8433ee31-640.webp",
+        "bytes": 134986
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/1abfacaf8433ee31-1280.webp",
+        "bytes": 386476
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/1abfacaf8433ee31-1536.webp",
+        "bytes": 497622
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG19.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a7f26060b746f6a4-640.webp",
+        "bytes": 124930
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a7f26060b746f6a4-1280.webp",
+        "bytes": 344510
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a7f26060b746f6a4-1536.webp",
+        "bytes": 439998
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/aceaf315eda2a18f-640.webp",
+        "bytes": 102888
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/aceaf315eda2a18f-1280.webp",
+        "bytes": 270702
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/aceaf315eda2a18f-1536.webp",
+        "bytes": 344836
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG20.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/65249fdf3cc14b53-640.webp",
+        "bytes": 140764
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/65249fdf3cc14b53-1280.webp",
+        "bytes": 394440
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/65249fdf3cc14b53-1536.webp",
+        "bytes": 501400
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG21.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/35036e087f159de9-640.webp",
+        "bytes": 83246
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/35036e087f159de9-1280.webp",
+        "bytes": 236270
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/35036e087f159de9-1536.webp",
+        "bytes": 304758
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b01e42d2870b52d8-640.webp",
+        "bytes": 126180
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/b01e42d2870b52d8-1280.webp",
+        "bytes": 337476
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/b01e42d2870b52d8-1536.webp",
+        "bytes": 429248
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0d921e68fad0fc86-640.webp",
+        "bytes": 95190
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/0d921e68fad0fc86-1280.webp",
+        "bytes": 263598
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/0d921e68fad0fc86-1536.webp",
+        "bytes": 332246
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/5c41a0e9003e9f57-640.webp",
+        "bytes": 112204
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/5c41a0e9003e9f57-1280.webp",
+        "bytes": 315784
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/5c41a0e9003e9f57-1536.webp",
+        "bytes": 412922
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d2482a6e509624d8-640.webp",
+        "bytes": 113784
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d2482a6e509624d8-1280.webp",
+        "bytes": 321628
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d2482a6e509624d8-1536.webp",
+        "bytes": 418132
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6853efe1e78a5d85-640.webp",
+        "bytes": 101774
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6853efe1e78a5d85-1280.webp",
+        "bytes": 271596
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6853efe1e78a5d85-1536.webp",
+        "bytes": 347028
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6c490874e12ed7a5-640.webp",
+        "bytes": 113612
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6c490874e12ed7a5-1280.webp",
+        "bytes": 325040
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6c490874e12ed7a5-1536.webp",
+        "bytes": 424288
+      }
+    ]
+  },
+  "assets/Spin Offs/DougXbox/Capitulo 3/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1da82c6964fb10a2-640.webp",
+        "bytes": 126690
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/1da82c6964fb10a2-1280.webp",
+        "bytes": 367480
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/1da82c6964fb10a2-1536.webp",
+        "bytes": 472524
+      }
+    ]
+  },
   "assets/Spin Offs/Felipe Robozao/Capitulo 1/Capa/capa.png": {
     "width": 941,
     "height": 1672,
@@ -6352,6 +9911,230 @@
         "width": 1080,
         "src": "assets/web/b68fbb8c7b930857-1080.webp",
         "bytes": 512728
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Capa/capa.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/49bddd795e1e72cd-640.webp",
+        "bytes": 108742
+      },
+      {
+        "width": 941,
+        "src": "assets/web/49bddd795e1e72cd-941.webp",
+        "bytes": 175994
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG1.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0a336c5ea5cf15bc-640.webp",
+        "bytes": 191268
+      },
+      {
+        "width": 941,
+        "src": "assets/web/0a336c5ea5cf15bc-941.webp",
+        "bytes": 319174
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG10.png": {
+    "width": 941,
+    "height": 1670,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a7cc20510da75cc4-640.webp",
+        "bytes": 225620
+      },
+      {
+        "width": 941,
+        "src": "assets/web/a7cc20510da75cc4-941.webp",
+        "bytes": 386660
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG11.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7f67d0a80be702ca-640.webp",
+        "bytes": 204968
+      },
+      {
+        "width": 941,
+        "src": "assets/web/7f67d0a80be702ca-941.webp",
+        "bytes": 353124
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG12.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/855f37dd08039096-640.webp",
+        "bytes": 190104
+      },
+      {
+        "width": 941,
+        "src": "assets/web/855f37dd08039096-941.webp",
+        "bytes": 320296
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG13.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f20e5df264b6a0de-640.webp",
+        "bytes": 180958
+      },
+      {
+        "width": 941,
+        "src": "assets/web/f20e5df264b6a0de-941.webp",
+        "bytes": 301910
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG2.png": {
+    "width": 941,
+    "height": 1671,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3fa243ed1a0bbe83-640.webp",
+        "bytes": 195372
+      },
+      {
+        "width": 941,
+        "src": "assets/web/3fa243ed1a0bbe83-941.webp",
+        "bytes": 328178
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG3.png": {
+    "width": 941,
+    "height": 1670,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4ae4e4665d2638cc-640.webp",
+        "bytes": 174588
+      },
+      {
+        "width": 941,
+        "src": "assets/web/4ae4e4665d2638cc-941.webp",
+        "bytes": 286786
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG4.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/38178b7fd9b9839e-640.webp",
+        "bytes": 207008
+      },
+      {
+        "width": 941,
+        "src": "assets/web/38178b7fd9b9839e-941.webp",
+        "bytes": 359756
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG5.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0f2f64e9770d6efd-640.webp",
+        "bytes": 189670
+      },
+      {
+        "width": 941,
+        "src": "assets/web/0f2f64e9770d6efd-941.webp",
+        "bytes": 320184
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG6.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/92000c9c486c1caf-640.webp",
+        "bytes": 195124
+      },
+      {
+        "width": 941,
+        "src": "assets/web/92000c9c486c1caf-941.webp",
+        "bytes": 328600
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG7.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/264ce4ddf1ea5892-640.webp",
+        "bytes": 204024
+      },
+      {
+        "width": 941,
+        "src": "assets/web/264ce4ddf1ea5892-941.webp",
+        "bytes": 351184
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG8.png": {
+    "width": 941,
+    "height": 1672,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/e9a2949d6c7dd2ad-640.webp",
+        "bytes": 189412
+      },
+      {
+        "width": 941,
+        "src": "assets/web/e9a2949d6c7dd2ad-941.webp",
+        "bytes": 320196
+      }
+    ]
+  },
+  "assets/Spin Offs/Homem Pao/Capitulo 1/Paginas/PAG9.png": {
+    "width": 941,
+    "height": 1671,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4da3096fcca9eace-640.webp",
+        "bytes": 225694
+      },
+      {
+        "width": 941,
+        "src": "assets/web/4da3096fcca9eace-941.webp",
+        "bytes": 386130
       }
     ]
   },
@@ -7011,6 +10794,605 @@
       }
     ]
   },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Capa/capa.png": {
+    "width": 1024,
+    "height": 1536,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b7e7c11737079cbb-640.webp",
+        "bytes": 97062
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/b7e7c11737079cbb-1024.webp",
+        "bytes": 181462
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG1.png": {
+    "width": 1024,
+    "height": 1536,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/525c528c15f7fe50-640.webp",
+        "bytes": 138162
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/525c528c15f7fe50-1024.webp",
+        "bytes": 243502
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG10.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/33d61dd48d53b743-640.webp",
+        "bytes": 82648
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/33d61dd48d53b743-1280.webp",
+        "bytes": 200212
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/33d61dd48d53b743-1536.webp",
+        "bytes": 251168
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG11.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/28e83fbb181716ab-640.webp",
+        "bytes": 84102
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/28e83fbb181716ab-1280.webp",
+        "bytes": 222578
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/28e83fbb181716ab-1536.webp",
+        "bytes": 284526
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG12.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/f2b9d8acc9c0ea9c-640.webp",
+        "bytes": 90664
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/f2b9d8acc9c0ea9c-1280.webp",
+        "bytes": 237076
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/f2b9d8acc9c0ea9c-1536.webp",
+        "bytes": 298654
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG13.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/4963dac8274c1393-640.webp",
+        "bytes": 97252
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/4963dac8274c1393-1280.webp",
+        "bytes": 280096
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/4963dac8274c1393-1536.webp",
+        "bytes": 366030
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG14.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/149f4b7328c1c7df-640.webp",
+        "bytes": 85864
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/149f4b7328c1c7df-1280.webp",
+        "bytes": 240122
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/149f4b7328c1c7df-1536.webp",
+        "bytes": 305118
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG15.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/e333013d4786aa65-640.webp",
+        "bytes": 83332
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/e333013d4786aa65-1280.webp",
+        "bytes": 230766
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/e333013d4786aa65-1536.webp",
+        "bytes": 295018
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG16.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/961f4f803ff6f1ce-640.webp",
+        "bytes": 99110
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/961f4f803ff6f1ce-1280.webp",
+        "bytes": 278286
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/961f4f803ff6f1ce-1536.webp",
+        "bytes": 363990
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG17.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/bab895f9320fd6e2-640.webp",
+        "bytes": 89516
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/bab895f9320fd6e2-1280.webp",
+        "bytes": 249102
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/bab895f9320fd6e2-1536.webp",
+        "bytes": 319882
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG18.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a04cd8ff970adaec-640.webp",
+        "bytes": 83824
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a04cd8ff970adaec-1280.webp",
+        "bytes": 221892
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a04cd8ff970adaec-1536.webp",
+        "bytes": 280870
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG19.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6e08ef7acf58a1e8-640.webp",
+        "bytes": 86008
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6e08ef7acf58a1e8-1280.webp",
+        "bytes": 231094
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6e08ef7acf58a1e8-1536.webp",
+        "bytes": 295660
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG2.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1df83bd31422f978-640.webp",
+        "bytes": 97358
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/1df83bd31422f978-1280.webp",
+        "bytes": 265762
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/1df83bd31422f978-1536.webp",
+        "bytes": 336744
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG20.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a010c5291c69f7b5-640.webp",
+        "bytes": 81242
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a010c5291c69f7b5-1280.webp",
+        "bytes": 212442
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a010c5291c69f7b5-1536.webp",
+        "bytes": 269356
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG21.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/fc179886cb435a33-640.webp",
+        "bytes": 85888
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/fc179886cb435a33-1280.webp",
+        "bytes": 228854
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/fc179886cb435a33-1536.webp",
+        "bytes": 291634
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG22.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/3aee335ece63a01f-640.webp",
+        "bytes": 81186
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/3aee335ece63a01f-1280.webp",
+        "bytes": 228914
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/3aee335ece63a01f-1536.webp",
+        "bytes": 291562
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG23.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ef8eed85921f46d1-640.webp",
+        "bytes": 92810
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/ef8eed85921f46d1-1280.webp",
+        "bytes": 244600
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/ef8eed85921f46d1-1536.webp",
+        "bytes": 316296
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG24.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/11b2d2c613e303c7-640.webp",
+        "bytes": 85036
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/11b2d2c613e303c7-1280.webp",
+        "bytes": 257960
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/11b2d2c613e303c7-1536.webp",
+        "bytes": 337656
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG25.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0825b813f2c56a7b-640.webp",
+        "bytes": 93978
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/0825b813f2c56a7b-1280.webp",
+        "bytes": 270316
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/0825b813f2c56a7b-1536.webp",
+        "bytes": 346856
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG26.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/92a1fec7587fd71b-640.webp",
+        "bytes": 101022
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/92a1fec7587fd71b-1280.webp",
+        "bytes": 282804
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/92a1fec7587fd71b-1536.webp",
+        "bytes": 368874
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG27.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d09f58c0f5b178fb-640.webp",
+        "bytes": 78288
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/d09f58c0f5b178fb-1280.webp",
+        "bytes": 226758
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/d09f58c0f5b178fb-1536.webp",
+        "bytes": 293738
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG28.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/11b8bb2a7cc6827c-640.webp",
+        "bytes": 89508
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/11b8bb2a7cc6827c-1280.webp",
+        "bytes": 256330
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/11b8bb2a7cc6827c-1536.webp",
+        "bytes": 323018
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG3.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2d5610d14b1ddeeb-640.webp",
+        "bytes": 67030
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/2d5610d14b1ddeeb-1280.webp",
+        "bytes": 170806
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/2d5610d14b1ddeeb-1536.webp",
+        "bytes": 215216
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG4.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/0080fd907197ffce-640.webp",
+        "bytes": 85250
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/0080fd907197ffce-1280.webp",
+        "bytes": 218684
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/0080fd907197ffce-1536.webp",
+        "bytes": 272344
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG5.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6e0b08daec237b32-640.webp",
+        "bytes": 81788
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6e0b08daec237b32-1280.webp",
+        "bytes": 210730
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6e0b08daec237b32-1536.webp",
+        "bytes": 259960
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG6.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/a4f866013ef1acc6-640.webp",
+        "bytes": 22486
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/a4f866013ef1acc6-1280.webp",
+        "bytes": 53246
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/a4f866013ef1acc6-1536.webp",
+        "bytes": 66476
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG7.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/557f616b0a4370bd-640.webp",
+        "bytes": 77828
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/557f616b0a4370bd-1280.webp",
+        "bytes": 200818
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/557f616b0a4370bd-1536.webp",
+        "bytes": 251730
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG8.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c26dd244fbf3aa21-640.webp",
+        "bytes": 71204
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/c26dd244fbf3aa21-1280.webp",
+        "bytes": 178572
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/c26dd244fbf3aa21-1536.webp",
+        "bytes": 226786
+      }
+    ]
+  },
+  "assets/Spin Offs/TIGER MEN  A ORDEM/Capitulo 1/Paginas/PAG9.png": {
+    "width": 1536,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/6263574ce7950fc4-640.webp",
+        "bytes": 72100
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/6263574ce7950fc4-1280.webp",
+        "bytes": 192192
+      },
+      {
+        "width": 1536,
+        "src": "assets/web/6263574ce7950fc4-1536.webp",
+        "bytes": 241878
+      }
+    ]
+  },
   "assets/Spin Offs/Torado/Capitulo 1/Capa/capa.png": {
     "width": 941,
     "height": 1672,
@@ -7072,6 +11454,248 @@
         "width": 941,
         "src": "assets/web/b063b470bfb6bead-941.webp",
         "bytes": 524362
+      }
+    ]
+  },
+  "assets/admin/90/ic-acessos.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/826ea3c72f68b9fa-128.webp",
+        "bytes": 1230
+      }
+    ]
+  },
+  "assets/admin/90/ic-alerta.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/f782a4ee10f8a658-128.webp",
+        "bytes": 836
+      }
+    ]
+  },
+  "assets/admin/90/ic-aparencia.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/44e53726c6807ff6-128.webp",
+        "bytes": 1104
+      }
+    ]
+  },
+  "assets/admin/90/ic-areas.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/5c6446e8b4986d1a-128.webp",
+        "bytes": 1026
+      }
+    ]
+  },
+  "assets/admin/90/ic-batalha.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/9c3b346ac26eb5c2-128.webp",
+        "bytes": 1028
+      }
+    ]
+  },
+  "assets/admin/90/ic-cartas.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/0584b4dbcc623cb7-128.webp",
+        "bytes": 828
+      }
+    ]
+  },
+  "assets/admin/90/ic-contas.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/9951ae2a95d87ca0-128.webp",
+        "bytes": 1048
+      }
+    ]
+  },
+  "assets/admin/90/ic-equipe.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/494477fc117ca354-128.webp",
+        "bytes": 866
+      }
+    ]
+  },
+  "assets/admin/90/ic-erro.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/7571adb7395abbe8-128.webp",
+        "bytes": 1104
+      }
+    ]
+  },
+  "assets/admin/90/ic-gibis.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/21829b36015f2217-128.webp",
+        "bytes": 1496
+      }
+    ]
+  },
+  "assets/admin/90/ic-info.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/6f9571f8108d2e5b-128.webp",
+        "bytes": 586
+      }
+    ]
+  },
+  "assets/admin/90/ic-iniciar.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/485d15f64836fcdd-128.webp",
+        "bytes": 1650
+      }
+    ]
+  },
+  "assets/admin/90/ic-jogos.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/e4070e10fee14223-128.webp",
+        "bytes": 898
+      }
+    ]
+  },
+  "assets/admin/90/ic-lancamentos.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/d7a5fa3164fce8c1-128.webp",
+        "bytes": 1176
+      }
+    ]
+  },
+  "assets/admin/90/ic-leitores.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/dff57903c18fbf15-128.webp",
+        "bytes": 948
+      }
+    ]
+  },
+  "assets/admin/90/ic-log.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/7b499b4b6ca6f245-128.webp",
+        "bytes": 1002
+      }
+    ]
+  },
+  "assets/admin/90/ic-midia.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/ba6e1144941671e6-128.webp",
+        "bytes": 998
+      }
+    ]
+  },
+  "assets/admin/90/ic-monitor.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/ecb46a2fcf12d4d0-128.webp",
+        "bytes": 914
+      }
+    ]
+  },
+  "assets/admin/90/ic-site.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/3b7167008c036732-128.webp",
+        "bytes": 926
+      }
+    ]
+  },
+  "assets/admin/90/ic-terminal.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/5fe46d4795ac8b98-128.webp",
+        "bytes": 546
+      }
+    ]
+  },
+  "assets/admin/90/ic-upload.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/c09e79340c6ba278-128.webp",
+        "bytes": 880
+      }
+    ]
+  },
+  "assets/admin/90/ic-visao-geral.png": {
+    "width": 128,
+    "height": 128,
+    "variants": [
+      {
+        "width": 128,
+        "src": "assets/web/7088f6d2ecb16204-128.webp",
+        "bytes": 820
       }
     ]
   },
@@ -7504,6 +12128,94 @@
       }
     ]
   },
+  "assets/estante/enfeite-degustador-1.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/2d435a39bf1161d2-640.webp",
+        "bytes": 75666
+      }
+    ]
+  },
+  "assets/estante/enfeite-degustador-2.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d7a229c235a6bdc5-640.webp",
+        "bytes": 63282
+      }
+    ]
+  },
+  "assets/estante/enfeite-outras-1.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/7023a1f781a4f2c0-640.webp",
+        "bytes": 115980
+      }
+    ]
+  },
+  "assets/estante/enfeite-outras-2.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/1c6ec236ae0ab950-640.webp",
+        "bytes": 97784
+      }
+    ]
+  },
+  "assets/estante/enfeite-outras-3.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/9d8e646e63ce997f-640.webp",
+        "bytes": 93872
+      }
+    ]
+  },
+  "assets/estante/enfeite-serie-1.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/b01230e08e7b33ac-640.webp",
+        "bytes": 94388
+      }
+    ]
+  },
+  "assets/estante/enfeite-serie-2.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/cd5b136d860b4bf2-640.webp",
+        "bytes": 90478
+      }
+    ]
+  },
+  "assets/estante/enfeite-serie-3.png": {
+    "width": 640,
+    "height": 900,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/ff6dacab6000f846-640.webp",
+        "bytes": 92804
+      }
+    ]
+  },
   "assets/estante/fundo-rabiscos.png": {
     "width": 1024,
     "height": 1024,
@@ -7520,212 +12232,375 @@
       }
     ]
   },
-  "assets/estante/lombada-degustador-01.png": {
-    "width": 80,
-    "height": 1184,
+  "assets/estante/letreiro-outras.png": {
+    "width": 1600,
+    "height": 500,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/227f65ecd98e7b60-80.webp",
-        "bytes": 6810
+        "width": 640,
+        "src": "assets/web/91388b427a47e808-640.webp",
+        "bytes": 59444
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/91388b427a47e808-1280.webp",
+        "bytes": 168088
+      },
+      {
+        "width": 1600,
+        "src": "assets/web/91388b427a47e808-1600.webp",
+        "bytes": 231304
+      }
+    ]
+  },
+  "assets/estante/letreiro-serie.png": {
+    "width": 1600,
+    "height": 700,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/39a34bfdde31ef7f-640.webp",
+        "bytes": 72658
+      },
+      {
+        "width": 1280,
+        "src": "assets/web/39a34bfdde31ef7f-1280.webp",
+        "bytes": 207880
+      },
+      {
+        "width": 1600,
+        "src": "assets/web/39a34bfdde31ef7f-1600.webp",
+        "bytes": 277928
+      }
+    ]
+  },
+  "assets/estante/lombada-clt-men-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/769e1d3246da23b5-300.webp",
+        "bytes": 58628
+      }
+    ]
+  },
+  "assets/estante/lombada-degustador-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/b8e5ecad39658fed-300.webp",
+        "bytes": 64384
       }
     ]
   },
   "assets/estante/lombada-degustador-02.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/025895bf124c44d1-80.webp",
-        "bytes": 7374
+        "width": 300,
+        "src": "assets/web/b965836312fdf687-300.webp",
+        "bytes": 79674
       }
     ]
   },
   "assets/estante/lombada-degustador-03.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/435c2fc89ab15485-80.webp",
-        "bytes": 9310
+        "width": 300,
+        "src": "assets/web/ae9c67e8fc3c2a54-300.webp",
+        "bytes": 52182
       }
     ]
   },
   "assets/estante/lombada-degustador-04.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/569cb24b7e34ba21-80.webp",
-        "bytes": 7402
+        "width": 300,
+        "src": "assets/web/28f0008eda3b4d34-300.webp",
+        "bytes": 80354
       }
     ]
   },
   "assets/estante/lombada-degustador-05.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/a6e51c2b85a1b19a-80.webp",
-        "bytes": 7924
+        "width": 300,
+        "src": "assets/web/e1de745b76c0a7aa-300.webp",
+        "bytes": 81730
       }
     ]
   },
   "assets/estante/lombada-degustador-06.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/e6427d19cef8ec98-80.webp",
-        "bytes": 7646
+        "width": 300,
+        "src": "assets/web/53c2228e5d41d7ce-300.webp",
+        "bytes": 81540
       }
     ]
   },
   "assets/estante/lombada-degustador-07.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/fd94241cfd9a39ce-80.webp",
-        "bytes": 7284
+        "width": 300,
+        "src": "assets/web/5a143fec81707a13-300.webp",
+        "bytes": 87974
+      }
+    ]
+  },
+  "assets/estante/lombada-degustador-08.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/7d36e86443f0c6ce-300.webp",
+        "bytes": 113006
+      }
+    ]
+  },
+  "assets/estante/lombada-degustador-09.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/21098440dd15af96-300.webp",
+        "bytes": 76974
+      }
+    ]
+  },
+  "assets/estante/lombada-dougxbox-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/6f3eb59f8d69f100-300.webp",
+        "bytes": 50360
+      }
+    ]
+  },
+  "assets/estante/lombada-dougxbox-02.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/c3a929c8190fa2f5-300.webp",
+        "bytes": 76090
+      }
+    ]
+  },
+  "assets/estante/lombada-dougxbox-03.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/d7be66e5ce50f139-300.webp",
+        "bytes": 87008
       }
     ]
   },
   "assets/estante/lombada-felipe-robozao-01.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/9adb83eab18acd0d-80.webp",
-        "bytes": 10504
+        "width": 300,
+        "src": "assets/web/d11a2705c854fba2-300.webp",
+        "bytes": 94680
       }
     ]
   },
   "assets/estante/lombada-hatsune-neves-01.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/e0c089b043227e34-80.webp",
-        "bytes": 7654
+        "width": 300,
+        "src": "assets/web/253a03c2716e8601-300.webp",
+        "bytes": 108628
+      }
+    ]
+  },
+  "assets/estante/lombada-homem-pao-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/067333e43c7bd8b4-300.webp",
+        "bytes": 70650
+      }
+    ]
+  },
+  "assets/estante/lombada-italo1o1-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/1b2f56708de6a803-300.webp",
+        "bytes": 91190
       }
     ]
   },
   "assets/estante/lombada-serie-01.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/c6adb86e6bc54faa-80.webp",
-        "bytes": 8192
+        "width": 300,
+        "src": "assets/web/6c1db26baec3b346-300.webp",
+        "bytes": 93164
       }
     ]
   },
   "assets/estante/lombada-serie-02.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/210214e83a66fa5c-80.webp",
-        "bytes": 6096
+        "width": 300,
+        "src": "assets/web/85bec5c26dbd5e87-300.webp",
+        "bytes": 77348
       }
     ]
   },
   "assets/estante/lombada-serie-03.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/adc3f6042c15c607-80.webp",
-        "bytes": 5098
+        "width": 300,
+        "src": "assets/web/9a20af3058074387-300.webp",
+        "bytes": 78918
       }
     ]
   },
   "assets/estante/lombada-serie-04.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/ac9410ada6a0dd40-80.webp",
-        "bytes": 8828
+        "width": 300,
+        "src": "assets/web/f9e22ad1805af485-300.webp",
+        "bytes": 80218
       }
     ]
   },
   "assets/estante/lombada-serie-05.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/22934dae28b6cf7d-80.webp",
-        "bytes": 8622
+        "width": 300,
+        "src": "assets/web/55bed1e2c5b7daf6-300.webp",
+        "bytes": 99080
       }
     ]
   },
   "assets/estante/lombada-serie-06.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/8d7d6b2e39262f7c-80.webp",
-        "bytes": 6948
+        "width": 300,
+        "src": "assets/web/1e270bebc008d8c6-300.webp",
+        "bytes": 86506
       }
     ]
   },
   "assets/estante/lombada-serie-07.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/539293e3ec894f4e-80.webp",
-        "bytes": 9768
+        "width": 300,
+        "src": "assets/web/fbc889aee7c1e170-300.webp",
+        "bytes": 101222
       }
     ]
   },
   "assets/estante/lombada-serie-08.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/07d4f3bb1f354038-80.webp",
-        "bytes": 9014
+        "width": 300,
+        "src": "assets/web/ac68df1d72d35886-300.webp",
+        "bytes": 88540
+      }
+    ]
+  },
+  "assets/estante/lombada-serie-09.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/69afed8078f9d17b-300.webp",
+        "bytes": 93156
+      }
+    ]
+  },
+  "assets/estante/lombada-serie-10.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/091937748b224f81-300.webp",
+        "bytes": 117284
       }
     ]
   },
   "assets/estante/lombada-superkid-01.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/35e4e6d80211508d-80.webp",
-        "bytes": 8496
+        "width": 300,
+        "src": "assets/web/eb996284d65b9779-300.webp",
+        "bytes": 85492
+      }
+    ]
+  },
+  "assets/estante/lombada-tiger-men-a-ordem-01.png": {
+    "width": 300,
+    "height": 2424,
+    "variants": [
+      {
+        "width": 300,
+        "src": "assets/web/eab4b483aa4d79d6-300.webp",
+        "bytes": 74460
       }
     ]
   },
   "assets/estante/lombada-torado-01.png": {
-    "width": 80,
-    "height": 1184,
+    "width": 300,
+    "height": 2424,
     "variants": [
       {
-        "width": 80,
-        "src": "assets/web/7448389f420e7a11-80.webp",
-        "bytes": 10258
+        "width": 300,
+        "src": "assets/web/7ad3ef8cb2b1fe9c-300.webp",
+        "bytes": 108586
       }
     ]
   },
@@ -7758,6 +12633,38 @@
         "width": 768,
         "src": "assets/web/de0a782af3ca636c-768.webp",
         "bytes": 31592
+      }
+    ]
+  },
+  "assets/estante/serie-fundo.png": {
+    "width": 1024,
+    "height": 1024,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/d9c855b2e05cfcd5-640.webp",
+        "bytes": 150470
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/d9c855b2e05cfcd5-1024.webp",
+        "bytes": 348460
+      }
+    ]
+  },
+  "assets/estante/serie-prateleira.png": {
+    "width": 1024,
+    "height": 128,
+    "variants": [
+      {
+        "width": 640,
+        "src": "assets/web/c29c2f4fb7837284-640.webp",
+        "bytes": 8802
+      },
+      {
+        "width": 1024,
+        "src": "assets/web/c29c2f4fb7837284-1024.webp",
+        "bytes": 19332
       }
     ]
   },
@@ -8747,6 +13654,17 @@
         "width": 512,
         "src": "assets/web/9beaa175d9528b59-512.webp",
         "bytes": 77664
+      }
+    ]
+  },
+  "assets/ui/conquista-tres-logos.png": {
+    "width": 512,
+    "height": 512,
+    "variants": [
+      {
+        "width": 512,
+        "src": "assets/web/d27de8120a93bc6b-512.webp",
+        "bytes": 82938
       }
     ]
   },

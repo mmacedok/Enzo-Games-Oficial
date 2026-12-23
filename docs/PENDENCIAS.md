@@ -6,7 +6,7 @@
 > item (ex.: `> Henrique: deixa para depois`); o Claude segue isso na próxima atualização.
 > Testes que faltam rodar ficam em [`TESTES-PENDENTES.md`](TESTES-PENDENTES.md) (não repetidos aqui).
 >
-> Última atualização: **2026-12-11**.
+> Última atualização: **2026-12-23**.
 
 **Legenda:**
 - **Quem:**
@@ -93,6 +93,7 @@
 ---
 
 ## ✅ Feito recentemente
+- 2026-12-23: **Temporada 2 · Episódio 1** ("A queda do Enzo Games") no site: capa (Codex, Astra 6.3) e 34 páginas, na pasta `assets/Capitulo 11`. Falta a lombada desenhada nº 11 (hoje usa a de cor).
 - 2026-12-11: **Home nova publicada** (os dois itens abaixo). Moderador também bane e desbane leitores, pelo programa Cartas e no fim do capítulo (nunca alguém da equipe).
 - 2026-12-10: **Home nova:** três logos animados sorteados ao abrir e a cada clique, com a conquista "Três Caras do Enzo";
   destaque com o gibi aberto em 3D (páginas 1 e 2 nítidas, 3 fora de foco); estante única com todas as coleções, cada parte
