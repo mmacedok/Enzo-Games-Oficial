@@ -511,7 +511,7 @@
         const versions = (conta()?.deVerdade?.() && chapter?.versions) || [];
         if (state.rev && !versions.includes(state.rev)) openRev(chapter.defaultVersion);   // saiu da conta
         ui.revLabel.hidden = !versions.length;
-        ui.revSelect.replaceChildren(...versions.map((v) => new Option(v.id === chapter.defaultVersion ? `${v.nome} (atual)` : v.nome, v.id)));
+        ui.revSelect.replaceChildren(...versions.map((v) => new Option(v.nome, v.id)));
         ui.revSelect.value = state.rev?.id || chapter?.defaultVersion || '';
     }
 

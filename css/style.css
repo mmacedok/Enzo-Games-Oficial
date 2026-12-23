@@ -3386,7 +3386,9 @@ body > div.comic-fly { position: fixed; inset: 0; z-index: 99990; }
 }
 
 /* Leitor: escolha de Rev (só "os de verdade") e o aviso no topo do rascunho. */
-.tira-revs { display: flex; align-items: center; gap: 4px; font-family: 'Bangers', cursive; color: var(--ink); user-select: none; }
+.tira-revs { display: flex; align-items: center; gap: 8px; min-width: 0; margin-right: 4px; font-size: 1.1rem; font-family: 'Bangers', cursive; color: var(--ink); user-select: none; }
 .tira-revs[hidden] { display: none; }
-.tira-revs select { max-width: 9.5rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: 700 .85rem 'Comic Neue', cursive; padding: 4px; pointer-events: auto; cursor: pointer; }
+.tira-revs select { max-width: 12rem; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: 700 .9rem 'Comic Neue', cursive; letter-spacing: 0; padding: 6px 10px; pointer-events: auto; cursor: pointer; }
+/* Na tela estreita só cabe o nome da versão, que já diz "Rev". */
+@media (max-width: 600px) { .tira-revs { margin-right: 2px; } .tira-revs span { display: none; } .tira-revs select { padding-inline: 6px; font-size: .85rem; } }
 .rev-aviso { margin: 0 0 10px; padding: 8px 12px; border: 3px solid var(--ink, #111); background: #ffd93b; color: #111; font: 700 .95rem 'Comic Neue', cursive; text-align: center; }
