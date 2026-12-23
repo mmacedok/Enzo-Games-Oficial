@@ -414,22 +414,24 @@ span.logo-enzo { display: block; }
 .home-error .btn { margin-top: 12px; }
 .home-error-detail { margin-top: 8px; font-size: 0.9rem; opacity: 0.8; }
 
-/* Mapa do mundo (home): áreas clicáveis invisíveis por cima da imagem */
-.mapa-mundo {
+/* Entrada do Quarto do Enzo Games (home): a imagem inteira leva ao quarto em 3D */
+.quarto-entrada {
     position: relative;
+    display: block;
     max-width: 1140px;
     margin: 18px auto 0;
-    line-height: 0;
     border: var(--stroke-thick);
     border-radius: var(--radius);
     overflow: hidden;
     box-shadow: var(--pop);
 }
-.mapa-mundo-img { display: block; width: 100%; height: auto; }
-.mapa-area { position: absolute; display: block; border-radius: 14px; transition: background-color 0.2s, box-shadow 0.2s; }
-.mapa-area:hover { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55); }
-.mapa-area:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.mapa-area--redonda { border-radius: 50%; }
+.quarto-entrada img { display: block; width: 100%; height: auto; transition: transform 0.5s ease; }
+.quarto-entrada:hover img, .quarto-entrada:focus-visible img { transform: scale(1.04); }
+.quarto-entrada:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.quarto-entrada .quarto-entrada-botao { position: absolute; left: 50%; bottom: clamp(12px, 4%, 36px); translate: -50% 0; white-space: nowrap; }
+.quarto-entrada:hover .quarto-entrada-botao { background: var(--orange-hover); }
+@media (max-width: 600px) { .quarto-entrada img { aspect-ratio: 4 / 3; object-fit: cover; } }
+@media (prefers-reduced-motion: reduce) { .quarto-entrada img { transition: none; } }
 
 /* ------------------------------------------------------ rodapé / PIX */
 .site-footer {
@@ -3021,7 +3023,7 @@ dialog.baralho-entrada { width: min(460px, calc(100vw - 24px)); }
 }
 .baralho-batalha:hover { transform: translate(-1px, -1px) rotate(-0.5deg); box-shadow: 5px 5px 0 var(--ink); }
 
-/* Jogos da home: cartões com a capa de cada jogo, logo após o mapa. */
+/* Jogos da home: cartões com a capa de cada jogo, logo após a mídia. */
 .jogos-section { text-align: center; }
 .jogos-grade {
     display: grid;

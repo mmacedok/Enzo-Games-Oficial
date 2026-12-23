@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quarto do Enzo Games</title>
+<meta name="description" content="Entre no quarto do Enzo Games em 3D: jogue na TV, leia os gibis da estante, ouça os discos e fuce em tudo.">
+<meta name="theme-color" content="#17100c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enzo Games">
+<meta property="og:title" content="Quarto do Enzo Games">
+<meta property="og:description" content="Entre no quarto do Enzo Games em 3D e fuce em tudo.">
+<meta property="og:image" content="/assets/quarto-do-enzo-games.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/quarto.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="cena" aria-label="Quarto em 3D"></canvas>
+
+<div id="carregando" role="status">
+    <p class="logo">QUARTO DO ENZO GAMES</p>
+    <div class="barra"><i></i></div>
+    <p class="progresso">Arrumando o quarto… 0%</p>
+</div>
+
+<a id="sair" href="/index.html">← Voltar ao site</a>
+
+<div id="escolha" hidden>
+    <button id="entrar" class="botao grande">🎮 Explorar</button>
+    <button id="animar" class="botao grande">▶ Ver animação</button>
+</div>
+
+<div id="marcadores"></div>
+<div id="rotulo" hidden></div>
+<div id="mira" hidden></div>
+<div id="pausa" hidden>
+    <div>
+        <h2>Clique para jogar</h2>
+        <ul>
+            <li><kbd>W A S D</kbd> andar</li>
+            <li><kbd>Shift</kbd> correr</li>
+            <li><kbd>C</kbd> agachar</li>
+            <li><kbd>Espaço</kbd> pular</li>
+            <li><kbd>Clique</kbd> usar</li>
+            <li><kbd>E</kbd> inspecionar e devolver</li>
+            <li><kbd>Botão direito</kbd> zoom</li>
+            <li><kbd>F</kbd> tela cheia</li>
+            <li><kbd>Esc</kbd> pausar</li>
+        </ul>
+        <label>Sensibilidade do mouse <input id="sensibilidade" type="range" min="0.3" max="2.5" step="0.1"></label>
+        <p><a class="botao" href="/index.html">← Voltar ao site</a></p>
+    </div>
+</div>
+
+<div id="tela" hidden><div class="conteudo"></div><i class="vidro"></i></div>
+
+<nav id="topo" hidden>
+    <button id="voltar" class="botao" hidden>← Voltar (Q)</button>
+    <span id="dica"></span>
+    <button id="modo" class="botao" hidden></button>
+    <button id="telacheia" class="botao" hidden>Tela cheia</button>
+</nav>
+
+<aside id="painel" hidden aria-live="polite">
+    <h2></h2>
+    <p></p>
+    <div class="acoes"></div>
+</aside>
+
+<div id="direcional" hidden aria-label="Controle de andar"><i></i></div>
+
+<div id="janela" hidden>
+    <button class="botao fechar">Fechar ×</button>
+    <iframe title="Parte do site" allow="autoplay; fullscreen"></iframe>
+</div>
+
+<div id="semwebgl" hidden>
+    <h1>QUARTO DO ENZO GAMES</h1>
+    <p>Este aparelho não abre o quarto em 3D. Toque no que quiser visitar.</p>
+    <div class="mapa"><img alt="O quarto visto da porta"></div>
+    <ul></ul>
+</div>
+<noscript><p style="color:#fff;padding:24px">Ative o JavaScript para entrar no quarto.</p></noscript>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

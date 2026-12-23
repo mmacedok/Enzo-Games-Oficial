@@ -19,11 +19,9 @@
         const sizes = new Set(books.map(b => { return Math.round(b.querySelector('.book').offsetWidth) + 'x' + Math.round(b.querySelector('.book').offsetHeight); }));
         check(sizes.size === 1, 'todos os gibis do mesmo tamanho');
         check([...document.querySelectorAll('#comic-shelf .estante-tabua')].every((t) => [...t.querySelectorAll('.shelf-book')].every((b) => b.getBoundingClientRect().left >= t.getBoundingClientRect().left - 6 && b.getBoundingClientRect().right <= t.getBoundingClientRect().right + 6)), 'gibis cabem na tábua');
-        check(document.querySelectorAll('a[data-nav]').length === 5, 'navegação para extras (áreas do mapa)');
-        const mapa = document.querySelector('.mapa-mundo-img');
-        check(mapa && mapa.naturalWidth > 0, 'mapa do mundo carregado');
-        check(document.querySelector('.mapa-area[href="#estante-degustador"]'), 'Toradolândia leva ao Degustador');
-        check([...document.querySelectorAll('.mapa-area[href^="#"]')].every((a) => document.querySelector(a.hash)), 'áreas do mapa apontam para partes que existem na estante');
+        const entrada = document.querySelector('a.quarto-entrada[href="quarto/"] img');
+        entrada?.scrollIntoView(); await wait(1500);
+        check(entrada?.naturalWidth > 0, 'entrada do Quarto do Enzo Games com a imagem carregada');
         const copy = document.querySelector('[data-pix]');
         const original = navigator.clipboard.writeText;
         let copied;

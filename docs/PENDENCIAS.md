@@ -24,6 +24,7 @@
   Gibis → "Dar crédito em vários gibis de uma vez": série principal, Torado, Superkid, Hatsune Neves e Felipe Robozão = Henrique; o resto
   ("Marcar os sem autor") = Rafa. Sem isso o fim do capítulo sai sem autor.
 - [ ] **Home nova:** 🧑 testar num celular de verdade (só foi testada em tela simulada).
+- [ ] **Quarto do Enzo Games:** 🧑 testar num celular de verdade (só foi testado em tela simulada; baixa ~16 MB).
 - [ ] **Cartas complementares (Resenha) — motor pronto, faltam as cartas** (branch `tcg-anexos`, REGRAS_VERSAO 12,
   ver `docs/BATALHA-CHANGELOG.md`). Falta: 🧑 decidir quantas cabem atrás de um lutador (hoje 1) e se o visual
   (carta deitada aparecendo dos lados) está bom; 🧑 dizer quais cartas são Resenha (Itallo de Viego, Pedra Mole...)
@@ -93,6 +94,7 @@
 ---
 
 ## ✅ Feito recentemente
+- 2026-12-23: **Quarto do Enzo Games no site**, em `/quarto/`, com entrada na home no lugar do mapa do mundo. Modelos consertados na luz assada (caixas de som, tênis, chão, toca-discos, bonecos). A home continua a mesma.
 - 2026-12-23: **Tag "os de verdade" e Revs** : liga na ficha da conta (Contas) ou `deverdade on` no terminal; Revs são versões novas do capítulo enviadas em Gibis; todo mundo lê a última (ou a escolhida ali) e os de verdade trocam entre elas no leitor. A tag só esconde a lista: as imagens são arquivos públicos. Falta ver na tela.
 - 2026-12-23: **Temporada 2 · Episódio 1** ("A queda do Enzo Games") no site: capa (Codex, Astra 6.3) e 34 páginas, na pasta `assets/Capitulo 11`. Falta a lombada desenhada nº 11 (hoje usa a de cor).
 - 2026-12-11: **Home nova publicada** (os dois itens abaixo). Moderador também bane e desbane leitores, pelo programa Cartas e no fim do capítulo (nunca alguém da equipe).
